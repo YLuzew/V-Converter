@@ -29,6 +29,8 @@
 > - 在线功能默认不填任何服务器地址，需要自己在设置（齿轮）里填 **服务器地址**；`server/` 的部署方式见下文 Online server。
 >
 > 上游已在 [`docs/util/CHINESE.md`](docs/util/CHINESE.md) 中把本汉化版列为官方认可的社区本地化。
+>
+> - 网页版（免安装，浏览器直接开）：<https://yluzew.github.io/V-Converter/>
 
 > [!NOTE]
 > **This app was vibe coded.** V-Converter was built through vibe coding: the code was written with an AI assistant (Claude) from prompts, then tested and checked against the engines' source code. Conversions are validated, but expect rough edges, and please [open an issue](https://github.com/VConverterCrew/V-Converter/issues) if something breaks.

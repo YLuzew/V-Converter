@@ -30,7 +30,7 @@
 >
 > 上游已在 [`docs/util/CHINESE.md`](docs/util/CHINESE.md) 中把本汉化版列为官方认可的社区本地化。
 >
-> - 网页版（免安装，浏览器直接开）：<https://yluzew.github.io/V-Converter/>
+> - 网页版（免安装，浏览器直接开）：<https://yluzew.github.io/V-Converter/> —— 首次部署需 CI 跑完 web job，约 5–8 分钟。
 
 > [!NOTE]
 > **This app was vibe coded.** V-Converter was built through vibe coding: the code was written with an AI assistant (Claude) from prompts, then tested and checked against the engines' source code. Conversions are validated, but expect rough edges, and please [open an issue](https://github.com/VConverterCrew/V-Converter/issues) if something breaks.

@@ -362,7 +362,7 @@ jobs:
           path: out/site
 
       - name: Upload for GitHub Pages
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.WEB_PAGES == 'true'
+        if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && vars.WEB_PAGES == 'true'
         uses: actions/upload-pages-artifact@v3
         with:
           path: out/site
@@ -370,7 +370,7 @@ jobs:
   pages:
     name: Publish the web app
     needs: web
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.WEB_PAGES == 'true'
+    if: (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && github.ref == 'refs/heads/main' && vars.WEB_PAGES == 'true'
     runs-on: ubuntu-latest
     permissions:
       pages: write

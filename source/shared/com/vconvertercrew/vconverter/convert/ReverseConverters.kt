@@ -1,20 +1,22 @@
+
 package com.vconvertercrew.vconverter.convert
 
+import com.vconvertercrew.vconverter.convert.script.ShaderConverter
 import com.vconvertercrew.vconverter.core.AnimateAtlases
 import com.vconvertercrew.vconverter.core.CharacterSlot
 import com.vconvertercrew.vconverter.core.ReportBuilder
 import com.vconvertercrew.vconverter.core.SparrowAtlas
 import com.vconvertercrew.vconverter.io.ImportedFile
 import com.vconvertercrew.vconverter.io.OutputFile
-import com.vconvertercrew.vconverter.reverse.HxcResult
-import com.vconvertercrew.vconverter.reverse.HxcToPsych
-import com.vconvertercrew.vconverter.reverse.LevelSongInfo
-import com.vconvertercrew.vconverter.reverse.VSliceParser
-import com.vconvertercrew.vconverter.reverse.VSliceSongSource
-import com.vconvertercrew.vconverter.reverse.VSliceToPsychCharacter
-import com.vconvertercrew.vconverter.reverse.VSliceToPsychChart
-import com.vconvertercrew.vconverter.reverse.VSliceToPsychLevel
-import com.vconvertercrew.vconverter.reverse.VSliceToPsychStage
+import com.vconvertercrew.vconverter.convert.reverse.HxcResult
+import com.vconvertercrew.vconverter.convert.reverse.HxcToPsych
+import com.vconvertercrew.vconverter.convert.reverse.LevelSongInfo
+import com.vconvertercrew.vconverter.convert.reverse.VSliceParser
+import com.vconvertercrew.vconverter.convert.reverse.VSliceSongSource
+import com.vconvertercrew.vconverter.convert.reverse.VSliceToPsychCharacter
+import com.vconvertercrew.vconverter.convert.reverse.VSliceToPsychChart
+import com.vconvertercrew.vconverter.convert.reverse.VSliceToPsychLevel
+import com.vconvertercrew.vconverter.convert.reverse.VSliceToPsychStage
 
 class ReverseChartsConverter : FileConverter() {
     override val noun = "song"
@@ -27,6 +29,12 @@ class ReverseChartsConverter : FileConverter() {
         val base = file.name.substringBeforeLast('.')
         val meta = Regex("^(.+)-metadata(?:-(.+))?$").find(base)
         val chart = Regex("^(.+)-chart(?:-(.+))?$").find(base)
+        val keys = com.vconvertercrew.vconverter.convert.script.NativeData.jsonKeys(text)
+        if (keys != null) return when {
+            meta != null && keys["playData"] == "object" -> PickedText(file.path, file.name, file.path, text, "metadata", (meta.groupValues[2].ifEmpty { "default" }))
+            chart != null && keys["scrollSpeed"] == "object" && keys.containsKey("notes") -> PickedText(file.path, file.name, file.path, text, "chart", (chart.groupValues[2].ifEmpty { "default" }))
+            else -> throw IllegalArgumentException("not a V-Slice <song>-metadata.json or <song>-chart.json file")
+        }
         return when {
             meta != null && VSliceParser.isMetadata(text) -> {
                 VSliceParser.metadata(text)
@@ -51,6 +59,21 @@ class ReverseChartsConverter : FileConverter() {
         val files = mutableListOf<OutputFile>()
         val bySong = items.groupBy { songAndVariation(it).first }
         bySong.forEach { (song, group) ->
+            val metaVariations = group.filter { it.kind == "metadata" }.map { songAndVariation(it).second }.toSet()
+            val native = VSliceToPsychChart.convertTexts(song, group.map { Triple(it.kind, songAndVariation(it).second, it.text) }, null, single = false)
+            if (native != null && native.isNotEmpty()) {
+                group.filter { it.kind == "chart" && songAndVariation(it).second !in metaVariations }.forEach { item ->
+                    val variation = songAndVariation(item).second
+                    report.warn("$song: ${item.name} needs its metadata file (${song}-metadata${if (variation.isEmpty()) "" else "-$variation"}.json).")
+                }
+                native.forEach { result ->
+                    result.files.forEach { files += out(it.path, it.json) }
+                    result.report.stats.forEach { report.stat("${result.songId} ${it.label}", it.value) }
+                    result.report.sections.forEach { report.section("${result.songId} · ${it.title}", it.lines) }
+                    result.report.warnings.forEach { report.warn("${result.songId}: $it") }
+                }
+                return@forEach
+            }
             val metas = group.filter { it.kind == "metadata" }.associate { songAndVariation(it).second to VSliceParser.metadata(it.text) }
             val sources = group.filter { it.kind == "chart" }.mapNotNull { item ->
                 val variation = songAndVariation(item).second
@@ -81,7 +104,7 @@ class ReverseCharactersConverter : FileConverter() {
 
     override fun downloadName() = "characters-psych.zip"
 
-    override fun accept(file: ImportedFile) = (file.extension == "json" && (file.isUnder("characters") || AnimateAtlases.isAtlasFile(file.name))) || (file.extension == "xml" && file.isUnder("images"))
+    override fun accept(file: ImportedFile) = (file.extension == "json" && (file.isUnder("characters") || AnimateAtlases.isAtlasFile(file.name))) || (file.extension in setOf("xml", "txt") && file.isUnder("images"))
 
     override fun classify(file: ImportedFile, text: String): PickedText = when {
         AnimateAtlases.isAtlasFile(file.name) -> PickedText(file.path, file.name, file.path, text, "animate", "Animate atlas · ${AnimateAtlases.key(file.path)}")
@@ -94,6 +117,10 @@ class ReverseCharactersConverter : FileConverter() {
             require(atlas.frames.isNotEmpty()) { "没有 Sparrow 帧" }
             PickedText(file.path, file.name, file.path, text, "atlas", "${atlas.frames.size} frames")
         }
+        "txt" -> {
+            require(SparrowAtlas.isPacker(text)) { "not a Packer spritesheet" }
+            PickedText(file.path, file.name, file.path, text, "atlas", "${SparrowAtlas.parsePacker(text).frames.size} frames · Packer")
+        }
         "json" -> {
             val c = VSliceParser.character(text)
             val id = file.name.substringBeforeLast('.')
@@ -105,7 +132,7 @@ class ReverseCharactersConverter : FileConverter() {
     override fun canConvert(items: List<PickedText>): Boolean = items.any { it.kind == "character" }
 
     override fun build(items: List<PickedText>): ConvertedOutput {
-        val atlases = items.filter { it.kind == "atlas" }.associate { VSliceToPsychCharacter.atlasKey(stem(it)) to SparrowAtlas.parse(it.text) }
+        val atlases = items.filter { it.kind == "atlas" }.associate { VSliceToPsychCharacter.atlasKey(stem(it)) to SparrowAtlas.parseAny(it.text) }
         val animates = AnimateAtlases.collect(items.filter { it.kind == "animate" }.map { it.path to it.text })
         val report = ReportBuilder()
         val files = items.filter { it.kind == "character" }.map { item ->
@@ -207,20 +234,23 @@ class ReverseScriptsConverter : FileConverter() {
 
     override fun downloadName() = "scripts-psych.zip"
 
-    override fun accept(file: ImportedFile) = file.extension == "hxc"
+    override fun accept(file: ImportedFile) = file.extension == "hxc" || ShaderConverter.accepts(file)
 
     override fun classify(file: ImportedFile, text: String): PickedText {
+        if (ShaderConverter.accepts(file)) return ShaderConverter.pick(file, text)
         require(file.extension == "hxc") { "不是 .hxc 脚本" }
         val result = HxcToPsych.convert(file.name, text)
         return PickedText(file.path, file.name, file.path, text, "script", result.kind.label + if (result.targetId.isNotEmpty()) " · ${result.targetId}" else "")
     }
 
-    override fun build(items: List<PickedText>): ConvertedOutput {
+    override fun build(items: List<PickedText>): ConvertedOutput = ShaderConverter.merge(items, "vslice", "psych") { scripts -> buildScripts(scripts) }
+
+    private fun buildScripts(items: List<PickedText>): ConvertedOutput {
         val results = mutableListOf<Pair<String, HxcResult>>()
         val failures = mutableListOf<String>()
         items.forEach { item ->
             try {
-                results += item.name to HxcToPsych.convert(item.name, item.text)
+                results += item.name to HxcToPsych.convertFixed(item.name, item.text)
             } catch (e: Exception) {
                 failures += "${item.name}: ${e.message}"
             }

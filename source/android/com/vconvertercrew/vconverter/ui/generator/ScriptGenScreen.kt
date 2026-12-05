@@ -1,3 +1,4 @@
+
 package com.vconvertercrew.vconverter.ui.generator
 
 import android.app.Application
@@ -10,13 +11,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.unit.dp
 import com.vconvertercrew.vconverter.R
-import com.vconvertercrew.vconverter.generator.Callback
-import com.vconvertercrew.vconverter.generator.CharacterRender
-import com.vconvertercrew.vconverter.generator.Generated
-import com.vconvertercrew.vconverter.generator.Ids
-import com.vconvertercrew.vconverter.generator.ScriptGenerator
-import com.vconvertercrew.vconverter.generator.ScriptKind
-import com.vconvertercrew.vconverter.generator.ScriptSpec
+import com.vconvertercrew.vconverter.tools.generator.Callback
+import com.vconvertercrew.vconverter.tools.generator.CharacterRender
+import com.vconvertercrew.vconverter.tools.generator.Generated
+import com.vconvertercrew.vconverter.tools.generator.Ids
+import com.vconvertercrew.vconverter.tools.generator.ScriptGenerator
+import com.vconvertercrew.vconverter.tools.generator.ScriptKind
+import com.vconvertercrew.vconverter.tools.generator.ScriptSpec
 import com.vconvertercrew.vconverter.ui.ConvertSection
 import com.vconvertercrew.vconverter.ui.components.ChoiceChips
 import com.vconvertercrew.vconverter.ui.components.FieldLabel

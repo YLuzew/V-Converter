@@ -1,3 +1,4 @@
+
 package com.vconvertercrew.vconverter.ui.mod
 
 import android.app.Application
@@ -11,15 +12,15 @@ import com.vconvertercrew.vconverter.io.ExtractedArchive
 import com.vconvertercrew.vconverter.io.Importer
 import com.vconvertercrew.vconverter.io.TreeModFiles
 import com.vconvertercrew.vconverter.io.TreeModWriter
-import com.vconvertercrew.vconverter.mod.ModConverter
-import com.vconvertercrew.vconverter.mod.ModFiles
-import com.vconvertercrew.vconverter.mod.ModInfo
-import com.vconvertercrew.vconverter.mod.ModConversionResult
-import com.vconvertercrew.vconverter.mod.ModProgress
-import com.vconvertercrew.vconverter.mod.ModScan
-import com.vconvertercrew.vconverter.mod.ModScanner
-import com.vconvertercrew.vconverter.mod.ModWriter
-import com.vconvertercrew.vconverter.mod.ZipModWriter
+import com.vconvertercrew.vconverter.convert.mod.ModConverter
+import com.vconvertercrew.vconverter.convert.mod.ModFiles
+import com.vconvertercrew.vconverter.convert.mod.ModInfo
+import com.vconvertercrew.vconverter.convert.mod.ModConversionResult
+import com.vconvertercrew.vconverter.convert.mod.ModProgress
+import com.vconvertercrew.vconverter.convert.mod.ModScan
+import com.vconvertercrew.vconverter.convert.mod.ModScanner
+import com.vconvertercrew.vconverter.convert.mod.ModWriter
+import com.vconvertercrew.vconverter.convert.mod.ZipModWriter
 import com.vconvertercrew.vconverter.ui.BaseConverterViewModel
 import com.vconvertercrew.vconverter.ui.StatusMessage
 import kotlinx.coroutines.Dispatchers
@@ -75,7 +76,7 @@ open class ModViewModel(application: Application) : BaseConverterViewModel(appli
                     val name = DocumentIO.displayName(context, uri)
                     val kind = Importer.archiveKind(context, uri, name)
                         ?: throw IllegalArgumentException("$name is not a ZIP, RAR or 7z archive. To convert a folder, use \"Open mod folder\".")
-                    Importer.extract(context, uri, name, kind) { done, total ->
+                    Importer.open(context, uri, name, kind) { done, total ->
                         _progress.value = ModProgress(done, total, "Extracting $name")
                     }
                 }
@@ -172,5 +173,5 @@ class PsychToCodenameModViewModel(application: Application) : ModViewModel(appli
     override val targetSuffix: String = "codename"
 
     override fun runConversion(files: ModFiles, scan: ModScan, writer: ModWriter, info: ModInfo, progress: (ModProgress) -> Unit): ModConversionResult =
-        com.vconvertercrew.vconverter.codename.PsychToCodenameMod(files, scan, writer, progress).convert(info)
+        com.vconvertercrew.vconverter.engines.codename.PsychToCodenameMod(files, scan, writer, progress).convert(info)
 }

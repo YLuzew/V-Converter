@@ -2,7 +2,7 @@ package com.vconvertercrew.vconverter.io
 
 import android.content.Context
 import android.net.Uri
-import com.vconvertercrew.vconverter.mod.ArchiveKind
+import com.vconvertercrew.vconverter.convert.mod.ArchiveKind
 import java.io.File
 import java.io.IOException
 import java.util.UUID
@@ -42,6 +42,22 @@ object Importer {
         } finally {
             copy.delete()
         }
+    }
+
+    fun open(
+        context: Context,
+        uri: Uri,
+        name: String,
+        kind: ArchiveKind,
+        onProgress: (Int, Int) -> Unit = { _, _ -> }
+    ): ExtractedArchive {
+        val cache = File(context.cacheDir, CACHE_FOLDER)
+        cache.mkdirs()
+        return Archives.openCopy(cache, name, kind, { target ->
+            context.contentResolver.openInputStream(uri)?.use { input ->
+                target.outputStream().use { input.copyTo(it, 256 * 1024) }
+            } ?: throw IOException("Could not open $name.")
+        }, onProgress)
     }
 
     fun importFiles(context: Context, uris: List<Uri>): Pair<List<ImportedFile>, List<ExtractedArchive>> {

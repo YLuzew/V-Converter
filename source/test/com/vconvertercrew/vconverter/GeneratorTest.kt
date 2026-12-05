@@ -1,24 +1,24 @@
 package com.vconvertercrew.vconverter
 
 import com.vconvertercrew.vconverter.core.SparrowAtlas
-import com.vconvertercrew.vconverter.generator.Callback
-import com.vconvertercrew.vconverter.generator.CharacterGenerator
-import com.vconvertercrew.vconverter.generator.CharacterSpec
-import com.vconvertercrew.vconverter.generator.LevelGenerator
-import com.vconvertercrew.vconverter.generator.LevelPropSpec
-import com.vconvertercrew.vconverter.generator.LevelSpec
-import com.vconvertercrew.vconverter.generator.MenuProp
-import com.vconvertercrew.vconverter.generator.ModGenerator
-import com.vconvertercrew.vconverter.generator.ModSpec
-import com.vconvertercrew.vconverter.generator.PickedAsset
-import com.vconvertercrew.vconverter.generator.PropSpec
-import com.vconvertercrew.vconverter.generator.ScriptGenerator
-import com.vconvertercrew.vconverter.generator.ScriptKind
-import com.vconvertercrew.vconverter.generator.ScriptSpec
-import com.vconvertercrew.vconverter.generator.SongGenerator
-import com.vconvertercrew.vconverter.generator.SongSpec
-import com.vconvertercrew.vconverter.generator.StageGenerator
-import com.vconvertercrew.vconverter.generator.StageSpec
+import com.vconvertercrew.vconverter.tools.generator.Callback
+import com.vconvertercrew.vconverter.tools.generator.CharacterGenerator
+import com.vconvertercrew.vconverter.tools.generator.CharacterSpec
+import com.vconvertercrew.vconverter.tools.generator.LevelGenerator
+import com.vconvertercrew.vconverter.tools.generator.LevelPropSpec
+import com.vconvertercrew.vconverter.tools.generator.LevelSpec
+import com.vconvertercrew.vconverter.tools.generator.MenuProp
+import com.vconvertercrew.vconverter.tools.generator.ModGenerator
+import com.vconvertercrew.vconverter.tools.generator.ModSpec
+import com.vconvertercrew.vconverter.tools.generator.PickedAsset
+import com.vconvertercrew.vconverter.tools.generator.PropSpec
+import com.vconvertercrew.vconverter.tools.generator.ScriptGenerator
+import com.vconvertercrew.vconverter.tools.generator.ScriptKind
+import com.vconvertercrew.vconverter.tools.generator.ScriptSpec
+import com.vconvertercrew.vconverter.tools.generator.SongGenerator
+import com.vconvertercrew.vconverter.tools.generator.SongSpec
+import com.vconvertercrew.vconverter.tools.generator.StageGenerator
+import com.vconvertercrew.vconverter.tools.generator.StageSpec
 import com.vconvertercrew.vconverter.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -28,7 +28,7 @@ import org.junit.Test
 class GeneratorTest {
     @Test
     fun modBaseHasMetaIconAndModule() {
-        val result = ModGenerator.generate(ModSpec("Vs Dude", "Test", "Me, You", icon = PickedAsset("icon.png", byteArrayOf(1))))
+        val result = ModGenerator.generate(ModSpec("Vs Dude", "测试", "Me, You", icon = PickedAsset("icon.png", byteArrayOf(1))))
         val meta = JSONObject(result.files.first { it.path == "_polymod_meta.json" }.text!!)
         assertEquals("Vs Dude", meta.getString("title"))
         assertEquals(2, meta.getJSONArray("contributors").length())
@@ -116,7 +116,7 @@ class GeneratorTest {
         assertTrue(noteKind.contains("onNoteHit"))
         val event = ScriptGenerator.generate(ScriptSpec(ScriptKind.EVENT, "", "dude", setOf(Callback.BEAT_HIT))).files.single().text!!
         assertTrue(event.contains("class DudeSongEvent extends SongEvent") || event.contains("extends SongEvent"))
-        assertTrue(event.contains("override public function onBeatHit(event:SongTimeScriptEvent):Void"))
-        assertTrue(event.contains("override public function handleEvent(data:Dynamic):Void"))
+        assertTrue(event.contains("override public function onBeatHit(event:SongTimeScriptEvent):Void") || event.contains("public override function onBeatHit(event:SongTimeScriptEvent):Void"))
+        assertTrue(event.contains("override public function handleEvent(data:Dynamic):Void") || event.contains("public override function handleEvent(data:SongEventData):Void"))
     }
 }

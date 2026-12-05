@@ -1,6 +1,7 @@
+
 package com.vconvertercrew.vconverter.ui.components
 
-import com.vconvertercrew.vconverter.overlay.soundClickable
+import com.vconvertercrew.vconverter.views.overlay.soundClickable
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
@@ -25,17 +26,24 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.vconvertercrew.vconverter.R
 import com.vconvertercrew.vconverter.io.Downloads
+import com.vconvertercrew.vconverter.launcher.FunkinApp
+import com.vconvertercrew.vconverter.launcher.FunkinFolder
+import com.vconvertercrew.vconverter.launcher.FunkinOpen
 import com.vconvertercrew.vconverter.ui.BaseConverterViewModel
 import com.vconvertercrew.vconverter.ui.theme.Funkin
 
@@ -156,6 +164,64 @@ fun DownloadCard(viewModel: BaseConverterViewModel, accent: Color) {
                     OutlineButton("下载", Funkin.Up, viewModel::openDownloads, Modifier.weight(1f), R.drawable.ic_folder)
                 }
             }
+            if (viewModel.testGame != null) FunkinTestPanel(viewModel)
         }
+    }
+}
+
+private fun openGame(context: android.content.Context, game: com.vconvertercrew.vconverter.launcher.LaunchGame): String? = when (FunkinApp.open(context, game)) {
+    FunkinOpen.OPENED -> null
+    FunkinOpen.MISSING -> if (FunkinApp.openStore(context, game)) "${game.title} isn't installed, so its download page was opened." else "${game.title} isn't installed."
+    FunkinOpen.FAILED -> "Could not open ${game.title}."
+}
+
+@Composable
+fun rememberFunkinInstaller(viewModel: BaseConverterViewModel, onProblem: (String?) -> Unit): () -> Unit {
+    val context = LocalContext.current
+    val model by rememberUpdatedState(viewModel)
+    val report by rememberUpdatedState(onProblem)
+    var picking by remember { mutableStateOf(com.vconvertercrew.vconverter.launcher.LaunchGame.FUNKIN) }
+    val install = { tree: android.net.Uri, game: com.vconvertercrew.vconverter.launcher.LaunchGame ->
+        model.installToFunkin(tree, onInstalled = { report(openGame(context, game)) }, onFailed = { FunkinFolder.forget(context, game) })
+    }
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { tree ->
+        if (tree != null) {
+            FunkinFolder.keep(context, tree, picking)
+            install(tree, picking)
+        }
+    }
+    return {
+        report(null)
+        val game = model.testGame
+        if (game != null) {
+            if (!FunkinApp.installed(context, game)) {
+                report(openGame(context, game))
+            } else {
+                val saved = FunkinFolder.saved(context, game)
+                if (saved != null) {
+                    install(saved, game)
+                } else {
+                    picking = game
+                    android.widget.Toast.makeText(context, "Pick the ${game.title} folder (or its mods folder) and tap \"Use this folder\".", android.widget.Toast.LENGTH_LONG).show()
+                    runCatching { picker.launch(FunkinFolder.initialUri(context, game)) }.onFailure { report("No app can pick a folder on this device.") }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun FunkinTestPanel(viewModel: BaseConverterViewModel) {
+    var problem by remember { mutableStateOf<String?>(null) }
+    val test = rememberFunkinInstaller(viewModel) { problem = it }
+    val game = viewModel.testGame ?: com.vconvertercrew.vconverter.launcher.LaunchGame.FUNKIN
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(
+            "Installs the mod into ${game.title}'s mods folder and switches to the game. The first time, pick the ${game.title} folder and tap \"Use this folder\".",
+            style = MaterialTheme.typography.bodySmall,
+            color = Funkin.Muted
+        )
+        OutlineButton(game.testLabel, Funkin.Down, test, icon = R.drawable.ic_arrow_forward, enabled = !viewModel.busy)
+        problem?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Funkin.Right) }
     }
 }

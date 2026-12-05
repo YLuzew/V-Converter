@@ -1,3 +1,4 @@
+
 package com.vconvertercrew.vconverter.ui.nmv
 
 import android.app.Application
@@ -11,16 +12,16 @@ import com.vconvertercrew.vconverter.io.ExtractedArchive
 import com.vconvertercrew.vconverter.io.Importer
 import com.vconvertercrew.vconverter.io.TreeModFiles
 import com.vconvertercrew.vconverter.io.TreeModWriter
-import com.vconvertercrew.vconverter.mod.ModFiles
-import com.vconvertercrew.vconverter.mod.ModInfo
-import com.vconvertercrew.vconverter.mod.ModConversionResult
-import com.vconvertercrew.vconverter.mod.ModProgress
-import com.vconvertercrew.vconverter.nmv.NmvModScanner
-import com.vconvertercrew.vconverter.nmv.NmvScan
-import com.vconvertercrew.vconverter.nmv.NmvTarget
-import com.vconvertercrew.vconverter.nmv.NmvToMod
-import com.vconvertercrew.vconverter.mod.ModWriter
-import com.vconvertercrew.vconverter.mod.ZipModWriter
+import com.vconvertercrew.vconverter.convert.mod.ModFiles
+import com.vconvertercrew.vconverter.convert.mod.ModInfo
+import com.vconvertercrew.vconverter.convert.mod.ModConversionResult
+import com.vconvertercrew.vconverter.convert.mod.ModProgress
+import com.vconvertercrew.vconverter.engines.nmv.NmvModScanner
+import com.vconvertercrew.vconverter.engines.nmv.NmvScan
+import com.vconvertercrew.vconverter.engines.nmv.NmvTarget
+import com.vconvertercrew.vconverter.engines.nmv.NmvToMod
+import com.vconvertercrew.vconverter.convert.mod.ModWriter
+import com.vconvertercrew.vconverter.convert.mod.ZipModWriter
 import com.vconvertercrew.vconverter.ui.BaseConverterViewModel
 import com.vconvertercrew.vconverter.ui.StatusMessage
 import kotlinx.coroutines.Dispatchers
@@ -36,7 +37,7 @@ abstract class NmvModViewModel(application: Application) : BaseConverterViewMode
 
     abstract val target: NmvTarget
 
-    private val targetSuffix: String get() = target.name.lowercase()
+    protected open val targetSuffix: String get() = target.name.lowercase()
 
     private fun runConversion(files: ModFiles, scan: NmvScan, writer: ModWriter, info: ModInfo, progress: (ModProgress) -> Unit): ModConversionResult =
         NmvToMod(files, scan, writer, progress).convert(info, target)
@@ -78,7 +79,7 @@ abstract class NmvModViewModel(application: Application) : BaseConverterViewMode
                     val name = DocumentIO.displayName(context, uri)
                     val kind = Importer.archiveKind(context, uri, name)
                         ?: throw IllegalArgumentException("$name is not a ZIP, RAR or 7z archive. To convert a folder, use \"Open mod folder\".")
-                    Importer.extract(context, uri, name, kind) { done, total ->
+                    Importer.open(context, uri, name, kind) { done, total ->
                         _progress.value = ModProgress(done, total, "Extracting $name")
                     }
                 }
@@ -187,22 +188,22 @@ class NmvToCodenameModViewModel(application: Application) : NmvModViewModel(appl
 class PsychToNmvModViewModel(application: Application) : com.vconvertercrew.vconverter.ui.mod.ModViewModel(application) {
     override val targetSuffix: String = "nmv"
 
-    override fun runConversion(files: ModFiles, scan: com.vconvertercrew.vconverter.mod.ModScan, writer: ModWriter, info: ModInfo, progress: (ModProgress) -> Unit): ModConversionResult =
-        com.vconvertercrew.vconverter.nmv.ToNmvMod.fromPsych(files, scan, writer, info, progress)
+    override fun runConversion(files: ModFiles, scan: com.vconvertercrew.vconverter.convert.mod.ModScan, writer: ModWriter, info: ModInfo, progress: (ModProgress) -> Unit): ModConversionResult =
+        com.vconvertercrew.vconverter.engines.nmv.ToNmvMod.fromPsych(files, scan, writer, info, progress)
 }
 
 class CodenameToNmvModViewModel(application: Application) : com.vconvertercrew.vconverter.ui.codename.CodenameModViewModel(application) {
     override val targetSuffix: String = "nmv"
 
-    override fun runConversion(files: ModFiles, scan: com.vconvertercrew.vconverter.codename.CodenameModScan, writer: ModWriter, info: ModInfo, progress: (ModProgress) -> Unit): ModConversionResult =
-        com.vconvertercrew.vconverter.nmv.ToNmvMod.fromCodename(files, scan, writer, info, progress)
+    override fun runConversion(files: ModFiles, scan: com.vconvertercrew.vconverter.engines.codename.CodenameModScan, writer: ModWriter, info: ModInfo, progress: (ModProgress) -> Unit): ModConversionResult =
+        com.vconvertercrew.vconverter.engines.nmv.ToNmvMod.fromCodename(files, scan, writer, info, progress)
 }
 
 class VSliceToNmvModViewModel(application: Application) : com.vconvertercrew.vconverter.ui.reverse.ReverseModViewModel(application) {
     override val targetSuffix: String = "nmv"
 
-    override fun runConversion(files: ModFiles, scan: com.vconvertercrew.vconverter.reverse.VSliceModScan, writer: ModWriter, info: ModInfo, progress: (ModProgress) -> Unit): ModConversionResult =
-        com.vconvertercrew.vconverter.nmv.ToNmvMod.fromVSlice(files, scan, writer, info, progress)
+    override fun runConversion(files: ModFiles, scan: com.vconvertercrew.vconverter.convert.reverse.VSliceModScan, writer: ModWriter, info: ModInfo, progress: (ModProgress) -> Unit): ModConversionResult =
+        com.vconvertercrew.vconverter.engines.nmv.ToNmvMod.fromVSlice(files, scan, writer, info, progress)
 }
 
 class NmvFileViewModel(application: Application, converter: com.vconvertercrew.vconverter.convert.FileConverter) : com.vconvertercrew.vconverter.ui.reverse.ReverseViewModel(application, converter)
@@ -214,20 +215,46 @@ class NmvToFpsModViewModel(application: Application) : NmvModViewModel(applicati
 class PsychToFpsModViewModel(application: Application) : com.vconvertercrew.vconverter.ui.mod.ModViewModel(application) {
     override val targetSuffix: String = "fpsplus"
 
-    override fun runConversion(files: ModFiles, scan: com.vconvertercrew.vconverter.mod.ModScan, writer: ModWriter, info: ModInfo, progress: (ModProgress) -> Unit): ModConversionResult =
-        com.vconvertercrew.vconverter.fpsplus.ToFpsMod.fromPsych(files, scan, writer, info, progress)
+    override fun runConversion(files: ModFiles, scan: com.vconvertercrew.vconverter.convert.mod.ModScan, writer: ModWriter, info: ModInfo, progress: (ModProgress) -> Unit): ModConversionResult =
+        com.vconvertercrew.vconverter.engines.fpsplus.ToFpsMod.fromPsych(files, scan, writer, info, progress)
 }
 
 class CodenameToFpsModViewModel(application: Application) : com.vconvertercrew.vconverter.ui.codename.CodenameModViewModel(application) {
     override val targetSuffix: String = "fpsplus"
 
-    override fun runConversion(files: ModFiles, scan: com.vconvertercrew.vconverter.codename.CodenameModScan, writer: ModWriter, info: ModInfo, progress: (ModProgress) -> Unit): ModConversionResult =
-        com.vconvertercrew.vconverter.fpsplus.ToFpsMod.fromCodename(files, scan, writer, info, progress)
+    override fun runConversion(files: ModFiles, scan: com.vconvertercrew.vconverter.engines.codename.CodenameModScan, writer: ModWriter, info: ModInfo, progress: (ModProgress) -> Unit): ModConversionResult =
+        com.vconvertercrew.vconverter.engines.fpsplus.ToFpsMod.fromCodename(files, scan, writer, info, progress)
 }
 
 class VSliceToFpsModViewModel(application: Application) : com.vconvertercrew.vconverter.ui.reverse.ReverseModViewModel(application) {
     override val targetSuffix: String = "fpsplus"
 
-    override fun runConversion(files: ModFiles, scan: com.vconvertercrew.vconverter.reverse.VSliceModScan, writer: ModWriter, info: ModInfo, progress: (ModProgress) -> Unit): ModConversionResult =
-        com.vconvertercrew.vconverter.fpsplus.ToFpsMod.fromVSlice(files, scan, writer, info, progress)
+    override fun runConversion(files: ModFiles, scan: com.vconvertercrew.vconverter.convert.reverse.VSliceModScan, writer: ModWriter, info: ModInfo, progress: (ModProgress) -> Unit): ModConversionResult =
+        com.vconvertercrew.vconverter.engines.fpsplus.ToFpsMod.fromVSlice(files, scan, writer, info, progress)
+}
+
+class PsychToLuaSliceModViewModel(application: Application) : com.vconvertercrew.vconverter.ui.mod.ModViewModel(application) {
+    override val targetSuffix: String = "luaslice"
+
+    override fun runConversion(files: ModFiles, scan: com.vconvertercrew.vconverter.convert.mod.ModScan, writer: ModWriter, info: ModInfo, progress: (ModProgress) -> Unit): ModConversionResult =
+        com.vconvertercrew.vconverter.engines.luaslice.ToLuaSliceMod.fromPsych(files, scan, writer, info, progress)
+}
+
+class CodenameToLuaSliceModViewModel(application: Application) : com.vconvertercrew.vconverter.ui.codename.CodenameModViewModel(application) {
+    override val targetSuffix: String = "luaslice"
+
+    override fun runConversion(files: ModFiles, scan: com.vconvertercrew.vconverter.engines.codename.CodenameModScan, writer: ModWriter, info: ModInfo, progress: (ModProgress) -> Unit): ModConversionResult =
+        com.vconvertercrew.vconverter.engines.luaslice.ToLuaSliceMod.fromCodename(files, scan, writer, info, progress)
+}
+
+class NmvToLuaSliceModViewModel(application: Application) : NmvModViewModel(application) {
+    override val target: NmvTarget = NmvTarget.VSLICE
+    override val targetSuffix: String get() = "luaslice"
+}
+
+class LuaSliceToPsychModViewModel(application: Application) : com.vconvertercrew.vconverter.ui.reverse.ReverseModViewModel(application) {
+    override val targetSuffix: String = "psych"
+
+    override fun runConversion(files: ModFiles, scan: com.vconvertercrew.vconverter.convert.reverse.VSliceModScan, writer: ModWriter, info: ModInfo, progress: (ModProgress) -> Unit): ModConversionResult =
+        com.vconvertercrew.vconverter.engines.luaslice.LuaSliceToPsych.convert(files, com.vconvertercrew.vconverter.engines.luaslice.LuaSliceModScanner.scan(files), writer, info, progress)
 }

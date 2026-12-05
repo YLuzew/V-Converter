@@ -1,10 +1,10 @@
 <div align="center">
 
-<img src="desktop/icon.png" width="128" alt="V-Converter icon">
+<img src="assets/ui/app/icon.png" width="128" alt="V-Converter icon">
 
-# V-Converter
+# V-Converter · 转换器中文版
 
-**Convert Friday Night Funkin' mods between Psych Engine, V-Slice, Codename Engine and NightmareVision, and into FPS Plus.**
+**Convert Friday Night Funkin' mods between Psych Engine, V-Slice, Codename Engine, NightmareVision and LuaSlice, and into FPS Plus.**
 
 [![Build](https://github.com/VConverterCrew/V-Converter/actions/workflows/build.yml/badge.svg)](https://github.com/VConverterCrew/V-Converter/actions/workflows/build.yml)
 ![Android](https://img.shields.io/badge/Android-3DDC84?logo=android&logoColor=white)
@@ -27,20 +27,21 @@
 > - 安装包名 `V-转换器`，英文系统会显示 `V-Converter`。
 > - 发现漏翻或译错，请到 [这里提 issue](https://github.com/YLuzew/V-Converter/issues)。
 > - 在线功能默认不填任何服务器地址，需要自己在设置（齿轮）里填 **服务器地址**；`server/` 的部署方式见下文 Online server。
+> - 已跟到上游 `b1e750dc`：assets 重组成 `ui/`、`gameplay/`，源码按 `convert/` `io/` `platform/` `tools/` `views/` 分组，新增 LuaSlice 引擎的界面文字已一并汉化。
 >
 > 上游已在 [`docs/util/CHINESE.md`](docs/util/CHINESE.md) 中把本汉化版列为官方认可的社区本地化。
 
 > [!NOTE]
 > **This app was vibe coded.** V-Converter was built through vibe coding: the code was written with an AI assistant (Claude) from prompts, then tested and checked against the engines' source code. Conversions are validated, but expect rough edges, and please [open an issue](https://github.com/VConverterCrew/V-Converter/issues) if something breaks.
 
-A remake of the V-Slice converter as a native app written in Kotlin, for **Android**, **iOS**, **Windows**, **Linux**, **macOS** and the **web** (any modern browser, through WebAssembly). It converts content from **Psych Engine** and **Codename Engine** to **V-Slice** (the current base game), from V-Slice back to Psych, between Psych and Codename in both directions, between [NightmareVision](https://github.com/NMVTeam/NightmareVision) and Psych, V-Slice or Codename in both directions, and from any of them to [FPS Plus](https://github.com/ThatRozebudDude/FPS-Plus-Public).
+A remake of the V-Slice converter as a native app written in Kotlin, for **Android**, **iOS**, **Windows**, **Linux**, **macOS** and the **web** (any modern browser, through WebAssembly). It converts content from **Psych Engine** and **Codename Engine** to **V-Slice** (the current base game), from V-Slice back to Psych, between Psych and Codename in both directions, between [NightmareVision](https://github.com/NMVTeam/NightmareVision) and Psych, V-Slice or Codename in both directions, from any of them to [FPS Plus](https://github.com/ThatRozebudDude/FPS-Plus-Public), and between Psych and [LuaSlice](https://github.com/Fla-man-Max/LuaSlice) in both directions (Codename and NightmareVision go to LuaSlice too).
 
 ## Contents
 
 - [Download](#download)
 - [Supported conversions](#supported-conversions)
 - [Generator](#generator) · [Chart Editor](#chart-editor) · [Character Editor](#character-editor) · [Stage Editor](#stage-editor) · [Week Editor](#week-editor)
-- [Psych → V-Slice](#psych--v-slice) · [V-Slice Preview (Public PlayTest)](#v-slice-preview-public-playtest) · [V-Slice → Psych](#v-slice--psych) · [Codename → V-Slice](#codename--v-slice) · [Codename → Psych](#codename--psych) · [Psych → Codename](#psych--codename) · [NightmareVision](#nightmarevision) · [FPS Plus](#fps-plus)
+- [Psych → V-Slice](#psych--v-slice) · [V-Slice Preview (Public PlayTest)](#v-slice-preview-public-playtest) · [V-Slice → Psych](#v-slice--psych) · [Codename → V-Slice](#codename--v-slice) · [Codename → Psych](#codename--psych) · [Psych → Codename](#psych--codename) · [NightmareVision](#nightmarevision) · [FPS Plus](#fps-plus) · [LuaSlice](#luaslice)
 - [Multieditor](#multieditor) · [PlayTest](#playtest) · [Online server](#online-server)
 - [Project layout](#project-layout) · [Audio (V-MiniAudio)](#audio-v-miniaudio) · [Building](#building)
 
@@ -84,10 +85,13 @@ The web app is the same app as on iOS, running in the browser: files you open ar
 | Psych / V-Slice / Codename → NightmareVision | Lua / HScript → NightmareVision HScript |
 | NightmareVision → Psych / V-Slice / Codename | NightmareVision HScript → Psych HScript, then the usual conversion |
 | Psych / V-Slice / Codename / NightmareVision → FPS Plus | Lua / HScript → FPS Plus `Script` classes (`.hxc`) |
+| Psych → LuaSlice | Lua stays Lua as `.luap`, HScript → `.hxc` |
+| LuaSlice → Psych | `.luap` / `.luapg` → Psych Lua, `.hxc` → Psych HScript |
+| Codename / NightmareVision → LuaSlice | the V-Slice conversion (`.hxc`) |
 
-Every platform opens on an FNF-style main menu (`MainMenuState`): `menuBG` with a slight parallax, **CONVERTER**, **GENERATOR** and **OPTIONS** drawn from `assets/images/ui/menu/main/` (idle and selected animations at 24 fps), the magenta flash and flicker on confirm, arrows/W/S/Enter, taps, swipes or the mouse wheel. The V-Converter logo (or Back on Android) returns to it. **OPTIONS** opens the FNF Options menu (Alphabet font on `menuBGMagenta`). Phones work in portrait and landscape; in landscape the tabs move to a side rail and the header fits in one row.
+Every platform opens on an FNF-style main menu (`MainMenuState`): `menuBG` with a slight parallax, **CONVERTER**, **GENERATOR** and **OPTIONS** drawn from `assets/ui/menu/main/` (idle and selected animations at 24 fps), the magenta flash and flicker on confirm, arrows/W/S/Enter, taps, swipes or the mouse wheel. The V-Converter logo (or Back on Android) returns to it. **OPTIONS** opens the FNF Options menu (Alphabet font on `menuBGMagenta`). Phones work in portrait and landscape; in landscape the tabs move to a side rail and the header fits in one row.
 
-The Android app has two sections, switched at the top: **Converter** and **Generator** (new V-Slice content from scratch). In the Converter, pick the source engine (**Psych**, **Codename**, **V-Slice** or **NMV**; **FPS Plus** is a target only) and the target engine in the bridge at the top of each tab; tapping the **To** card or the swap button switches the target. On Windows, Linux and macOS the engines are picked in the sidebar, and files or mods can be dragged into the window. Both apps use the V-Converter icon (a microphone with the four arrows, in `assets/icons/icon.png`; `assets/icons/desktop/` has the `.ico`, `.icns` and `.png` used by the Windows, macOS and Linux packages) and the custom cursor from `assets/images/cursor/cursor.png` (on Android it shows with a mouse or trackpad, and where you touch the screen unless "Touch Cursor" is turned off in the options) show an `FPS:` counter in the top-right corner and play `assets/music/freakyMenu.ogg` as menu music (paused while the Chart Editor plays a song) and `assets/sounds/scrollMenu.ogg` when tabs and buttons are clicked; the counter, the sounds, the music and its volume are set in the options (the gear in the top-right corner).
+The Android app has two sections, switched at the top: **Converter** and **Generator** (new V-Slice content from scratch). In the Converter, pick the source engine (**Psych**, **Codename**, **V-Slice**, **NMV** or **LuaSlice**; **FPS Plus** is a target only) and the target engine in the bridge at the top of each tab; tapping the **To** card or the swap button switches the target. On Windows, Linux and macOS the engines are picked in the sidebar, and files or mods can be dragged into the window. Both apps use the V-Converter icon (a microphone with the four arrows, in `assets/ui/app/icon.png`; `assets/ui/app/desktop/` has the `.ico`, `.icns` and `.png` used by the Windows, macOS and Linux packages) and the custom cursor from `assets/ui/cursor/cursor.png` (on Android it shows with a mouse or trackpad, and where you touch the screen unless "Touch Cursor" is turned off in the options) show an `FPS:` counter in the top-right corner and play `assets/music/freakyMenu.ogg` as menu music (paused while the Chart Editor plays a song) and `assets/sounds/scrollMenu.ogg` when tabs and buttons are clicked; the counter, the sounds, the music and its volume are set in the options (the gear in the top-right corner).
 
 ## Generator
 
@@ -107,7 +111,7 @@ Every tab can download the result as a `.zip` or write it into the mod folder.
 The **Chart** tab of the Generator on Android, and **Chart Editor** in the sidebar on Windows, Linux and macOS.
 
 - **New or existing charts**: start a song from a name, BPM and difficulties, or open V-Slice `<song>-metadata.json` + `<song>-chart.json`, Psych chart `.json` files or a Codename song (`meta.json` + `charts/*.json`). Folders and `.zip`/`.rar`/`.7z` archives work too, and `Inst`/`Voices` audio found next to the charts is loaded with them.
-- **Note grid**: a V-Slice style checkerboard with the strumline on top, notes, holds and receptors drawn with the base game sprites from `assets/images/ui/NOTE_assets.png`, opponent lanes on the left, player lanes on the right and the event lane last, with events shown with `assets/images/ui/charter/event.png`. Tap/click a lane to place a note snapped to the grid (1/4 up to 1/192), tap it again to select it and once more to delete it. Selected notes get a hold length and a note kind (`alt`, `hurt`…). Drag or use the mouse wheel to scroll, zoom in and out, jump by measures, undo and redo from the toolbar, and tap or drag the mini-map next to the grid to jump around the song. On wide screens the grid sits between the side panels; on phones the panels are tabs under it.
+- **Note grid**: a V-Slice style checkerboard with the strumline on top, notes, holds and receptors drawn with the base game sprites from `assets/ui/NOTE_assets.png`, opponent lanes on the left, player lanes on the right and the event lane last, with events shown with `assets/ui/charter/event.png`. Tap/click a lane to place a note snapped to the grid (1/4 up to 1/192), tap it again to select it and once more to delete it. Selected notes get a hold length and a note kind (`alt`, `hurt`…). Drag or use the mouse wheel to scroll, zoom in and out, jump by measures, undo and redo from the toolbar, and tap or drag the mini-map next to the grid to jump around the song. On wide screens the grid sits between the side panels; on phones the panels are tabs under it.
 - **Music**: plays the instrumental with the voices mixed in (one shared voices file or split player/opponent), with optional hitsounds while the chart scrolls past the strumline. Without audio the chart still plays at its BPM.
 - **Events and BPM**: `FocusCamera`, `PlayAnimation`, `ZoomCamera`, `ScrollSpeed` and `SetCameraBop` with their own fields, or any custom event with a JSON value. BPM and time signature changes go on the timing list; the grid follows them.
 - **Difficulties**: add empty or copied difficulties, remove them, mirror or clear notes and set the scroll speed of each one. The song info (name, artist, charter, characters, stage, note style, offset, variation) is edited in place.
@@ -122,7 +126,7 @@ The **Char** tab of the Generator on Android, and **Character Editor** in the si
 - **Open anything**: a V-Slice or Psych character `.json` or a Codename character `.xml`, together with its spritesheet `.png` + `.xml` (folders and archives work too). A spritesheet alone starts a new character with the animations guessed from the frame names (`idle`, `singLEFT`…, misses, `danceLeft`/`danceRight`).
 - **Animation preview**: plays every animation from the spritesheet with its frame rate, loop and indices, frame by frame if you want, drawn the way V-Slice places characters (feet on the floor line, offsets scaled with the sprite).
 - **Offsets**: drag the sprite or use the arrow buttons to move the selected animation, with a ghost of the idle (or any other animation) behind it. Undo and redo cover every change.
-- **Stage and game camera**: the character stands on the floor of `assets/images/ui/character/stage.png` (the **Stage** chip hides it). The camera marker sits where V-Slice points the camera: the character's center plus its camera offset plus the stage's default offset for its side, ignoring the global offsets. A dashed frame shows what a 1280×720 game camera sees at the chosen **Preview zoom**.
+- **Stage and game camera**: the character stands on the floor of `assets/ui/character/stage.png` (the **Stage** chip hides it). The camera marker sits where V-Slice points the camera: the character's center plus its camera offset plus the stage's default offset for its side, ignoring the global offsets. A dashed frame shows what a 1280×720 game camera sees at the chosen **Preview zoom**.
 - **Character settings**: side (player, opponent, girlfriend), scale, position, camera offset (dragged on the preview too), flip X, pixel art, health icon, sing time, dance rate and starting animation.
 - **Export**: V-Slice (`data/characters/<id>.json` + `images/…`), Psych Engine (`characters/<id>.json`, offsets and position converted for the chosen side) or Codename Engine (`data/characters/<id>.xml` + `images/characters/…`), always with the spritesheet.
 
@@ -429,6 +433,24 @@ Round trips (Psych → V-Slice → Psych) keep notes, sections, events, stage po
 
 ---
 
+## LuaSlice
+
+[LuaSlice](https://github.com/Fla-man-Max/LuaSlice) is V-Slice with Psych Engine 1.0.4's Lua API, so a converted mod is a V-Slice mod whose Lua scripts keep running as Lua. Every tab converts **Psych → LuaSlice** and **LuaSlice → Psych**; **Codename** and **NightmareVision** go to LuaSlice through their V-Slice conversion.
+
+| Psych | LuaSlice |
+| --- | --- |
+| `scripts/*.lua` | `scripts/*.luap` (every song) |
+| `data/<song>/*.lua` | `data/songs/<song>/*.luap` (that song) |
+| `stages/<stage>.lua` | `stages/<stage>.luap`; the stage's sprites stay in the script instead of becoming props |
+| `characters/<character>.lua` | `characters/<character>.luap` |
+| `custom_events/<name>.lua`, `custom_notetypes/<type>.lua` | the same paths as `.luap` |
+| `addLuaScript('….lua')` and the other script-path calls | point at `.luap` |
+| Chart events | keep their Psych names with `value1`/`value2`, so `onEvent` and `custom_events/<name>.luap` match; `Change Character` becomes LuaSlice's `ChangeCharacter` event |
+| Note types | keep their Psych names as note kinds (built-in ones still use V-Slice's `hurt`, `alt`, `noanim`…) |
+| `.hx` HScript | `.hxc`, like Psych → V-Slice |
+
+Going back, `.luap`/`.luapg` become `.lua` in the Psych folders (mod-root `.luapg` files go to `scripts/`), `ChangeCharacter` becomes `Change Character`, and LuaSlice's own `.lua`/`.luag` scripts (its own Lua API) are listed as not converted.
+
 ## Multieditor
 
 Every editor (Chart, Character, Stage and Week) has a **Multieditor** card: two or more people edit the same thing at the same time through the [online server](#online-server).
@@ -506,7 +528,7 @@ All the code lives in `source/`; the Gradle modules in `app/`, `desktop/`, `ios/
 
 | Folder | What it holds | Used by |
 |---|---|---|
-| `source/shared` | Converters, parsers, editors' logic and the Compose screens shared by every platform (`chartview`, `editorview`, `playview`, `onlineview`, `overlay`) | Android, desktop, iOS, web |
+| `source/shared` | Everything shared by every platform, grouped by area: `engines/` (Psych, V-Slice, Codename, FPS Plus and NightmareVision formats), `convert/` (the converters: characters, charts, stages, weeks, mods, scripts, note styles and the V-Slice to Psych direction), `tools/` (editors' logic, generators, PlayTest and online), `views/` (the Compose screens: `chart`, `converter`, `editor`, `online`, `overlay`, `play`, `skin`) and the base packages `core`, `json`, `io`, `audio` and `platform` | Android, desktop, iOS, web |
 | `source/v-converterui` | **V-ConverterUI**, the component library every app uses: theme and colors (`VColors`, `VConverterUITheme`), buttons, cards, chips, badges, text fields, status banners and the conversion report | Android, desktop, iOS, web |
 | `source/v-touch` | **V-Touch**, the touch framework: PlayTest hitbox and virtual pad (`VTouchControls`), pinch and two-finger pan in the editors (`vPinchPan`), long-press menus (`VContextMenu`) and menu navigation with swipe to go back (`vMenuNavigation`) | Android, desktop, iOS, web |
 | `source/portable` | Pure Kotlin platform code for the targets without a JVM: streams, ZIP reading and writing, mod folders and archives | iOS, web |
@@ -517,7 +539,7 @@ All the code lives in `source/`; the Gradle modules in `app/`, `desktop/`, `ios/
 | `source/web` | Web app (Kotlin/Wasm) and its platform layer: in-memory files, browser downloads and pickers, Web Audio and WebSockets | web |
 | `source/native` | [V-MiniAudio](https://github.com/VConverterCrew/V-MiniAudio), its JNI bridge (`bridge/`) and the iOS cinterop definitions (`cinterop/`) | all |
 | `source/test` | JVM unit tests (`./gradlew :app:testDebugUnitTest`) | — |
-| `assets` | `images/`, `sounds/`, `music/`, `fonts/`, `data/` (files the converters embed, like `PsychApiLibrary.hxc`) and `icons/` | all |
+| `assets` | `ui/` (every image: menus, title, editors, health icons, cursor and the app icons in `ui/app/`), `gameplay/` (every JSON and data file: the menu skins in `menus/`, `scripts/PsychApiLibrary.hxc` and `introText.txt`), `sounds/`, `music/` and `fonts/` | all |
 | `iosApp` | Xcode project (generated with XcodeGen) and the iOS app icon | iOS |
 | `scripts/Compile.py` | Build helper: `python3 scripts/Compile.py --platform android\|windows\|linux\|macos\|ios\|web\|desktop\|native\|test --build debug\|release` | — |
 
@@ -584,6 +606,7 @@ The desktop app (Windows, Linux and macOS) is a [Compose Multiplatform](https://
 
 ### Credits
 
+- [FLA_Max](https://github.com/Fla-man-Max) had the idea for the Touch Cursor and created [LuaSlice](https://github.com/Fla-man-Max/LuaSlice)
 - Archives are extracted with `java.util.zip` (ZIP) and [7-Zip-JBinding-4Android](https://github.com/omicronapps/7-Zip-JBinding-4Android) / [7-Zip-JBinding](https://sevenzipjbind.sourceforge.net/) on Windows, Linux and Intel Macs (RAR, RAR5, 7z; on Apple Silicon Macs those archives need to be extracted first)
 - The desktop Chart Editor plays `.ogg` and `.mp3` with [VorbisSPI](https://github.com/pdudits/soundlibs) and MP3SPI; on iOS, `.ogg` is decoded with Sean Barrett's [stb_vorbis](https://github.com/nothings/stb) (public domain)
 - The UI uses the Friday Night Funkin' style font in `assets/fonts/funkin.ttf`

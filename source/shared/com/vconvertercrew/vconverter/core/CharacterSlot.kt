@@ -1,3 +1,4 @@
+
 package com.vconvertercrew.vconverter.core
 
 enum class CharacterSlot(

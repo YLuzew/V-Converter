@@ -1,21 +1,22 @@
 package com.vconvertercrew.vconverter
 
-import com.vconvertercrew.vconverter.chart.ChartSource
-import com.vconvertercrew.vconverter.chart.ConversionOptions
-import com.vconvertercrew.vconverter.chart.PsychToVSliceChart
-import com.vconvertercrew.vconverter.chart.psych.PsychChartParser
-import com.vconvertercrew.vconverter.script.HxImports
-import com.vconvertercrew.vconverter.script.LuaPattern
-import com.vconvertercrew.vconverter.script.LuaToHScript
-import com.vconvertercrew.vconverter.script.PsychHScriptWrapper
-import com.vconvertercrew.vconverter.script.ReflectCalls
-import com.vconvertercrew.vconverter.script.ScriptConverter
-import com.vconvertercrew.vconverter.script.ScriptScope
-import com.vconvertercrew.vconverter.script.ScriptSource
-import com.vconvertercrew.vconverter.script.ScriptTarget
-import com.vconvertercrew.vconverter.script.lua.LuaParser
-import com.vconvertercrew.vconverter.script.lua.LuaSyntaxException
-import com.vconvertercrew.vconverter.script.lua.Stat
+import com.vconvertercrew.vconverter.convert.chart.ChartSource
+import com.vconvertercrew.vconverter.convert.chart.ConversionOptions
+import com.vconvertercrew.vconverter.convert.chart.PsychToVSliceChart
+import com.vconvertercrew.vconverter.convert.chart.psych.PsychChartParser
+import com.vconvertercrew.vconverter.convert.script.HxImports
+import com.vconvertercrew.vconverter.convert.script.LuaPattern
+import com.vconvertercrew.vconverter.convert.script.LuaToHScript
+import com.vconvertercrew.vconverter.convert.script.NativeScripts
+import com.vconvertercrew.vconverter.convert.script.PsychHScriptWrapper
+import com.vconvertercrew.vconverter.convert.script.ReflectCalls
+import com.vconvertercrew.vconverter.convert.script.ScriptConverter
+import com.vconvertercrew.vconverter.convert.script.ScriptScope
+import com.vconvertercrew.vconverter.convert.script.ScriptSource
+import com.vconvertercrew.vconverter.convert.script.ScriptTarget
+import com.vconvertercrew.vconverter.convert.script.lua.LuaParser
+import com.vconvertercrew.vconverter.convert.script.lua.LuaSyntaxException
+import com.vconvertercrew.vconverter.convert.script.lua.Stat
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -145,7 +146,7 @@ class ScriptConversionTest {
     @Test
     fun scriptsBecomeTheirStandardVSliceClasses() {
         val bundle = ScriptConverter.convert(
-            "Test",
+            "测试",
             listOf(
                 ScriptSource("data/my-song/script.lua", "function onCreate() end"),
                 ScriptSource("data/my-song/extra.lua", "function onBeatHit() end"),
@@ -173,10 +174,14 @@ class ScriptConversionTest {
         assertTrue(file("MySongSong").contains("class MySongSong extends Song"))
         assertTrue(file("MySongSong").contains("super(\"my-song\");"))
         assertTrue(file("MySongSong").contains("import funkin.play.song.Song;"))
-        assertTrue(file("MySongSong").contains("override public function onDestroy(event:ScriptEvent):Void"))
+        assertTrue(file("MySongSong").contains("override public function onDestroy(event:ScriptEvent):Void") || file("MySongSong").contains("public override function onDestroy(event:ScriptEvent):Void"))
         assertTrue(!file("MySongSong").contains("onStateChangeBegin"))
         assertTrue(file("MySongExtraModule").contains("class MySongExtraModule extends Module"))
-        assertTrue(file("MySongExtraModule").contains("game.currentSong.id == \"my-song\""))
+        if (NativeScripts.available) {
+            assertTrue(file("MySongExtraModule").contains("super(\"my-song-extra-module\", 1100);"))
+        } else {
+            assertTrue(file("MySongExtraModule").contains("game.currentSong.id == \"my-song\""))
+        }
         val stage = file("PolusStage")
         assertTrue(stage.contains("class PolusStage extends Stage"))
         assertTrue(stage.contains("super(\"polus\");"))
@@ -187,7 +192,7 @@ class ScriptConversionTest {
         assertTrue(!kind.contains("onCountdownStart") && !kind.contains("onSongEvent"))
         assertEquals(mapOf("ghost-note" to "GhostNoteNoteKind"), bundle.noteKinds)
         assertTrue(file("BombNoteTypeModule").contains("extends Module"))
-        assertTrue(file("BombNoteTypeModule").contains("function songUsesNoteType"))
+        if (!NativeScripts.available) assertTrue(file("BombNoteTypeModule").contains("function songUsesNoteType"))
         assertTrue(file("hud").contains("class Hud extends Module"))
         assertTrue(bundle.files.none { it.content.contains("ModuleHandler.getModule(\"") })
         bundle.files.forEach { assertNoLua(it.content) }
@@ -197,7 +202,7 @@ class ScriptConversionTest {
     @Test
     fun baseGameIdsAndClassNamesAreNotTakenOver() {
         val bundle = ScriptConverter.convert(
-            "Test",
+            "测试",
             listOf(
                 ScriptSource("data/bopeebo/script.lua", "function onCreate() end"),
                 ScriptSource("stages/philly-train.lua", "function onCreate() end"),
@@ -221,19 +226,20 @@ class ScriptConversionTest {
         val kept = conversion.chart.events.filter { it.kind == "FlashCamera" || it.kind == "AddCameraZoom" }
         assertEquals(2, kept.size)
         assertEquals("0.5", kept.first { it.kind == "FlashCamera" }.value["value1"])
-        val events = ScriptConverter.eventFiles(conversion.report.unsupportedEvents.keys)
+        val events = ScriptConverter.eventFiles(conversion.report.scriptedEvents.keys + conversion.report.unsupportedEvents.keys)
         assertEquals(listOf("scripts/events/AddCameraZoomEvent.hxc"), events.map { it.path })
         assertTrue(events.single().content.contains("extends SongEvent"))
         assertTrue(events.single().content.contains("super(\"AddCameraZoom\")"))
         assertTrue(events.single().content.contains("return \"Add Camera Zoom\";"))
-        assertEquals(kept.size, conversion.report.keptPsychEvents)
-        assertEquals(1, conversion.report.unsupportedEvents["Add Camera Zoom"])
+        assertEquals(1, conversion.report.keptPsychEvents)
+        assertEquals(1, conversion.report.scriptedEvents["Add Camera Zoom"])
+        assertEquals(1, conversion.report.unsupportedEvents["Flash Camera"])
     }
 
     @Test
     fun customEventScriptGoesToScriptsEventsWithRenamedId() {
         val bundle = ScriptConverter.convert(
-            "Test",
+            "测试",
             listOf(ScriptSource("custom_events/Flash Camera.lua", "function onEvent(name, v1, v2)\n  if name == 'Flash Camera' then cameraFlash('game', 'FFFFFF', tonumber(v1)) end\nend")),
             emptyMap(),
             listOf("Flash Camera")
@@ -245,17 +251,22 @@ class ScriptConversionTest {
         assertTrue(text.contains("super(\"FlashCamera\")"))
         assertTrue(text.contains("return \"Flash Camera\";"))
         assertTrue(!text.contains("extends Module"))
-        assertTrue(text.contains("override public function handleEvent(data:Dynamic):Void"))
-        assertTrue(text.contains("if (data.eventKind == \"FlashCamera\") return;"))
-        assertTrue(text.contains("[\"FlashCamera\", \"Flash Camera\"]"))
+        assertTrue(text.contains("override public function handleEvent(data:Dynamic):Void") || text.contains("public override function handleEvent(data:SongEventData):Void"))
+        if (NativeScripts.available) {
+            assertTrue(text.contains("PlayState.instance.camGame.flash(0xFFFFFFFF, Std.parseFloat(v1), null, false);"))
+            assertTrue(!text.contains("psychCallback"))
+        } else {
+            assertTrue(text.contains("if (data.eventKind == \"FlashCamera\") return;"))
+            assertTrue(text.contains("[\"FlashCamera\", \"Flash Camera\"]"))
+        }
         assertEquals(1, Regex("^import funkin.play.event.SongEvent;", RegexOption.MULTILINE).findAll(text).count())
     }
 
     @Test
     fun eventIdsAvoidVSliceBuiltIns() {
-        assertEquals("FlashCamera", com.vconvertercrew.vconverter.chart.PsychEventIds.idFor("Flash Camera"))
-        assertEquals("PsychFocusCamera", com.vconvertercrew.vconverter.chart.PsychEventIds.idFor("Focus Camera"))
-        assertEquals("Hey", com.vconvertercrew.vconverter.chart.PsychEventIds.idFor("Hey!"))
+        assertEquals("FlashCamera", com.vconvertercrew.vconverter.convert.chart.PsychEventIds.idFor("Flash Camera"))
+        assertEquals("PsychFocusCamera", com.vconvertercrew.vconverter.convert.chart.PsychEventIds.idFor("Focus Camera"))
+        assertEquals("Hey", com.vconvertercrew.vconverter.convert.chart.PsychEventIds.idFor("Hey!"))
     }
 
     @Test

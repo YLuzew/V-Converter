@@ -1,33 +1,36 @@
+
 package com.vconvertercrew.vconverter.convert
 
-import com.vconvertercrew.vconverter.character.PsychToVSliceCharacter
-import com.vconvertercrew.vconverter.chart.vslice.VSliceWriter
-import com.vconvertercrew.vconverter.codename.CodenameCharacterParser
-import com.vconvertercrew.vconverter.codename.CodenameChartParser
-import com.vconvertercrew.vconverter.codename.CodenameEvents
-import com.vconvertercrew.vconverter.codename.CodenameMeta
-import com.vconvertercrew.vconverter.codename.CodenameScope
-import com.vconvertercrew.vconverter.codename.CodenameScriptContext
-import com.vconvertercrew.vconverter.codename.CodenameScriptConverter
-import com.vconvertercrew.vconverter.codename.CodenameScriptPlanner
-import com.vconvertercrew.vconverter.codename.CodenameScriptTarget
-import com.vconvertercrew.vconverter.codename.CodenameSong
-import com.vconvertercrew.vconverter.codename.CodenameStageParser
-import com.vconvertercrew.vconverter.codename.CodenameToVSliceCharacter
-import com.vconvertercrew.vconverter.codename.CodenameToVSliceChart
-import com.vconvertercrew.vconverter.codename.CodenameToVSliceLevel
-import com.vconvertercrew.vconverter.codename.CodenameToVSliceStage
-import com.vconvertercrew.vconverter.codename.CodenameWeekParser
-import com.vconvertercrew.vconverter.codename.EventDefinition
-import com.vconvertercrew.vconverter.codename.ImageInfo
-import com.vconvertercrew.vconverter.codename.ImageProbe
+import com.vconvertercrew.vconverter.convert.script.ShaderConverter
+import com.vconvertercrew.vconverter.convert.character.BaseCharacterScripts
+import com.vconvertercrew.vconverter.convert.character.PsychToVSliceCharacter
+import com.vconvertercrew.vconverter.convert.chart.vslice.VSliceWriter
+import com.vconvertercrew.vconverter.engines.codename.CodenameCharacterParser
+import com.vconvertercrew.vconverter.engines.codename.CodenameChartParser
+import com.vconvertercrew.vconverter.engines.codename.CodenameEvents
+import com.vconvertercrew.vconverter.engines.codename.CodenameMeta
+import com.vconvertercrew.vconverter.engines.codename.CodenameScope
+import com.vconvertercrew.vconverter.engines.codename.CodenameScriptContext
+import com.vconvertercrew.vconverter.engines.codename.CodenameScriptConverter
+import com.vconvertercrew.vconverter.engines.codename.CodenameScriptPlanner
+import com.vconvertercrew.vconverter.engines.codename.CodenameScriptTarget
+import com.vconvertercrew.vconverter.engines.codename.CodenameSong
+import com.vconvertercrew.vconverter.engines.codename.CodenameStageParser
+import com.vconvertercrew.vconverter.engines.codename.CodenameToVSliceCharacter
+import com.vconvertercrew.vconverter.engines.codename.CodenameToVSliceChart
+import com.vconvertercrew.vconverter.engines.codename.CodenameToVSliceLevel
+import com.vconvertercrew.vconverter.engines.codename.CodenameToVSliceStage
+import com.vconvertercrew.vconverter.engines.codename.CodenameWeekParser
+import com.vconvertercrew.vconverter.engines.codename.EventDefinition
+import com.vconvertercrew.vconverter.engines.codename.ImageInfo
+import com.vconvertercrew.vconverter.engines.codename.ImageProbe
 import com.vconvertercrew.vconverter.core.CharacterSlot
 import com.vconvertercrew.vconverter.core.ReportBuilder
 import com.vconvertercrew.vconverter.core.SongPath
 import com.vconvertercrew.vconverter.core.SparrowAtlas
 import com.vconvertercrew.vconverter.io.ImportedFile
 import com.vconvertercrew.vconverter.io.OutputFile
-import com.vconvertercrew.vconverter.script.ScriptConverter
+import com.vconvertercrew.vconverter.convert.script.ScriptConverter
 import com.vconvertercrew.vconverter.core.sortedMutableSet
 
 private fun segments(path: String) = path.replace('\\', '/').split('/').filter { it.isNotEmpty() }
@@ -97,7 +100,7 @@ class CodenameChartsConverter : CodenameEngineConverter() {
                     ?.let { CodenameChartParser.parseEvents(it.text) } ?: emptyList()
                 val result = CodenameToVSliceChart.convert(
                     CodenameSong(id, meta, charts, events, variant),
-                    com.vconvertercrew.vconverter.codename.CodenameChartOptions(instrumental = variant, songVariations = if (variant.isEmpty()) variants.filter { it.isNotEmpty() } else emptyList())
+                    com.vconvertercrew.vconverter.engines.codename.CodenameChartOptions(instrumental = variant, songVariations = if (variant.isEmpty()) variants.filter { it.isNotEmpty() } else emptyList())
                 )
                 val suffix = if (variant.isEmpty()) "" else "-$variant"
                 outputs += out("data/songs/$id/$id-metadata$suffix.json", VSliceWriter.metadataJson(result.metadata))
@@ -145,7 +148,7 @@ class CodenameCharactersConverter : CodenameEngineConverter() {
         val atlases = items.filter { it.kind == "atlas" }.associate { PsychToVSliceCharacter.atlasKey(stem(it)) to SparrowAtlas.parse(it.text) }
         val characters = items.filter { it.kind == "character" }.associate { stem(it) to (it to CodenameCharacterParser.parse(stem(it), it.text)) }
         val report = ReportBuilder()
-        val outputs = characters.map { (id, pair) ->
+        val outputs = characters.flatMap { (id, pair) ->
             val (item, character) = pair
             val slot = item.slot ?: CharacterSlot.OPPONENT
             val gameOver = if (slot == CharacterSlot.PLAYER && character.animations.none { it.name == "firstDeath" }) {
@@ -156,7 +159,9 @@ class CodenameCharactersConverter : CodenameEngineConverter() {
             result.report.stats.firstOrNull { it.label == "准确度" }?.let { report.stat(id, it.value) }
             result.report.sections.forEach { report.section("$id · ${it.title}", it.lines) }
             result.report.warnings.forEach { report.warn("$id: $it") }
-            out("data/characters/$id.json", result.json)
+            val replaced = BaseCharacterScripts.replacement(id, result.json)
+            if (replaced != null) report.warn(BaseCharacterScripts.note(id))
+            listOfNotNull(out("data/characters/$id.json", result.json), replaced?.let { out(it.first, it.second) })
         }
         return ConvertedOutput(outputs, report.build())
     }
@@ -262,7 +267,7 @@ class CodenameScriptsConverter : CodenameEngineConverter() {
 
     override fun downloadName() = "scripts-vslice.zip"
 
-    override fun accept(file: ImportedFile) = file.extension in setOf("hx", "hxs", "hsc", "hscript") || file.extension == "xml" || file.extension == "json"
+    override fun accept(file: ImportedFile) = ShaderConverter.accepts(file) || file.extension in setOf("hx", "hxs", "hsc", "hscript") || file.extension == "xml" || file.extension == "json"
 
     private fun target(path: String, stem: String): CodenameScriptTarget {
         val parts = segments(path).map { it.lowercase() }
@@ -277,6 +282,7 @@ class CodenameScriptsConverter : CodenameEngineConverter() {
     }
 
     override fun classify(file: ImportedFile, text: String): PickedText {
+        if (ShaderConverter.accepts(file)) return ShaderConverter.pick(file, text)
         val stem = file.name.substringBeforeLast('.')
         return when (file.extension) {
             "xml" -> {
@@ -297,7 +303,9 @@ class CodenameScriptsConverter : CodenameEngineConverter() {
 
     override fun canConvert(items: List<PickedText>): Boolean = items.any { it.kind == "script" }
 
-    override fun build(items: List<PickedText>): ConvertedOutput {
+    override fun build(items: List<PickedText>): ConvertedOutput = ShaderConverter.merge(items, "codename", "vslice") { scripts -> buildScripts(scripts) }
+
+    private fun buildScripts(items: List<PickedText>): ConvertedOutput {
         val stages = items.filter { it.kind == "stage" }.associate { stem(it) to CodenameStageParser.parse(stem(it), it.text) }
         val events: Map<String, EventDefinition> = items.filter { it.kind == "event" }.associate { stem(it) to CodenameEvents.parseDefinition(stem(it), it.text) }
         val report = ReportBuilder()

@@ -1,12 +1,13 @@
+
 package com.vconvertercrew.vconverter.web
 
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.graphics.toComposeImageBitmap
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import com.vconvertercrew.vconverter.mod.ModCancel
-import com.vconvertercrew.vconverter.mod.ModCancelledException
-import com.vconvertercrew.vconverter.mod.ModConversionResult
+import com.vconvertercrew.vconverter.convert.mod.ModCancel
+import com.vconvertercrew.vconverter.convert.mod.ModCancelledException
+import com.vconvertercrew.vconverter.convert.mod.ModConversionResult
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -31,12 +32,20 @@ enum class EditorTool(val title: String, val accent: androidx.compose.ui.graphic
         "Play any song of a mod, a converter's result or the Chart Editor's chart with its stage and characters, with botplay, and get a report of what is broken."
     ),
     ONLINE(
-        "Online", Palette.Pink,
+        "在线", Palette.Pink,
         "Browse and download mods shared on the V-Converter server, share your own, and see new versions and announcements. Set the server address in the options (the gear)."
     ),
     WEEK(
         "周目编辑器", Palette.Right,
         "Open a week or start a new one. Click a menu character in the story menu preview and drag it to move it; the arrow keys nudge it (Shift for 10), Enter plays the confirm animation, Left / Right change the difficulty shown, Ctrl+Z / Ctrl+Y undo and redo."
+    ),
+    MOD_GEN(
+        "New Mod", Palette.Pink,
+        "Make a ready V-Slice mod folder: _polymod_meta.json, an icon and a starter module script."
+    ),
+    SCRIPT_GEN(
+        "New Script", Palette.Lavender,
+        "Make a ready-to-edit .hxc class for V-Slice: module, song, stage, character, song event or note kind."
     ),
     XML(
         "XML Editor", Palette.Lavender,
@@ -53,8 +62,12 @@ class AppState(private val scope: CoroutineScope) {
     val characterEditor = IosCharacterEditor(scope)
     val stageEditor = IosStageEditor(scope)
     val weekEditor = IosWeekEditor(scope)
-    val xmlEditor = com.vconvertercrew.vconverter.editorview.XmlEditorState(scope) { bytes -> org.jetbrains.skia.Image.makeFromEncoded(bytes).toComposeImageBitmap() }
-    val online = com.vconvertercrew.vconverter.onlineview.OnlineState(scope)
+    val modGen = com.vconvertercrew.vconverter.views.converter.ModGenForm()
+    val scriptGen = com.vconvertercrew.vconverter.views.converter.ScriptGenForm()
+    val modGenRun = com.vconvertercrew.vconverter.views.converter.GeneratorRun()
+    val scriptGenRun = com.vconvertercrew.vconverter.views.converter.GeneratorRun()
+    val xmlEditor = com.vconvertercrew.vconverter.views.editor.XmlEditorState(scope) { bytes -> org.jetbrains.skia.Image.makeFromEncoded(bytes).toComposeImageBitmap() }
+    val online = com.vconvertercrew.vconverter.views.online.OnlineState(scope)
     val playtest = IosPlayTest(scope)
 
     fun playTestFiles(files: List<Pair<String, ByteArray>>, label: String) {
@@ -62,9 +75,9 @@ class AppState(private val scope: CoroutineScope) {
         tool = EditorTool.PLAYTEST
     }
 
-    fun playTestChart(document: com.vconvertercrew.vconverter.editor.ChartDocument, audio: List<com.vconvertercrew.vconverter.editor.EditorAudio>) {
+    fun playTestChart(document: com.vconvertercrew.vconverter.tools.editor.ChartDocument, audio: List<com.vconvertercrew.vconverter.tools.editor.EditorAudio>) {
         if (editor.editor.playing) editor.editor.togglePlay()
-        playtest.state.useChart(document, audio, "Chart Editor · ${document.meta.songName.ifBlank { document.id }}")
+        playtest.state.useChart(document, audio, "谱面编辑器 · ${document.meta.songName.ifBlank { document.id }}")
         tool = EditorTool.PLAYTEST
     }
 
@@ -97,6 +110,8 @@ class AppState(private val scope: CoroutineScope) {
             EditorTool.ONLINE -> Unit
             EditorTool.XML -> xmlEditor.addFrames(list.filter { it.isFile }.map { it.name to it.readBytes() })
             EditorTool.PLAYTEST -> playtest.open(list)
+            EditorTool.MOD_GEN -> list.firstOrNull { it.name.endsWith(".png", ignoreCase = true) }?.let { file -> modGen.update { it.copy(icon = com.vconvertercrew.vconverter.views.converter.GeneratorMenus.pickedIcon(file.name, file.readBytes())) } }
+            EditorTool.SCRIPT_GEN -> Unit
             null -> if (tab == Tab.MOD) openMod(list.first()) else addFiles(list)
         }
     }
@@ -201,7 +216,7 @@ class AppState(private val scope: CoroutineScope) {
             scope.launch {
                 try {
                     withContext(Dispatchers.Default) {
-                        val vslice = direction.to == Engine.VSLICE
+                        val vslice = direction.to == Engine.VSLICE || direction.to == Engine.LUASLICE
                         if (zip) Workspace.writeZip(target, "", vslice) { writer -> output.files.forEach { it.writeTo(writer) } }
                         else Workspace.writeFolder(target, vslice) { writer -> output.files.forEach { it.writeTo(writer) } }
                     }
@@ -212,6 +227,28 @@ if (zip) Dialogs.export(target)
                     state.status = Status.Error(e.message ?: "保存文件失败。")
                 } finally {
                     state.busy = false
+                }
+            }
+        }
+    }
+
+    fun saveGenerated(run: com.vconvertercrew.vconverter.views.converter.GeneratorRun, output: com.vconvertercrew.vconverter.convert.ConvertedOutput, zip: Boolean, name: String, prefix: String) {
+        if (run.busy) return
+        Dialogs.pickTarget(zip, "Save the generated files", name, "Choose the folder to write the files into") { target ->
+            run.busy = true
+            scope.launch {
+                try {
+                    withContext(Dispatchers.Default) {
+                        if (zip) Workspace.writeZip(target, prefix, true) { writer -> output.files.forEach { it.writeTo(writer) } }
+                        else Workspace.writeFolder(target, true) { writer -> output.files.forEach { it.writeTo(writer) } }
+                    }
+                    run.report("Saved ${output.files.size} file(s) to ${target.absolutePath}", false)
+                    if (zip) Dialogs.export(target)
+                    lastOutput = target
+                } catch (e: Exception) {
+                    run.report(e.message ?: "保存文件失败。", true)
+                } finally {
+                    run.busy = false
                 }
             }
         }

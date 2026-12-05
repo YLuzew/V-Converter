@@ -1,3 +1,4 @@
+
 package com.vconvertercrew.vconverter.desktop
 
 import com.vconvertercrew.vconverterui.VButton as Primary
@@ -5,12 +6,12 @@ import com.vconvertercrew.vconverterui.VOutlineButton as Secondary
 import com.vconvertercrew.vconverterui.VCard as Card
 import com.vconvertercrew.vconverterui.VSectionTitle as SectionTitle
 import com.vconvertercrew.vconverterui.VBadge as Chip
-import com.vconvertercrew.vconverter.overlay.ReportView
-import com.vconvertercrew.vconverter.overlay.Field
+import com.vconvertercrew.vconverter.views.overlay.ReportView
+import com.vconvertercrew.vconverter.views.overlay.Field
 import com.vconvertercrew.vconverterui.VStatusBanner
 import com.vconvertercrew.vconverterui.VStatusKind
-import com.vconvertercrew.vconverter.overlay.UiSound
-import com.vconvertercrew.vconverter.overlay.soundClickable
+import com.vconvertercrew.vconverter.views.overlay.UiSound
+import com.vconvertercrew.vconverter.views.overlay.soundClickable
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.VerticalScrollbar
@@ -66,23 +67,39 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.vconvertercrew.vconverter.convert.PickedText
-import com.vconvertercrew.vconverter.editorview.typingField
-import com.vconvertercrew.vconverter.overlay.CodePreviewText
-import com.vconvertercrew.vconverter.overlay.FpsCounter
-import com.vconvertercrew.vconverter.overlay.PreviewText
+import com.vconvertercrew.vconverter.views.editor.typingField
+import com.vconvertercrew.vconverter.views.overlay.CodePreviewText
+import com.vconvertercrew.vconverter.views.overlay.FpsCounter
+import com.vconvertercrew.vconverter.views.overlay.PreviewText
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import com.vconvertercrew.vconverter.core.CharacterSlot
 import com.vconvertercrew.vconverter.core.Report
-import com.vconvertercrew.vconverter.overlay.ModScannerPanel
-import com.vconvertercrew.vconverter.overlay.ScannerColors
+import com.vconvertercrew.vconverter.views.overlay.ModScannerPanel
+import com.vconvertercrew.vconverter.views.overlay.ScannerColors
 
-private val logo = Resources.image("icons/icon.png")
+private val logo = Resources.image("ui/app/icon.png")
 
 @Composable
 fun App(state: AppState) {
     if (state.tool == EditorTool.CHART) {
         Box(Modifier.fillMaxSize()) { EditorScreen(state) }
+        return
+    }
+    if (state.tool == EditorTool.CHARACTER) {
+        Box(Modifier.fillMaxSize()) { CharacterEditorScreen(state) }
+        return
+    }
+    if (state.tool == EditorTool.STAGE) {
+        Box(Modifier.fillMaxSize()) { StageEditorScreen(state) }
+        return
+    }
+    if (state.tool == EditorTool.WEEK) {
+        Box(Modifier.fillMaxSize()) { WeekEditorScreen(state) }
+        return
+    }
+    if (usesFunkinConverter(state)) {
+        Box(Modifier.fillMaxSize()) { FunkinConverterScreen(state) }
         return
     }
     if (state.tool == EditorTool.XML) {
@@ -110,7 +127,7 @@ private fun Sidebar(state: AppState) {
             logo?.let { Image(it, contentDescription = "Main menu", modifier = Modifier.size(44.dp).clip(RoundedCornerShape(12.dp)).soundClickable { MainMenu.open = true }) }
             Spacer(Modifier.width(10.dp))
             Column {
-                Text("V-CONVERTER", style = MaterialTheme.typography.titleLarge, color = Palette.Text)
+                Text("V-转换器", style = MaterialTheme.typography.titleLarge, color = Palette.Text)
                 Text("for Windows", style = MaterialTheme.typography.labelSmall, color = Palette.Muted)
             }
         }
@@ -223,10 +240,6 @@ private fun Content(state: AppState) {
         }
         if (!editing) VerticalScrollbar(rememberScrollbarAdapter(scroll), Modifier.align(Alignment.CenterEnd).fillMaxHeight().padding(vertical = 4.dp))
         Row(Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 18.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (AppSettings.fpsCounter) {
-                FpsCounter()
-                Spacer(Modifier.width(10.dp))
-            }
             OptionsButton()
         }
     }
@@ -245,7 +258,7 @@ private fun Hero(state: AppState) {
                 .padding(18.dp)
         ) {
             Text(tool.title.uppercase(), style = MaterialTheme.typography.headlineSmall, color = Palette.Text)
-            Text(when (tool) { EditorTool.ONLINE -> "Mods, updates and news"; EditorTool.PLAYTEST -> "Play and check songs"; else -> "V-Slice, with Psych and Codename export" }, style = MaterialTheme.typography.titleSmall, color = tool.accent)
+            Text(when (tool) { EditorTool.ONLINE -> "模组、更新与新闻"; EditorTool.PLAYTEST -> "试玩并检查歌曲"; else -> "V-Slice, with Psych and Codename export" }, style = MaterialTheme.typography.titleSmall, color = tool.accent)
             Spacer(Modifier.height(4.dp))
             Text(tool.hint, style = MaterialTheme.typography.bodyMedium, color = Palette.Muted)
         }
@@ -272,7 +285,7 @@ private fun Hero(state: AppState) {
 @Composable
 internal fun StatusBanner(status: Status?) {
     androidx.compose.runtime.LaunchedEffect(status) {
-        if (status is Status.Error) com.vconvertercrew.vconverter.online.ErrorReports.send("conversion", status.text)
+        if (status is Status.Error) com.vconvertercrew.vconverter.tools.online.ErrorReports.send("conversion", status.text)
     }
     status ?: return
     VStatusBanner(
@@ -328,6 +341,7 @@ private fun ModScreen(state: AppState) {
                     Engine.VSLICE -> "Written to _polymod_meta.json. The icon becomes _polymod_icon.png."
                     Engine.NMV -> "Written to meta.json. The icon becomes images/pack.png."
                     Engine.FPSPLUS -> "Written to meta.json with the uid and api_version FPS Plus needs. The icon becomes icon.png."
+                    Engine.LUASLICE -> "Written to _polymod_meta.json. The icon becomes _polymod_icon.png. Enable the mod in LuaSlice's Mods menu so its scripts load."
                 },
                 style = MaterialTheme.typography.bodySmall,
                 color = Palette.Muted
@@ -360,6 +374,10 @@ private fun ModScreen(state: AppState) {
                 state.playtest.open(listOf(written))
                 state.tool = EditorTool.PLAYTEST
             }
+        }
+        val game = state.lastGame
+        if (mod.report != null && state.lastMod != null && game != null && game.engine == mod.direction.to.key) {
+            Primary(game.testLabel, accent, !busy) { state.testInGame { mod.status = it } }
         }
         mod.report?.let { ReportView(it, accent) }
     }

@@ -1,10 +1,11 @@
+
 package com.vconvertercrew.vconverter.ios
 
 import com.vconvertercrew.vconverterui.VCard as Card
 import com.vconvertercrew.vconverterui.VSectionTitle as SectionTitle
 import com.vconvertercrew.vconverterui.VBadge as Chip
-import com.vconvertercrew.vconverter.overlay.UiSound
-import com.vconvertercrew.vconverter.overlay.soundClickable
+import com.vconvertercrew.vconverter.views.overlay.UiSound
+import com.vconvertercrew.vconverter.views.overlay.soundClickable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -39,15 +40,15 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.vconvertercrew.vconverter.chart.preview.ChartField
-import com.vconvertercrew.vconverter.chart.preview.ChartPreview
-import com.vconvertercrew.vconverter.chart.preview.ChartWorkbench
-import com.vconvertercrew.vconverter.chartview.ChartStrip
-import com.vconvertercrew.vconverter.chartview.ChartStripColors
-import com.vconvertercrew.vconverter.chartview.formatBpm
-import com.vconvertercrew.vconverter.chartview.formatDuration
+import com.vconvertercrew.vconverter.convert.chart.preview.ChartField
+import com.vconvertercrew.vconverter.convert.chart.preview.ChartPreview
+import com.vconvertercrew.vconverter.convert.chart.preview.ChartWorkbench
+import com.vconvertercrew.vconverter.views.chart.ChartStrip
+import com.vconvertercrew.vconverter.views.chart.ChartStripColors
+import com.vconvertercrew.vconverter.views.chart.formatBpm
+import com.vconvertercrew.vconverter.views.chart.formatDuration
 
-private val StripColors = ChartStripColors(
+internal val StripColors = ChartStripColors(
     background = Palette.Ink,
     lane = Palette.SurfaceHigh.copy(alpha = 0.55f),
     grid = Palette.Outline,
@@ -198,9 +199,9 @@ private fun Stats(preview: ChartPreview, accent: Color) {
         "峰值 NPS" to formatBpm(preview.peakNps),
         "长度" to formatDuration(preview.length),
         "BPM" to if (low == high) formatBpm(low) else "${formatBpm(low)}–${formatBpm(high)}",
-        "Time signature" to preview.signatures.joinToString(" · ") { "$it/4" },
+        "拍号" to preview.signatures.joinToString(" · ") { "$it/4" },
         "事件" to preview.events.size.toString(),
-        "滚动速度" to formatBpm(preview.speed)
+        "速度" to formatBpm(preview.speed)
     ) + listOfNotNull(
         if (preview.otherNotes > 0) "女友音符" to preview.otherNotes.toString() else null,
         if (preview.duplicates > 0) "叠在一起的重复音符" to preview.duplicates.toString() else null,
@@ -309,7 +310,7 @@ private fun OptionsCard(files: FileTabState, accent: Color) {
             }
         }
         if (!tweaks.isEmpty) {
-            TextButton(onClick = UiSound.wrap { files.updateTweaks { com.vconvertercrew.vconverter.chart.preview.ChartTweaks(keepUnknownEvents = it.keepUnknownEvents) } }, enabled = enabled) {
+            TextButton(onClick = UiSound.wrap { files.updateTweaks { com.vconvertercrew.vconverter.convert.chart.preview.ChartTweaks(keepUnknownEvents = it.keepUnknownEvents) } }, enabled = enabled) {
                 Text("重置选项", color = Palette.Muted)
             }
         }

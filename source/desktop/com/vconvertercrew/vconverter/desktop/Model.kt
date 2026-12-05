@@ -1,19 +1,20 @@
+
 package com.vconvertercrew.vconverter.desktop
 
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
-import com.vconvertercrew.vconverter.chart.preview.ChartEngine
-import com.vconvertercrew.vconverter.chart.preview.ChartField
-import com.vconvertercrew.vconverter.chart.preview.ChartPreview
-import com.vconvertercrew.vconverter.chart.preview.ChartTweaker
-import com.vconvertercrew.vconverter.chart.preview.ChartTweaks
-import com.vconvertercrew.vconverter.chart.preview.ChartWorkbench
-import com.vconvertercrew.vconverter.codename.CodenameModConverter
-import com.vconvertercrew.vconverter.codename.CodenameModScanner
-import com.vconvertercrew.vconverter.codename.CodenameToPsychMod
-import com.vconvertercrew.vconverter.codename.PsychToCodenameMod
+import com.vconvertercrew.vconverter.convert.chart.preview.ChartEngine
+import com.vconvertercrew.vconverter.convert.chart.preview.ChartField
+import com.vconvertercrew.vconverter.convert.chart.preview.ChartPreview
+import com.vconvertercrew.vconverter.convert.chart.preview.ChartTweaker
+import com.vconvertercrew.vconverter.convert.chart.preview.ChartTweaks
+import com.vconvertercrew.vconverter.convert.chart.preview.ChartWorkbench
+import com.vconvertercrew.vconverter.engines.codename.CodenameModConverter
+import com.vconvertercrew.vconverter.engines.codename.CodenameModScanner
+import com.vconvertercrew.vconverter.engines.codename.CodenameToPsychMod
+import com.vconvertercrew.vconverter.engines.codename.PsychToCodenameMod
 import com.vconvertercrew.vconverter.convert.CodenameCharactersConverter
 import com.vconvertercrew.vconverter.convert.CodenameChartsConverter
 import com.vconvertercrew.vconverter.convert.CodenameScriptsConverter
@@ -27,11 +28,11 @@ import com.vconvertercrew.vconverter.convert.CodenameWeeksConverter
 import com.vconvertercrew.vconverter.convert.ConvertedOutput
 import com.vconvertercrew.vconverter.convert.NmvConverters
 import com.vconvertercrew.vconverter.convert.NmvTab
-import com.vconvertercrew.vconverter.nmv.NmvModScanner
-import com.vconvertercrew.vconverter.nmv.NmvTarget
-import com.vconvertercrew.vconverter.nmv.NmvToMod
-import com.vconvertercrew.vconverter.nmv.ToNmvMod
-import com.vconvertercrew.vconverter.fpsplus.ToFpsMod
+import com.vconvertercrew.vconverter.engines.nmv.NmvModScanner
+import com.vconvertercrew.vconverter.engines.nmv.NmvTarget
+import com.vconvertercrew.vconverter.engines.nmv.NmvToMod
+import com.vconvertercrew.vconverter.engines.nmv.ToNmvMod
+import com.vconvertercrew.vconverter.engines.fpsplus.ToFpsMod
 import com.vconvertercrew.vconverter.convert.FileConverter
 import com.vconvertercrew.vconverter.convert.PickedText
 import com.vconvertercrew.vconverter.convert.PsychCharactersConverter
@@ -55,31 +56,33 @@ import com.vconvertercrew.vconverter.io.Archives
 import com.vconvertercrew.vconverter.io.ExtractedArchive
 import com.vconvertercrew.vconverter.io.ImportedFile
 import com.vconvertercrew.vconverter.io.OutputFile
-import com.vconvertercrew.vconverter.mod.DirectoryModFiles
-import com.vconvertercrew.vconverter.mod.DirectoryModWriter
-import com.vconvertercrew.vconverter.mod.ModCancel
-import com.vconvertercrew.vconverter.mod.ModConversionResult
-import com.vconvertercrew.vconverter.mod.ModRun
-import com.vconvertercrew.vconverter.mod.ParallelModWriter
-import com.vconvertercrew.vconverter.mod.ModConverter
-import com.vconvertercrew.vconverter.mod.ModFiles
-import com.vconvertercrew.vconverter.mod.ModInfo
-import com.vconvertercrew.vconverter.mod.ModProgress
-import com.vconvertercrew.vconverter.mod.ModScanner
-import com.vconvertercrew.vconverter.mod.ModWriter
-import com.vconvertercrew.vconverter.mod.ZipModWriter
-import com.vconvertercrew.vconverter.reverse.VSliceModConverter
-import com.vconvertercrew.vconverter.reverse.VSliceModScanner
+import com.vconvertercrew.vconverter.convert.mod.DirectoryModFiles
+import com.vconvertercrew.vconverter.convert.mod.DirectoryModWriter
+import com.vconvertercrew.vconverter.convert.mod.ModCancel
+import com.vconvertercrew.vconverter.convert.mod.ModConversionResult
+import com.vconvertercrew.vconverter.convert.mod.ModRun
+import com.vconvertercrew.vconverter.convert.mod.ParallelModWriter
+import com.vconvertercrew.vconverter.convert.mod.ModConverter
+import com.vconvertercrew.vconverter.convert.mod.ModFiles
+import com.vconvertercrew.vconverter.convert.mod.ModInfo
+import com.vconvertercrew.vconverter.convert.mod.ModProgress
+import com.vconvertercrew.vconverter.convert.mod.ModScanner
+import com.vconvertercrew.vconverter.convert.mod.ModWriter
+import com.vconvertercrew.vconverter.convert.mod.ZipModWriter
+import com.vconvertercrew.vconverter.archive.NativeZipModWriter
+import com.vconvertercrew.vconverter.convert.reverse.VSliceModConverter
+import com.vconvertercrew.vconverter.convert.reverse.VSliceModScanner
 import java.io.File
 import java.io.FileOutputStream
-import com.vconvertercrew.vconverter.vslice.VSlicePreview
+import com.vconvertercrew.vconverter.engines.vslice.VSlicePreview
 
 enum class Engine(val label: String, val title: String, val detail: String, val color: Color) {
     PSYCH("PSYCH", "Psych Engine", "Lua · HScript · JSON", Palette.Left),
     CODENAME("CODENAME", "Codename Engine", "XML · HScript", Palette.Orange),
     VSLICE("V-SLICE", "V-Slice", "Polymod · .hxc", Palette.Down),
     NMV("NMV", "NightmareVision", "HScript · JSON", Palette.Purple),
-    FPSPLUS("FPS PLUS", "FPS Plus", "Polymod · .hxc", Palette.Right);
+    FPSPLUS("FPS PLUS", "FPS Plus", "Polymod · .hxc", Palette.Right),
+    LUASLICE("LUASLICE", "LuaSlice", "Lua · .luap · .hxc", Palette.Up);
 
     val key: String get() = when (this) {
         PSYCH -> "psych"
@@ -87,6 +90,7 @@ enum class Engine(val label: String, val title: String, val detail: String, val 
         VSLICE -> "vslice"
         NMV -> "nmv"
         FPSPLUS -> "fpsplus"
+        LUASLICE -> "luaslice"
     }
 
     val canBeSource: Boolean get() = this != FPSPLUS
@@ -107,7 +111,11 @@ enum class Direction(val from: Engine, val to: Engine) {
     PSYCH_TO_FPSPLUS(Engine.PSYCH, Engine.FPSPLUS),
     VSLICE_TO_FPSPLUS(Engine.VSLICE, Engine.FPSPLUS),
     CODENAME_TO_FPSPLUS(Engine.CODENAME, Engine.FPSPLUS),
-    NMV_TO_FPSPLUS(Engine.NMV, Engine.FPSPLUS);
+    NMV_TO_FPSPLUS(Engine.NMV, Engine.FPSPLUS),
+    PSYCH_TO_LUASLICE(Engine.PSYCH, Engine.LUASLICE),
+    LUASLICE_TO_PSYCH(Engine.LUASLICE, Engine.PSYCH),
+    CODENAME_TO_LUASLICE(Engine.CODENAME, Engine.LUASLICE),
+    NMV_TO_LUASLICE(Engine.NMV, Engine.LUASLICE);
 
     val label: String get() = "${from.title} to ${to.title}"
 
@@ -123,12 +131,13 @@ enum class Direction(val from: Engine, val to: Engine) {
 }
 
 enum class Tab(val label: String, val title: String, val accent: Color) {
-    MOD("Mod", "Whole mod", Palette.Pink),
+    MOD("模组", "整个模组", Palette.Pink),
     CHARTS("谱子", "谱子", Palette.Down),
     CHARACTERS("人物", "人物", Palette.Left),
     STAGES("背景", "背景", Palette.Up),
     WEEKS("周目", "周目", Palette.Right),
-    SCRIPTS("脚本", "脚本", Palette.Lavender)
+    SCRIPTS("脚本", "脚本", Palette.Lavender),
+    NOTESTYLES("Note Styles", "Note styles", Palette.Pink)
 }
 
 sealed interface Status {
@@ -142,7 +151,7 @@ sealed interface Status {
 object Workspace {
     val cache: File by lazy { File(System.getProperty("java.io.tmpdir"), "v-converter").apply { mkdirs() } }
 
-    fun converter(direction: Direction, tab: Tab): FileConverter = when (direction) {
+    fun converter(direction: Direction, tab: Tab): FileConverter = if (tab == Tab.NOTESTYLES) com.vconvertercrew.vconverter.convert.notestyle.NoteStyleConverter(direction.from.key.replace("luaslice", "vslice"), direction.to.key.replace("luaslice", "vslice")) else when (direction) {
         Direction.PSYCH_TO_VSLICE -> when (tab) {
             Tab.CHARTS -> PsychChartsConverter()
             Tab.CHARACTERS -> PsychCharactersConverter()
@@ -195,6 +204,7 @@ object Workspace {
             Tab.STAGES -> "stages/*.json and stages/<stage>.lua when the stage builds its sprites in Lua."
             Tab.WEEKS -> "weeks/*.json and images/menucharacters/*.json."
             Tab.SCRIPTS -> "Lua and HScript files. Archives keep the folders, so scripts/, data/<song>/, stages/, custom_events/ and custom_notetypes/ keep their scope."
+            Tab.NOTESTYLES -> "images/noteSkins/NOTE_assets-*.png + .xml (or any note sheet) and images/noteSplashes/*.png + .xml + .json."
         }
         Engine.CODENAME -> when (tab) {
             Tab.MOD -> "Pick the mod folder inside Codename's mods directory, or a .zip / .rar / .7z with the mod."
@@ -203,6 +213,7 @@ object Workspace {
             Tab.STAGES -> "data/stages/*.xml (and the stage images for exact positions)."
             Tab.WEEKS -> "data/weeks/weeks/*.xml and data/weeks/characters/*.xml."
             Tab.SCRIPTS -> ".hx scripts, plus stage XMLs and data/events/*.json for context."
+            Tab.NOTESTYLES -> "images/game/notes/*.png + .xml, data/splashes/*.xml and the splash images."
         }
         Engine.VSLICE -> when (tab) {
             Tab.MOD -> "Pick the mod folder inside V-Slice's mods directory, or a .zip / .rar / .7z with the mod."
@@ -211,6 +222,7 @@ object Workspace {
             Tab.STAGES -> "data/stages/*.json."
             Tab.WEEKS -> "data/levels/*.json plus the songs' -metadata.json files."
             Tab.SCRIPTS -> ".hxc scripts."
+            Tab.NOTESTYLES -> "data/notestyles/*.json with the images it uses (.png + .xml, and the hold note strip .png)."
         }
         Engine.NMV -> when (tab) {
             Tab.MOD -> "Pick the mod folder inside NightmareVision's content directory, or a .zip / .rar / .7z with the mod."
@@ -219,12 +231,27 @@ object Workspace {
             Tab.STAGES -> "data/stages/<stage>/data.json and script.hx."
             Tab.WEEKS -> "data/weeks/*.json and images/menus/story/characters/*.json."
             Tab.SCRIPTS -> ".hx scripts. Archives keep the folders, so songs/<song>/, data/scripts/, data/stages/, data/events/ and data/notetypes/ keep their scope."
+            Tab.NOTESTYLES -> "data/noteskins/*.json with its note and splash images (.png + .xml)."
         }
         Engine.FPSPLUS -> ""
+        Engine.LUASLICE -> when (tab) {
+            Tab.MOD -> "Pick the mod folder inside LuaSlice's mods directory, or a .zip / .rar / .7z with the mod."
+            Tab.CHARTS -> "<song>-metadata.json and <song>-chart.json (and variations)."
+            Tab.CHARACTERS -> "data/characters/*.json with their spritesheet .xml (or Animation.json + spritemap*.json for Animate atlases)."
+            Tab.STAGES -> "data/stages/*.json."
+            Tab.WEEKS -> "data/levels/*.json plus the songs' -metadata.json files."
+            Tab.SCRIPTS -> ".luap / .luapg Psych Lua scripts and .hxc scripts. Archives keep the folders, so scripts/, data/songs/<song>/, stages/, characters/, custom_events/ and custom_notetypes/ keep their scope."
+            Tab.NOTESTYLES -> "data/notestyles/*.json with the images it uses (.png + .xml, and the hold note strip .png)."
+        }
     }
 
     fun writeZip(target: File, prefix: String, vslice: Boolean = false, body: (ModWriter) -> Unit) {
         target.parentFile?.mkdirs()
+        val native = NativeZipModWriter.create(target, prefix)
+        if (native != null) {
+            native.use { zip -> VSlicePreview.write(zip, vslice, body) }
+            return
+        }
         FileOutputStream(target).use { stream ->
             ZipModWriter(stream, prefix).use { zip -> VSlicePreview.write(zip, vslice, body) }
         }
@@ -265,12 +292,12 @@ class LoadedMod(
                 files = DirectoryModFiles(source)
             } else {
                 val kind = Archives.kind(source) ?: throw IllegalArgumentException("${source.name} is not a ZIP, RAR or 7z archive.")
-                archive = Archives.extract(source, source.name, kind, Workspace.cache) { done, total -> progress(ModProgress(done, total, "Extracting ${source.name}")) }
+                archive = Archives.open(source, source.name, kind, Workspace.cache) { done, total -> progress(ModProgress(done, total, "Extracting ${source.name}")) }
                 files = archive.files
             }
             val name = source.name
             try {
-                return build(name, files, archive, direction).also { it.vsliceOutput = direction.to == Engine.VSLICE }
+                return build(name, files, archive, direction).also { it.vsliceOutput = direction.to == Engine.VSLICE || direction.to == Engine.LUASLICE }
             } catch (e: Exception) {
                 archive?.delete()
                 throw e
@@ -288,7 +315,8 @@ class LoadedMod(
                     ModConverter.readPack(files, scan),
                     files, archive
                 ) { writer, info, progress ->
-                    if (direction.to == Engine.FPSPLUS) ToFpsMod.fromPsych(files, scan, writer, info, progress)
+                    if (direction.to == Engine.LUASLICE) com.vconvertercrew.vconverter.engines.luaslice.ToLuaSliceMod.fromPsych(files, scan, writer, info, progress)
+                    else if (direction.to == Engine.FPSPLUS) ToFpsMod.fromPsych(files, scan, writer, info, progress)
                     else if (direction.to == Engine.NMV) ToNmvMod.fromPsych(files, scan, writer, info, progress)
                     else if (direction.to == Engine.CODENAME) PsychToCodenameMod(files, scan, writer, progress).convert(info)
                     else ModConverter(files, scan, writer, progress).convert(info)
@@ -304,7 +332,8 @@ class LoadedMod(
                     CodenameModConverter.readModpack(files, scan),
                     files, archive
                 ) { writer, info, progress ->
-                    if (direction.to == Engine.FPSPLUS) ToFpsMod.fromCodename(files, scan, writer, info, progress)
+                    if (direction.to == Engine.LUASLICE) com.vconvertercrew.vconverter.engines.luaslice.ToLuaSliceMod.fromCodename(files, scan, writer, info, progress)
+                    else if (direction.to == Engine.FPSPLUS) ToFpsMod.fromCodename(files, scan, writer, info, progress)
                     else if (direction.to == Engine.NMV) ToNmvMod.fromCodename(files, scan, writer, info, progress)
                     else if (direction.to == Engine.PSYCH) CodenameToPsychMod(files, scan, writer, progress).convert(info)
                     else CodenameModConverter(files, scan, writer, progress).convert(info)
@@ -337,11 +366,25 @@ class LoadedMod(
                     files, archive
                 ) { writer, info, progress ->
                     NmvToMod(files, scan, writer, progress).convert(info, when (direction.to) {
-                        Engine.VSLICE -> NmvTarget.VSLICE
+                        Engine.VSLICE, Engine.LUASLICE -> NmvTarget.VSLICE
                         Engine.CODENAME -> NmvTarget.CODENAME
                         Engine.FPSPLUS -> NmvTarget.FPSPLUS
                         else -> NmvTarget.PSYCH
                     })
+                }
+            }
+            Engine.LUASLICE -> {
+                val files = VSlicePreview.asStable(files)
+                val scan = com.vconvertercrew.vconverter.engines.luaslice.LuaSliceModScanner.scan(files)
+                require(!scan.isEmpty) { "No LuaSlice mod content was found in $name. Expected _polymod_meta.json, .luap scripts or folders like data/songs, data/characters, data/stages or data/levels." }
+                LoadedMod(
+                    name, scan.base.root,
+                    listOf("歌曲" to scan.base.songs.size, "人物" to scan.base.characters.size, "背景" to scan.base.stages.size, "关卡" to scan.base.levels.size, "Lua scripts" to scan.psychScripts.size, "脚本" to scan.base.scripts.size, "资源" to scan.base.assets.size),
+                    scan.base.songs.map { it.id },
+                    com.vconvertercrew.vconverter.engines.luaslice.LuaSliceModScanner.readInfo(files, scan),
+                    files, archive
+                ) { writer, info, progress ->
+                    com.vconvertercrew.vconverter.engines.luaslice.LuaSliceToPsych.convert(files, scan, writer, info, progress)
                 }
             }
             Engine.FPSPLUS -> throw IllegalArgumentException("FPS Plus mods can only be a conversion target.")
@@ -376,6 +419,7 @@ class ModTabState(val direction: Direction) {
         Engine.VSLICE -> "vslice"
         Engine.NMV -> "nmv"
         Engine.FPSPLUS -> "fpsplus"
+        Engine.LUASLICE -> "luaslice"
     }
 
     fun accept(loaded: LoadedMod, source: File) {

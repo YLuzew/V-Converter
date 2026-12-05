@@ -1,39 +1,43 @@
+
 package com.vconvertercrew.vconverter.convert
 
-import com.vconvertercrew.vconverter.character.PsychCharacterParser
-import com.vconvertercrew.vconverter.character.PsychToVSliceCharacter
-import com.vconvertercrew.vconverter.chart.ChartSource
-import com.vconvertercrew.vconverter.chart.psych.PsychChartParser
-import com.vconvertercrew.vconverter.chart.psych.PsychEvent
-import com.vconvertercrew.vconverter.codename.CodenameCharacterParser
-import com.vconvertercrew.vconverter.codename.CodenameChartParser
-import com.vconvertercrew.vconverter.codename.CodenameEvents
-import com.vconvertercrew.vconverter.codename.CodenameMeta
-import com.vconvertercrew.vconverter.codename.CodenamePsychCharacter
-import com.vconvertercrew.vconverter.codename.CodenamePsychHelpers
-import com.vconvertercrew.vconverter.codename.CodenamePsychOptions
-import com.vconvertercrew.vconverter.codename.CodenamePsychScriptContext
-import com.vconvertercrew.vconverter.codename.CodenameScope
-import com.vconvertercrew.vconverter.codename.CodenameScriptTarget
-import com.vconvertercrew.vconverter.codename.CodenameSong
-import com.vconvertercrew.vconverter.codename.CodenameStageParser
-import com.vconvertercrew.vconverter.codename.CodenameToPsychCharacter
-import com.vconvertercrew.vconverter.codename.CodenameToPsychChart
-import com.vconvertercrew.vconverter.codename.CodenameToPsychEvents
-import com.vconvertercrew.vconverter.codename.CodenameToPsychScript
-import com.vconvertercrew.vconverter.codename.CodenameToPsychStage
-import com.vconvertercrew.vconverter.codename.CodenameToPsychWeek
-import com.vconvertercrew.vconverter.codename.CodenameWeekParser
-import com.vconvertercrew.vconverter.codename.EventDefinition
-import com.vconvertercrew.vconverter.codename.LuaToCodename
-import com.vconvertercrew.vconverter.codename.PsychCodenameChartOptions
-import com.vconvertercrew.vconverter.codename.PsychHxToCodename
-import com.vconvertercrew.vconverter.codename.PsychSongInfo
-import com.vconvertercrew.vconverter.codename.PsychToCodenameCharacter
-import com.vconvertercrew.vconverter.codename.PsychToCodenameChart
-import com.vconvertercrew.vconverter.codename.PsychToCodenameEvents
-import com.vconvertercrew.vconverter.codename.PsychToCodenameStage
-import com.vconvertercrew.vconverter.codename.PsychToCodenameWeek
+import com.vconvertercrew.vconverter.convert.script.ShaderConverter
+import com.vconvertercrew.vconverter.convert.character.PsychCharacterParser
+import com.vconvertercrew.vconverter.convert.character.PsychToVSliceCharacter
+import com.vconvertercrew.vconverter.convert.chart.ChartSource
+import com.vconvertercrew.vconverter.convert.chart.psych.PsychChartParser
+import com.vconvertercrew.vconverter.convert.chart.psych.PsychEvent
+import com.vconvertercrew.vconverter.engines.codename.CodenameCharacterParser
+import com.vconvertercrew.vconverter.engines.codename.CodenameChartParser
+import com.vconvertercrew.vconverter.engines.codename.CodenameEvents
+import com.vconvertercrew.vconverter.engines.codename.CodenameMeta
+import com.vconvertercrew.vconverter.engines.codename.CodenamePsychCharacter
+import com.vconvertercrew.vconverter.engines.codename.CodenamePsychHelpers
+import com.vconvertercrew.vconverter.engines.codename.CodenamePsychOptions
+import com.vconvertercrew.vconverter.engines.codename.CodenamePsychScriptContext
+import com.vconvertercrew.vconverter.engines.codename.CodenameScope
+import com.vconvertercrew.vconverter.engines.codename.CodenameScriptTarget
+import com.vconvertercrew.vconverter.engines.codename.CodenameSong
+import com.vconvertercrew.vconverter.engines.codename.CodenameStageParser
+import com.vconvertercrew.vconverter.engines.codename.CodenameToPsychCharacter
+import com.vconvertercrew.vconverter.engines.codename.CodenameToPsychChart
+import com.vconvertercrew.vconverter.engines.codename.CodenameToPsychEvents
+import com.vconvertercrew.vconverter.engines.codename.CodenameToPsychLua
+import com.vconvertercrew.vconverter.convert.script.ScriptDoctor
+import com.vconvertercrew.vconverter.engines.codename.CodenameToPsychScript
+import com.vconvertercrew.vconverter.engines.codename.CodenameToPsychStage
+import com.vconvertercrew.vconverter.engines.codename.CodenameToPsychWeek
+import com.vconvertercrew.vconverter.engines.codename.CodenameWeekParser
+import com.vconvertercrew.vconverter.engines.codename.EventDefinition
+import com.vconvertercrew.vconverter.engines.codename.LuaToCodename
+import com.vconvertercrew.vconverter.engines.codename.PsychCodenameChartOptions
+import com.vconvertercrew.vconverter.engines.codename.PsychHxToCodename
+import com.vconvertercrew.vconverter.engines.codename.PsychSongInfo
+import com.vconvertercrew.vconverter.engines.codename.PsychToCodenameCharacter
+import com.vconvertercrew.vconverter.engines.codename.PsychToCodenameChart
+import com.vconvertercrew.vconverter.engines.codename.PsychToCodenameEvents
+import com.vconvertercrew.vconverter.engines.codename.PsychToCodenameStage
+import com.vconvertercrew.vconverter.engines.codename.PsychToCodenameWeek
 import com.vconvertercrew.vconverter.core.AnimateAtlases
 import com.vconvertercrew.vconverter.core.CharacterSlot
 import com.vconvertercrew.vconverter.core.ReportBuilder
@@ -41,10 +45,10 @@ import com.vconvertercrew.vconverter.core.SongPath
 import com.vconvertercrew.vconverter.core.SparrowAtlas
 import com.vconvertercrew.vconverter.io.ImportedFile
 import com.vconvertercrew.vconverter.io.OutputFile
-import com.vconvertercrew.vconverter.script.ScriptIssue
-import com.vconvertercrew.vconverter.stage.LuaStageExtractor
-import com.vconvertercrew.vconverter.stage.PsychStageParser
-import com.vconvertercrew.vconverter.week.PsychWeekParser
+import com.vconvertercrew.vconverter.convert.script.ScriptIssue
+import com.vconvertercrew.vconverter.convert.stage.LuaStageExtractor
+import com.vconvertercrew.vconverter.convert.stage.PsychStageParser
+import com.vconvertercrew.vconverter.convert.week.PsychWeekParser
 import com.vconvertercrew.vconverter.core.sortedMutableMap
 import com.vconvertercrew.vconverter.core.sortedMutableSet
 import com.vconvertercrew.vconverter.core.CaseInsensitiveOrder
@@ -293,7 +297,7 @@ class CodenameToPsychScriptsConverter : CodenameToPsychConverter() {
 
     override fun downloadName() = "scripts-psych.zip"
 
-    override fun accept(file: ImportedFile) = file.extension in setOf("hx", "hxs", "hsc", "hscript") || file.extension == "xml" || file.extension == "json"
+    override fun accept(file: ImportedFile) = ShaderConverter.accepts(file) || file.extension in setOf("hx", "hxs", "hsc", "hscript") || file.extension == "xml" || file.extension == "json"
 
     private fun target(path: String, stem: String): CodenameScriptTarget {
         val parts = pathParts(path).map { it.lowercase() }
@@ -308,6 +312,7 @@ class CodenameToPsychScriptsConverter : CodenameToPsychConverter() {
     }
 
     override fun classify(file: ImportedFile, text: String): PickedText {
+        if (ShaderConverter.accepts(file)) return ShaderConverter.pick(file, text)
         val stem = file.name.substringBeforeLast('.')
         return when (file.extension) {
             "xml" -> {
@@ -328,7 +333,9 @@ class CodenameToPsychScriptsConverter : CodenameToPsychConverter() {
 
     override fun canConvert(items: List<PickedText>): Boolean = items.any { it.kind == "script" }
 
-    override fun build(items: List<PickedText>): ConvertedOutput {
+    override fun build(items: List<PickedText>): ConvertedOutput = ShaderConverter.merge(items, "codename", "psych") { scripts -> buildScripts(scripts) }
+
+    private fun buildScripts(items: List<PickedText>): ConvertedOutput {
         val stages = items.filter { it.kind == "stage" }.associate { stem(it) to CodenameStageParser.parse(stem(it), it.text, includeLowMemory = true) }
         val events = items.filter { it.kind == "event" }.associate { stem(it) to CodenameEvents.parseDefinition(stem(it), it.text).params.size }
         val report = ReportBuilder()
@@ -339,7 +346,7 @@ class CodenameToPsychScriptsConverter : CodenameToPsychConverter() {
             var target = target(item.path, stem)
             if (target.scope == CodenameScope.GLOBAL && stages.containsKey(stem)) target = CodenameScriptTarget(CodenameScope.STAGE, stem)
             val stage = stages[target.key]
-            val hooks = if (target.scope == CodenameScope.STAGE && stage != null) CodenameToPsychStage.convert(stage).hooks else com.vconvertercrew.vconverter.codename.PsychHooks()
+            val hooks = if (target.scope == CodenameScope.STAGE && stage != null) CodenameToPsychStage.convert(stage).hooks else com.vconvertercrew.vconverter.engines.codename.PsychHooks()
             val context = CodenamePsychScriptContext(
                 stageSprites = if (target.scope == CodenameScope.STAGE) stage?.spriteNames?.toSet() ?: emptySet() else emptySet(),
                 eventParamCounts = events,
@@ -347,7 +354,6 @@ class CodenameToPsychScriptsConverter : CodenameToPsychConverter() {
                 eventName = if (target.scope == CodenameScope.EVENT) target.key else "",
                 hooks = hooks
             )
-            val result = CodenameToPsychScript(target, context).convert(item.text)
             val path = when (target.scope) {
                 CodenameScope.GLOBAL -> "scripts/$stem.hx"
                 CodenameScope.SONG -> "data/${target.key}/$stem.hx"
@@ -356,7 +362,17 @@ class CodenameToPsychScriptsConverter : CodenameToPsychConverter() {
                 CodenameScope.EVENT -> if (CodenameToPsychEvents.script(target.key) != null) "scripts/${CodenameEvents.eventId(target.key)}Event.hx" else "custom_events/${target.key}.hx"
                 CodenameScope.NOTE_TYPE -> "custom_notetypes/${CodenameToPsychChart.noteTypeFor(target.key)}.hx"
             }
-            outputs += out(path, result.source)
+            val check = ScriptDoctor.haxe(item.text, item.name, "codename")
+            val text = check?.source ?: item.text
+            if (check != null && !check.isClean) report.section("${item.name} · fixes", check.lines())
+            val lua = CodenameToPsychLua.convert(path, item.name, text, target, context)
+            val result = if (lua == null) CodenameToPsychScript(target, context).convert(text) else null
+            if (lua != null) {
+                outputs += out(lua.first, lua.second.source)
+                report.section(item.name, lua.second.notes())
+            } else if (result != null) {
+                outputs += out(path, result.source)
+            }
             if (target.scope == CodenameScope.EVENT) {
                 val builtin = CodenameToPsychEvents.script(target.key)
                 outputs += out("custom_events/${target.key}.txt", (builtin?.description ?: CodenameToPsychEvents.description(target.key)) + "\n")
@@ -365,8 +381,8 @@ class CodenameToPsychScriptsConverter : CodenameToPsychConverter() {
                     if (target.key in CodenameToPsychEvents.needsCompat) compat = true
                 }
             }
-            if (result.usesCompat) compat = true
-            if (result.issues.isNotEmpty()) report.section(item.name, issueLines(result.issues))
+            if (result?.usesCompat == true) compat = true
+            if (result != null && result.issues.isNotEmpty()) report.section(item.name, issueLines(result.issues))
             if (target.scope == CodenameScope.STAGE && stage == null) report.warn("${item.name}: add the stage XML too so stage sprites are fetched with getVar().")
         }
         if (compat) outputs += out(CodenamePsychHelpers.COMPAT_SCRIPT, CodenamePsychHelpers.compatScript())
@@ -566,7 +582,7 @@ class PsychToCodenameScriptsConverter : PsychToCodenameConverter() {
 
     override fun downloadName() = "scripts-codename.zip"
 
-    override fun accept(file: ImportedFile) = file.extension in setOf("lua", "hx", "hxs", "hscript") || (file.extension == "json" && pathParts(file.path).any { it.equals("stages", true) })
+    override fun accept(file: ImportedFile) = ShaderConverter.accepts(file) || file.extension in setOf("lua", "hx", "hxs", "hscript") || (file.extension == "json" && pathParts(file.path).any { it.equals("stages", true) })
 
     private fun scope(path: String): Pair<CodenameScope, String> {
         val parts = pathParts(path).map { it.lowercase() }
@@ -581,6 +597,7 @@ class PsychToCodenameScriptsConverter : PsychToCodenameConverter() {
     }
 
     override fun classify(file: ImportedFile, text: String): PickedText {
+        if (ShaderConverter.accepts(file)) return ShaderConverter.pick(file, text)
         if (file.extension == "json") {
             PsychStageParser.parse(text)
             return PickedText(file.path, file.name, file.path, text, "stage", "背景物件")
@@ -592,7 +609,9 @@ class PsychToCodenameScriptsConverter : PsychToCodenameConverter() {
 
     override fun canConvert(items: List<PickedText>): Boolean = items.any { it.kind == "script" }
 
-    override fun build(items: List<PickedText>): ConvertedOutput {
+    override fun build(items: List<PickedText>): ConvertedOutput = ShaderConverter.merge(items, "psych", "codename") { scripts -> buildScripts(scripts) }
+
+    private fun buildScripts(items: List<PickedText>): ConvertedOutput {
         val report = ReportBuilder()
         val outputs = mutableListOf<OutputFile>()
         val stageObjects = items.filter { it.kind == "stage" }.associate { stem(it) to (PsychStageParser.parse(it.text).objects?.map { o -> o.name }?.toSet() ?: emptySet()) }

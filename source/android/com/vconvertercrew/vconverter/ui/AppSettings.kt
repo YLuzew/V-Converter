@@ -1,6 +1,7 @@
+
 package com.vconvertercrew.vconverter.ui
 
-import com.vconvertercrew.vconverter.overlay.soundClickable
+import com.vconvertercrew.vconverter.views.overlay.soundClickable
 import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -29,10 +30,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.graphics.asImageBitmap
-import com.vconvertercrew.vconverter.overlay.FunkinOptionsMenu
-import com.vconvertercrew.vconverter.overlay.MenuOption
+import com.vconvertercrew.vconverter.views.overlay.FunkinOptionsMenu
+import com.vconvertercrew.vconverter.views.overlay.MenuOption
 import com.vconvertercrew.vconverter.R
-import com.vconvertercrew.vconverter.overlay.OverlayIcons
+import com.vconvertercrew.vconverter.views.overlay.OverlayIcons
 import com.vconvertercrew.vconverter.ui.components.ChunkyButton
 import com.vconvertercrew.vconverter.ui.components.SectionTitle
 import com.vconvertercrew.vconverter.ui.components.ToggleRow
@@ -82,7 +83,7 @@ class AppSettings(context: Context) {
 
     fun updateServerUrl(value: String) {
         serverUrl = value.trim()
-        com.vconvertercrew.vconverter.online.Online.serverUrl = serverUrl
+        com.vconvertercrew.vconverter.tools.online.Online.serverUrl = serverUrl
         prefs.edit().putString(KEY_SERVER, serverUrl).apply()
     }
 
@@ -91,7 +92,7 @@ class AppSettings(context: Context) {
 
     fun updateErrorReports(value: Boolean) {
         errorReports = value
-        com.vconvertercrew.vconverter.online.Online.reportsEnabled = value
+        com.vconvertercrew.vconverter.tools.online.Online.reportsEnabled = value
         prefs.edit().putBoolean(KEY_REPORTS, value).apply()
     }
 
@@ -100,8 +101,17 @@ class AppSettings(context: Context) {
 
     fun updateVSlicePreview(value: Boolean) {
         vslicePreview = value
-        com.vconvertercrew.vconverter.vslice.VSlicePreview.enabled = value
+        com.vconvertercrew.vconverter.engines.vslice.VSlicePreview.enabled = value
         prefs.edit().putBoolean(KEY_VSLICE_PREVIEW, value).apply()
+    }
+
+    var optimizeSprites by mutableStateOf(prefs.getBoolean(KEY_OPTIMIZE_SPRITES, false))
+        private set
+
+    fun updateOptimizeSprites(value: Boolean) {
+        optimizeSprites = value
+        com.vconvertercrew.vconverter.convert.mod.SpriteOptimizer.enabled = value
+        prefs.edit().putBoolean(KEY_OPTIMIZE_SPRITES, value).apply()
     }
 
     fun saveString(key: String, value: String) {
@@ -109,10 +119,12 @@ class AppSettings(context: Context) {
     }
 
     init {
-        com.vconvertercrew.vconverter.overlay.TouchOptions.load { prefs.getString(it, null) }
-        com.vconvertercrew.vconverter.vslice.VSlicePreview.enabled = vslicePreview
-        com.vconvertercrew.vconverter.online.Online.serverUrl = serverUrl
-        com.vconvertercrew.vconverter.online.Online.reportsEnabled = errorReports
+        com.vconvertercrew.vconverter.views.overlay.TouchOptions.load { prefs.getString(it, null) }
+        com.vconvertercrew.vconverter.views.overlay.FpsDisplay.load(fpsCounter) { prefs.getString(it, null) }
+        com.vconvertercrew.vconverter.engines.vslice.VSlicePreview.enabled = vslicePreview
+        com.vconvertercrew.vconverter.convert.mod.SpriteOptimizer.enabled = optimizeSprites
+        com.vconvertercrew.vconverter.tools.online.Online.serverUrl = serverUrl
+        com.vconvertercrew.vconverter.tools.online.Online.reportsEnabled = errorReports
     }
 
     fun updateFpsCounter(value: Boolean) {
@@ -129,6 +141,7 @@ class AppSettings(context: Context) {
         const val KEY_SERVER = "server_url"
         const val KEY_REPORTS = "error_reports"
         const val KEY_VSLICE_PREVIEW = "vslice_preview"
+        const val KEY_OPTIMIZE_SPRITES = "optimize_sprites"
     }
 }
 
@@ -159,7 +172,7 @@ fun OptionsDialog(settings: AppSettings, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val art = remember {
         val assets = context.assets
-        com.vconvertercrew.vconverter.overlay.MenuArt.load(
+        com.vconvertercrew.vconverter.views.overlay.MenuArt.load(
             image = { path -> runCatching { assets.open(path).use { android.graphics.BitmapFactory.decodeStream(it) }.asImageBitmap() }.getOrNull() },
             text = { path -> runCatching { assets.open(path).use { it.readBytes().decodeToString() } }.getOrNull() }
         )
@@ -172,7 +185,7 @@ fun OptionsDialog(settings: AppSettings, onDismiss: () -> Unit) {
         androidx.activity.compose.BackHandler { backPresses++ }
         val links = androidx.compose.ui.platform.LocalUriHandler.current
         val preferences = listOf(
-            MenuOption.Toggle("FPS 计数", "在右上角显示「FPS:」。", { settings.fpsCounter }, settings::updateFpsCounter),
+            com.vconvertercrew.vconverter.views.overlay.FpsDisplay.submenu(settings::saveString) { settings.updateFpsCounter(it) },
             MenuOption.Toggle("触摸光标", "在你点屏幕的地方显示光标。", { settings.touchCursor }, settings::updateTouchCursor),
             MenuOption.Toggle("界面音效", "点标签和按钮时播放 scrollMenu。", { settings.uiSounds }, settings::updateUiSounds),
             MenuOption.Toggle("菜单音乐", "干活时循环播放 freakyMenu，谱面编辑器放歌时自动暂停。", { settings.menuMusic }, settings::updateMenuMusic),
@@ -181,18 +194,20 @@ fun OptionsDialog(settings: AppSettings, onDismiss: () -> Unit) {
                 settings.updateMusicVolume(next / 10f)
             },
             MenuOption.Toggle("V-Slice 预览", "V-Slice 的输出用 Public PlayTest 的目录结构（gameplay/songs、gameplay/characters、gameplay/stages、ui/story-mode）。关掉就保持 0.7 的结构。", { settings.vslicePreview }, settings::updateVSlicePreview),
+            MenuOption.Toggle(com.vconvertercrew.vconverter.convert.mod.SpriteOptimizer.LABEL, com.vconvertercrew.vconverter.convert.mod.SpriteOptimizer.DESCRIPTION, { settings.optimizeSprites }, settings::updateOptimizeSprites),
             MenuOption.TextEntry("在线服务器地址", "留空就自动连 V-Converter 的服务器，也可以填你自己的服务器地址。再点一次可以修改。", { settings.serverUrl }, settings::updateServerUrl, "自动"),
             MenuOption.Toggle("发送错误报告", "把转换错误和崩溃（消息、应用版本、平台）发到在线服务器。", { settings.errorReports }, settings::updateErrorReports)
         )
         val options = listOf(
             MenuOption.Submenu("偏好设置", "FPS 计数、触摸光标、音效、音乐、V-Slice 目录结构、在线服务器和错误报告。") { preferences },
-            com.vconvertercrew.vconverter.overlay.TouchOptions.submenu(settings::saveString),
-            com.vconvertercrew.vconverter.overlay.discordOption { links.openUri(it) }
+            com.vconvertercrew.vconverter.views.overlay.TouchOptions.submenu(settings::saveString),
+            com.vconvertercrew.vconverter.views.overlay.discordOption { links.openUri(it) },
+            com.vconvertercrew.vconverter.views.overlay.Credits.submenu { links.openUri(it) }
         )
         FunkinOptionsMenu(
             "选项", options, art, onClose = onDismiss, closeRequests = backPresses,
             overlay = {
-                com.vconvertercrew.vconverter.overlay.DiscordBadge(
+                com.vconvertercrew.vconverter.views.overlay.DiscordBadge(
                     Modifier.align(Alignment.TopEnd).padding(16.dp)
                 )
             }

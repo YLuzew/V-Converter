@@ -1,18 +1,18 @@
 package com.vconvertercrew.vconverter
 
-import com.vconvertercrew.vconverter.editor.ChartBundle
-import com.vconvertercrew.vconverter.editor.ChartDocument
-import com.vconvertercrew.vconverter.editor.EditorAudio
-import com.vconvertercrew.vconverter.editor.ExportTarget
-import com.vconvertercrew.vconverter.editor.Hitsound
-import com.vconvertercrew.vconverter.editor.SongLoader
-import com.vconvertercrew.vconverter.editor.ChartExport
-import com.vconvertercrew.vconverter.editor.ChartHistory
-import com.vconvertercrew.vconverter.editor.EditorEvent
-import com.vconvertercrew.vconverter.editor.EditorNote
-import com.vconvertercrew.vconverter.editor.EditorTiming
-import com.vconvertercrew.vconverter.editor.EventTemplates
-import com.vconvertercrew.vconverter.reverse.VSliceParser
+import com.vconvertercrew.vconverter.tools.editor.ChartBundle
+import com.vconvertercrew.vconverter.tools.editor.ChartDocument
+import com.vconvertercrew.vconverter.tools.editor.EditorAudio
+import com.vconvertercrew.vconverter.tools.editor.ExportTarget
+import com.vconvertercrew.vconverter.tools.editor.Hitsound
+import com.vconvertercrew.vconverter.tools.editor.SongLoader
+import com.vconvertercrew.vconverter.tools.editor.ChartExport
+import com.vconvertercrew.vconverter.tools.editor.ChartHistory
+import com.vconvertercrew.vconverter.tools.editor.EditorEvent
+import com.vconvertercrew.vconverter.tools.editor.EditorNote
+import com.vconvertercrew.vconverter.tools.editor.EditorTiming
+import com.vconvertercrew.vconverter.tools.editor.EventTemplates
+import com.vconvertercrew.vconverter.convert.reverse.VSliceParser
 import com.vconvertercrew.vconverter.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -24,7 +24,7 @@ import org.junit.Test
 class ChartEditorTest {
     @Test
     fun conductorFollowsTimeChanges() {
-        val doc = ChartDocument.blank("test", "Test", 120.0, listOf("normal")).withTiming(listOf(EditorTiming(0.0, 120.0, 4), EditorTiming(2000.0, 60.0, 3)))
+        val doc = ChartDocument.blank("test", "测试", 120.0, listOf("normal")).withTiming(listOf(EditorTiming(0.0, 120.0, 4), EditorTiming(2000.0, 60.0, 3)))
         val c = doc.conductor
         assertEquals(4.0, c.beatAt(2000.0), 1e-9)
         assertEquals(5.0, c.beatAt(3000.0), 1e-9)

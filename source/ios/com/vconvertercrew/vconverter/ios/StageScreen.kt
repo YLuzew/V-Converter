@@ -225,12 +225,12 @@ fun StageEditorScreen(state: AppState) {
     val windows = rememberEditorWindows("layers", "selection")
     val menus = listOf(
         EditorMenu(
-            "File",
+            "文件",
             listOf(
                 EditorMenuItem.Action("新建背景", enabled = !model.busy) { model.createNew() },
-                EditorMenuItem.Action("Open Stage…", enabled = !model.busy) { Dialogs.openFiles("Open the stage files and images, or an archive") { model.open(it) } },
+                EditorMenuItem.Action("打开舞台…", enabled = !model.busy) { Dialogs.openFiles("Open the stage files and images, or an archive") { model.open(it) } },
                 EditorMenuItem.Action("Open Folder…", enabled = !model.busy) { Dialogs.chooseFolder("Choose the mod folder with the stage") { model.open(listOf(it)) } },
-                EditorMenuItem.Action("Add Images…", enabled = !model.busy) { Dialogs.openFiles("Pick the images (.png, with .xml for animated ones)") { model.addImages(it) } },
+                EditorMenuItem.Action("添加图片…", enabled = !model.busy) { Dialogs.openFiles("Pick the images (.png, with .xml for animated ones)") { model.addImages(it) } },
                 EditorMenuItem.Separator,
                 EditorMenuItem.Action("Export ${model.target.label}", enabled = !model.busy) {
                     model.export()
@@ -246,10 +246,10 @@ fun StageEditorScreen(state: AppState) {
         StageMenus.edit(editor),
         StageMenus.view(editor),
         EditorMenu(
-            "Help",
+            "帮助",
             listOf(
-                EditorMenuItem.Action("Controls…") { windows.show("help") },
-                EditorMenuItem.Action("Stage Info…") { windows.show("info") }
+                EditorMenuItem.Action("操作说明…") { windows.show("help") },
+                EditorMenuItem.Action("舞台信息…") { windows.show("info") }
             )
         )
     )
@@ -260,7 +260,7 @@ fun StageEditorScreen(state: AppState) {
         },
         EditorWindow("layers", "物件") { StageLayersPanel(editor, onAddImage = { Dialogs.openFiles("Pick the images (.png, with .xml for animated ones)") { model.addImages(it) } }) },
         EditorWindow("selection", "选择") { StageSelectionPanel(editor) },
-        EditorWindow("properties", "Stage Data") { StageInfoPanel(editor) },
+        EditorWindow("properties", "舞台数据") { StageInfoPanel(editor) },
         EditorWindow("live", "多人编辑") { com.vconvertercrew.vconverter.views.editor.LiveSessionPanel(model.live) },
         EditorWindow("export", "导出", 420.dp) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -278,7 +278,7 @@ fun StageEditorScreen(state: AppState) {
                 ReportView(output.report, accent)
             }
         },
-        EditorWindow("help", "Controls") { EditorHelpText(EditorTool.STAGE.hint) }
+        EditorWindow("help", "操作说明") { EditorHelpText(EditorTool.STAGE.hint) }
     )
     FunkinEditorShell(
         "背景编辑器", accent, menus, windows, panels, Modifier.fillMaxSize(),
@@ -294,7 +294,7 @@ fun StageEditorScreen(state: AppState) {
             onExport = { model.export() },
             onSaveZip = { model.save(true) { state.lastOutput = it } },
             onSaveFolder = { model.save(false) { state.lastOutput = it } },
-            zipLabel = "Save As Zip",
+            zipLabel = "存为 Zip",
             onPlayTest = null
         ),
         footer = {

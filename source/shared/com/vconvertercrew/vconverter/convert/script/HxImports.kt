@@ -4,7 +4,7 @@ package com.vconvertercrew.vconverter.convert.script
 object HxImports {
     private val known = linkedMapOf(
         "Reflect" to "Reflect",
-        "Type" to "Type",
+        "类型" to "类型",
         "StringTools" to "StringTools",
         "Lambda" to "Lambda",
         "EReg" to "EReg",
@@ -64,7 +64,7 @@ object HxImports {
         "Countdown" to "funkin.play.Countdown",
         "CameraUtil" to "funkin.util.CameraUtil",
         "EaseUtil" to "funkin.util.EaseUtil",
-        "Save" to "funkin.save.Save"
+        "保存" to "funkin.save.Save"
     )
 
     private val builtIn = setOf(

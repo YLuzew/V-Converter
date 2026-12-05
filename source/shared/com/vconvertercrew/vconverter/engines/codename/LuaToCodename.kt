@@ -28,7 +28,7 @@ class LuaToCodename(
             "boyfriend", "bf", "dad", "gf", "camGame", "camHUD", "health", "songScore", "misses", "combo", "curBeat", "curStep", "curMeasure",
             "defaultCamZoom", "camFollow", "playerStrums", "cpuStrums", "iconP1", "iconP2", "healthBar", "scoreTxt", "inst", "vocals", "strumLines",
             "stage", "members", "add", "insert", "remove", "scrollSpeed", "accuracy", "camZooming", "curCameraTarget", "events", "paused", "FlxG",
-            "Paths", "Conductor", "选项", "PlayState", "Std", "Math", "StringTools", "Reflect", "Type", "资源", "FlxSprite", "FunkinSprite",
+            "Paths", "Conductor", "选项", "PlayState", "Std", "Math", "StringTools", "Reflect", "类型", "资源", "FlxSprite", "FunkinSprite",
             "FlxText", "FlxTween", "FlxEase", "FlxTimer", "FlxColor", "FlxCamera", "人物", "音符", "setVar", "getVar", "removeVar",
             "getProperty", "setProperty", "getPropertyFromGroup", "setPropertyFromGroup", "triggerEvent", "controls", "trace", "disableScript",
             "importScript", "curRating", "gfSpeed", "endSong", "startCountdown", "executeEvent", "SONG", "create", "postCreate", "update",

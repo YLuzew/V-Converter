@@ -102,12 +102,12 @@ class ConverterMenuSpec(
     val onConvert: () -> Unit,
     val onSaveZip: () -> Unit,
     val onSaveFolder: (() -> Unit)?,
-    val zipLabel: String = "Save As Zip",
-    val folderLabel: String = "Save To Mod Folder",
+    val zipLabel: String = "存为 Zip",
+    val folderLabel: String = "存进模组文件夹",
     val onPlayTest: (() -> Unit)? = null,
     val onTestGame: (() -> Unit)? = null,
-    val testGameLabel: String = "Test In Friday Night Funkin'",
-    val testGameNote: String = "Puts the mod in Friday Night Funkin's mods folder and switches to the game.",
+    val testGameLabel: String = "在 Friday Night Funkin' 里试玩",
+    val testGameNote: String = "把模组放进 Friday Night Funkin 的 mods 文件夹并切到游戏。",
     val options: List<MenuOption> = emptyList(),
     val previews: List<ChartPreview> = emptyList(),
     val preview: ChartPreview? = null,
@@ -115,19 +115,19 @@ class ConverterMenuSpec(
     val showingAfter: Boolean = false,
     val onToggleAfter: (() -> Unit)? = null,
     val onBack: () -> Unit,
-    val addLabel: String? = "Add Files",
+    val addLabel: String? = "添加文件",
     val addHint: String? = null,
     val convertLabel: String = "转换",
-    val convertAgainLabel: String = "Convert Again",
+    val convertAgainLabel: String = "重新转换",
     val convertHint: String? = null,
-    val busyLabel: String = "Converting...",
+    val busyLabel: String = "转换中…",
     val optionsLabel: String = "选项",
-    val optionsHint: String = "Song name, characters, stage, scroll speed and more.",
+    val optionsHint: String = "歌曲名、角色、舞台、滚动速度等等。",
     val extraItems: List<MenuOption.Action> = emptyList(),
     val countLabel: String? = null,
     val infoLines: List<String> = emptyList(),
     val code: String? = null,
-    val backHint: String = "Goes back to the converter menu."
+    val backHint: String = "返回转换器菜单。"
 )
 
 class ConverterArt(val menu: MenuArt?, val background: ImageBitmap?, val icons: HealthIcons) {
@@ -154,7 +154,7 @@ object ConverterMenus {
         fun text(label: String, hint: String, placeholder: String?, get: (ChartTweaks) -> String, set: (ChartTweaks, String) -> ChartTweaks) {
             add(MenuOption.TextEntry(label, hint, { get(tweaks()).ifEmpty { placeholder.orEmpty() } }, { value -> update { set(it, value.trim()) } }, placeholder.orEmpty()))
         }
-        if (ChartField.SONG_NAME in fields) text("Song Name", "Empty keeps the chart's own name.", null, { it.songName }) { t, v -> t.copy(songName = v) }
+        if (ChartField.SONG_NAME in fields) text("歌曲名", "留空就沿用谱面自己的名字。", null, { it.songName }) { t, v -> t.copy(songName = v) }
         if (ChartField.ARTIST in fields) text("作曲", "Shown in Freeplay.", null, { it.artist }) { t, v -> t.copy(artist = v) }
         if (ChartField.ARTIST in fields) text("谱师", "Who made the chart.", null, { it.charter }) { t, v -> t.copy(charter = v) }
         if (ChartField.CHARACTERS in fields) {
@@ -177,11 +177,11 @@ object ConverterMenus {
                 tweaks().speeds[difficulty]?.let(::formatBpm) ?: detected?.let(::formatBpm).orEmpty()
             }, { setSpeed(difficulty, it) }, detected?.let(::formatBpm).orEmpty()))
         }
-        if (ChartField.KEEP_EVENTS in fields) add(MenuOption.Toggle("Keep Psych Events", "Events without a V-Slice twin stay in the chart, with SongEvent scripts for the built-in ones.", { tweaks().keepUnknownEvents }) { value ->
+        if (ChartField.KEEP_EVENTS in fields) add(MenuOption.Toggle("保留 Psych 事件", "V-Slice 没有对应事件会留在谱面里，内置的那些会写成 SongEvent 脚本。", { tweaks().keepUnknownEvents }) { value ->
             update { it.copy(keepUnknownEvents = value) }
         })
-        renames.forEach { (label, get, set) -> add(MenuOption.TextEntry("Difficulty: $label", "Renames the difficulty this chart becomes.", get, set)) }
-        add(MenuOption.Action("Reset Options", "Puts every option back to what the chart already uses.") { update { ChartTweaks(keepUnknownEvents = it.keepUnknownEvents) } })
+        renames.forEach { (label, get, set) -> add(MenuOption.TextEntry("难度：$label", "改这个谱面转换后的难度名。", get, set)) }
+        add(MenuOption.Action("重置选项", "把所有选项还原成谱面原本用的值。") { update { ChartTweaks(keepUnknownEvents = it.keepUnknownEvents) } })
     }
 
     fun iconFor(name: String): String {
@@ -226,12 +226,12 @@ fun FunkinConverterMenu(spec: ConverterMenuSpec, art: ConverterArt, stripColors:
     val ready = spec.output != null
     val items = buildList {
         spec.addLabel?.let { label -> add(ConverterItem(label, spec.addHint ?: "Pick ${spec.title.lowercase()} files or archives (.zip, .rar, .7z).", "face", !spec.busy, run = spec.onAddFiles)) }
-        spec.onAddFolder?.let { add(ConverterItem("Add Folder", "Adds every matching file inside a folder.", "face", !spec.busy, run = it)) }
+        spec.onAddFolder?.let { add(ConverterItem("添加文件夹", "把文件夹里所有匹配的文件都加进来。", "face", !spec.busy, run = it)) }
         spec.rows.forEachIndexed { index, row ->
             val slot = row.slot
             add(ConverterItem(
                 shorten(row.name.substringAfterLast('/').substringBeforeLast('.')),
-                listOfNotNull(row.detail, slot?.let { "LEFT / RIGHT: ${it.label.uppercase()} SIDE" }, "DELETE removes it.").joinToString("\n"),
+                listOfNotNull(row.detail, slot?.let { "LEFT / RIGHT: ${it.label.uppercase()} SIDE" }, "再按一次 DELETE 移除。").joinToString("\n"),
                 row.icon,
                 !spec.busy,
                 row = index,
@@ -245,7 +245,7 @@ fun FunkinConverterMenu(spec: ConverterMenuSpec, art: ConverterArt, stripColors:
             val current = spec.preview
             add(ConverterItem(
                 "预览",
-                "LEFT / RIGHT pick the chart to look at. ENTER swaps between before and after converting.",
+                "左右键选择要看的谱面，ENTER 在转换前后之间切换。",
                 "bf",
                 true,
                 run = { spec.onToggleAfter?.invoke() },
@@ -259,12 +259,12 @@ fun FunkinConverterMenu(spec: ConverterMenuSpec, art: ConverterArt, stripColors:
         if (spec.options.isNotEmpty()) add(ConverterItem(spec.optionsLabel, spec.optionsHint, "gf", !spec.busy, run = { optionsOpen = true }))
         spec.extraItems.forEach { extra -> add(ConverterItem(extra.label, extra.hint, "gf", !spec.busy, run = extra.run)) }
         add(ConverterItem(if (ready) spec.convertAgainLabel else spec.convertLabel, spec.convertHint ?: "Converts ${spec.direction}.", "bf", spec.canConvert && !spec.busy, run = spec.onConvert))
-        spec.onSaveFolder?.let { save -> add(ConverterItem(spec.folderLabel, "Converts if needed, then writes into a mod folder.", "pico", spec.canConvert && !spec.busy, run = { whenReady(save) })) }
-        add(ConverterItem(spec.zipLabel, "Converts if needed, then saves one .zip.", "pico", spec.canConvert && !spec.busy, run = { whenReady(spec.onSaveZip) }))
+        spec.onSaveFolder?.let { save -> add(ConverterItem(spec.folderLabel, "需要转换就先转，然后写进模组文件夹。", "pico", spec.canConvert && !spec.busy, run = { whenReady(save) })) }
+        add(ConverterItem(spec.zipLabel, "需要转换就先转，然后存成一个 .zip。", "pico", spec.canConvert && !spec.busy, run = { whenReady(spec.onSaveZip) }))
         spec.onPlayTest?.let { play -> add(ConverterItem("试玩", "Plays the converted result.", "bf", ready && !spec.busy, run = play)) }
         spec.onTestGame?.let { test -> add(ConverterItem(spec.testGameLabel, spec.testGameNote, "bf", !spec.busy, run = test)) }
-        if (spec.rows.isNotEmpty()) add(ConverterItem("Clear All", "Removes every file.", "face", !spec.busy, run = spec.onClear))
-        add(ConverterItem("Back", spec.backHint, null, true, run = { leaving = true }))
+        if (spec.rows.isNotEmpty()) add(ConverterItem("全部清除", "清空所有文件。", "face", !spec.busy, run = spec.onClear))
+        add(ConverterItem("返回", spec.backHint, null, true, run = { leaving = true }))
     }
     val live by rememberUpdatedState(items)
 
@@ -463,7 +463,7 @@ fun FunkinConverterMenu(spec: ConverterMenuSpec, art: ConverterArt, stripColors:
                 Column(Modifier.fillMaxWidth().background(Color(0xCC000000)).padding(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     val (low, high) = preview.bpmRange
                     Text(
-                        "${preview.song} · ${preview.label}" + if (spec.showingAfter) "  (AFTER)" else "  (BEFORE)",
+                        "${preview.song} · ${preview.label}" + if (spec.showingAfter) "  （转换后）" else "  （转换前）",
                         color = Color.White, fontFamily = FontFamily.Monospace, fontSize = 13.sp, fontWeight = FontWeight.Bold
                     )
                     ChartStrip(preview, stripColors)

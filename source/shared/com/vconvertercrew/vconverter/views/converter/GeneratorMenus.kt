@@ -36,7 +36,7 @@ data class ScriptForm(
         render = render,
         title = title,
         fields = ScriptGenerator.parseFields(fields),
-        priority = priority.trim().toIntOrNull() ?: throw IllegalArgumentException("Priority must be a whole number.")
+        priority = priority.trim().toIntOrNull() ?: throw IllegalArgumentException("优先级必须是整数。")
     )
 
     fun downloadName(): String = "${Ids.of(targetId).ifEmpty { "script" }}-${kind.folder}.zip"
@@ -92,8 +92,8 @@ class GeneratorRun {
 class GeneratorActions(
     val onSaveZip: (ConvertedOutput) -> Unit,
     val onSaveFolder: ((ConvertedOutput) -> Unit)?,
-    val zipLabel: String = "Save As Zip",
-    val folderLabel: String = "Save To Mod Folder",
+    val zipLabel: String = "存为 Zip",
+    val folderLabel: String = "存进模组文件夹",
     val onTestGame: (() -> Unit)? = null,
     val status: String? = null,
     val statusError: Boolean = false,
@@ -105,15 +105,15 @@ object GeneratorMenus {
     val scriptAccent = Color(0xFFB8A6FF)
 
     fun folderName(title: String): String =
-        title.replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), "").trim().trim('.').ifEmpty { "V-Slice Mod" }
+        title.replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), "").trim().trim('.').ifEmpty { "V-Slice 模组" }
 
     fun modOptions(spec: () -> ModSpec, update: ((ModSpec) -> ModSpec) -> Unit): List<MenuOption> = listOf(
         MenuOption.TextEntry("标题", "The mod's name in the game.", { spec().title }, { value -> update { it.copy(title = value) } }),
         MenuOption.TextEntry("描述", "One line about the mod.", { spec().description }, { value -> update { it.copy(description = value) } }),
-        MenuOption.TextEntry("Authors", "Comma separated names.", { spec().author }, { value -> update { it.copy(author = value) } }),
-        MenuOption.TextEntry("Version", "Like 1.0.0.", { spec().version }, { value -> update { it.copy(version = value.trim()) } }, "1.0.0"),
-        MenuOption.TextEntry("Homepage", "Optional link.", { spec().homepage }, { value -> update { it.copy(homepage = value) } }),
-        MenuOption.TextEntry("License", "Optional license name.", { spec().license }, { value -> update { it.copy(license = value) } }),
+        MenuOption.TextEntry("作者", "用逗号分隔的名字。", { spec().author }, { value -> update { it.copy(author = value) } }),
+        MenuOption.TextEntry("版本", "例如 1.0.0。", { spec().version }, { value -> update { it.copy(version = value.trim()) } }, "1.0.0"),
+        MenuOption.TextEntry("主页", "链接，可不填。", { spec().homepage }, { value -> update { it.copy(homepage = value) } }),
+        MenuOption.TextEntry("许可证", "许可证名称，可不填。", { spec().license }, { value -> update { it.copy(license = value) } }),
         MenuOption.Toggle("Starter Module", "会加上 scripts/modules/<Name>Module.hxc，可以直接编辑。", { spec().starterModule }) { value -> update { it.copy(starterModule = value) } }
     )
 
@@ -122,19 +122,19 @@ object GeneratorMenus {
         val kinds = ScriptKind.entries
         val renders = CharacterRender.entries
         return buildList {
-            add(MenuOption.Stepper("Type", "LEFT / RIGHT pick the V-Slice class the script extends.", { form().kind.label }) { by ->
+            add(MenuOption.Stepper("类型", "左右键选择脚本继承的 V-Slice 类。", { form().kind.label }) { by ->
                 update { it.copy(kind = kinds[((kinds.indexOf(it.kind) + by) % kinds.size + kinds.size) % kinds.size]) }
             })
-            add(MenuOption.TextEntry(current.kind.targetLabel, "The id the script attaches to.", { form().targetId }, { value -> update { it.copy(targetId = value) } }))
-            add(MenuOption.TextEntry("Class Name", "Empty makes one from the id.", { form().className }, { value -> update { it.copy(className = value) } }))
+            add(MenuOption.TextEntry(current.kind.targetLabel, "脚本挂到的 id。", { form().targetId }, { value -> update { it.copy(targetId = value) } }))
+            add(MenuOption.TextEntry("类名", "留空就用 id 生成一个。", { form().className }, { value -> update { it.copy(className = value) } }))
             when (current.kind) {
                 ScriptKind.MODULE -> add(MenuOption.TextEntry("优先级", "Lower runs first.", { form().priority }, { value -> update { it.copy(priority = value) } }, "1000"))
-                ScriptKind.CHARACTER -> add(MenuOption.Stepper("Render", "How the character's sprites are drawn.", { form().render.label }) { by ->
+                ScriptKind.CHARACTER -> add(MenuOption.Stepper("渲染", "角色的贴图怎么画。", { form().render.label }) { by ->
                     update { it.copy(render = renders[((renders.indexOf(it.render) + by) % renders.size + renders.size) % renders.size]) }
                 })
                 ScriptKind.EVENT -> {
                     add(MenuOption.TextEntry("标题", "Shown in the Chart Editor.", { form().title }, { value -> update { it.copy(title = value) } }))
-                    add(MenuOption.TextEntry("Values", "Like intensity:float, label, flash:bool.", { form().fields }, { value -> update { it.copy(fields = value) } }))
+                    add(MenuOption.TextEntry("数值", "例如 intensity:float, label, flash:bool。", { form().fields }, { value -> update { it.copy(fields = value) } }))
                 }
                 ScriptKind.NOTE_KIND -> add(MenuOption.TextEntry("描述", "Shown in the Chart Editor.", { form().title }, { value -> update { it.copy(title = value) } }))
                 else -> Unit
@@ -151,16 +151,16 @@ object GeneratorMenus {
     }
 
     fun modSummary(spec: ModSpec): List<String> = listOfNotNull(
-        spec.title.takeIf { it.isNotBlank() }?.let { "TITLE: $it" } ?: "NO TITLE YET",
-        spec.author.takeIf { it.isNotBlank() }?.let { "BY: $it" },
+        spec.title.takeIf { it.isNotBlank() }?.let { "标题：$it" } ?: "还没填标题",
+        spec.author.takeIf { it.isNotBlank() }?.let { "作者：$it" },
         "VERSION: ${spec.version}",
-        spec.icon?.let { "ICON: ${it.name}" } ?: "NO ICON",
-        if (spec.starterModule) "STARTER MODULE: ON" else "STARTER MODULE: OFF"
+        spec.icon?.let { "ICON: ${it.name}" } ?: "没有图标",
+        if (spec.starterModule) "起始模块：开" else "起始模块：关"
     )
 
     fun scriptSummary(form: ScriptForm): List<String> = listOfNotNull(
         "TYPE: ${form.kind.label}",
-        form.targetId.takeIf { it.isNotBlank() }?.let { "${form.kind.targetLabel.uppercase()}: $it" } ?: "NO ID YET",
+        form.targetId.takeIf { it.isNotBlank() }?.let { "${form.kind.targetLabel.uppercase()}: $it" } ?: "还没填 id",
         "CALLBACKS: ${form.callbacks.count { it in ScriptGenerator.callbacksFor(form.kind) }}"
     )
 
@@ -175,8 +175,8 @@ object GeneratorMenus {
         val form = live()
         val ready = run.current(form)
         return ConverterMenuSpec(
-            title = "New Mod",
-            direction = "V-Slice mod folder",
+            title = "新建模组",
+            direction = "V-Slice 模组文件夹",
             accent = modAccent,
             rows = emptyList(),
             busy = run.busy || actions.busy,
@@ -199,18 +199,18 @@ object GeneratorMenus {
             onBack = onBack,
             addLabel = null,
             convertLabel = "生成",
-            convertAgainLabel = "Generate Again",
-            convertHint = "Makes _polymod_meta.json, the folders and the starter script.",
-            busyLabel = "Generating...",
-            optionsLabel = "Mod Info",
-            optionsHint = "Title, authors, version, homepage, license and the starter module.",
+            convertAgainLabel = "重新生成",
+            convertHint = "生成 _polymod_meta.json、目录结构和起始脚本。",
+            busyLabel = "生成中…",
+            optionsLabel = "模组信息",
+            optionsHint = "标题、作者、版本、主页、许可证和起始模块。",
             extraItems = buildList {
-                if (onPickIcon != null) add(MenuOption.Action("Pick Icon", "A 150×150 .png that becomes _polymod_icon.png.", onPickIcon))
-                if (form.icon != null) add(MenuOption.Action("Remove Icon", "Generates the mod without an icon.") { update { it.copy(icon = null) } })
+                if (onPickIcon != null) add(MenuOption.Action("选择图标", "一张 150×150 的 .png，会变成 _polymod_icon.png。", onPickIcon))
+                if (form.icon != null) add(MenuOption.Action("移除图标", "生成模组时不带图标。") { update { it.copy(icon = null) } })
             },
-            countLabel = "V-SLICE MOD",
+            countLabel = "V-SLICE 模组",
             infoLines = modSummary(form),
-            backHint = "Goes back to the generator menu."
+            backHint = "返回生成器菜单。"
         )
     }
 
@@ -224,8 +224,8 @@ object GeneratorMenus {
         val form = live()
         val ready = run.current(form)
         return ConverterMenuSpec(
-            title = "New Script",
-            direction = "V-Slice .hxc class",
+            title = "新建脚本",
+            direction = "V-Slice 的 .hxc 类",
             accent = scriptAccent,
             rows = emptyList(),
             busy = run.busy || actions.busy,
@@ -248,20 +248,20 @@ object GeneratorMenus {
             onBack = onBack,
             addLabel = null,
             convertLabel = "生成",
-            convertAgainLabel = "Generate Again",
+            convertAgainLabel = "重新生成",
             convertHint = "Writes the .hxc class into scripts/${form.kind.folder}/.",
-            busyLabel = "Generating...",
-            optionsLabel = "Script Setup",
-            optionsHint = "Type, id, class name and the callbacks it overrides.",
-            countLabel = form.kind.label.uppercase() + " SCRIPT",
+            busyLabel = "生成中…",
+            optionsLabel = "脚本设置",
+            optionsHint = "类型、id、类名，以及它覆写的回调。",
+            countLabel = form.kind.label.uppercase() + " 脚本",
             infoLines = scriptSummary(form),
             code = ready?.preview,
-            backHint = "Goes back to the generator menu."
+            backHint = "返回生成器菜单。"
         )
     }
 
     fun pickedIcon(name: String, bytes: ByteArray): PickedAsset {
-        require(name.substringAfterLast('.', "").equals("png", ignoreCase = true)) { "$name is not a .png file." }
+        require(name.substringAfterLast('.', "").equals("png", ignoreCase = true)) { "$name 不是 .png 文件。" }
         return PickedAsset(name, bytes)
     }
 }

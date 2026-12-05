@@ -305,7 +305,7 @@ private fun OptionsCard(files: FileTabState, accent: Color) {
                 )
                 Column {
                     Text("保留仅 Psych 的事件", style = MaterialTheme.typography.bodyMedium, color = Palette.Text)
-                    Text("Events without a V-Slice twin stay in the chart, with SongEvent scripts for the built-in ones.", style = MaterialTheme.typography.bodySmall, color = Palette.Muted)
+                    Text("V-Slice 没有对应事件会留在谱面里，内置的那些会写成 SongEvent 脚本。", style = MaterialTheme.typography.bodySmall, color = Palette.Muted)
                 }
             }
         }

@@ -67,7 +67,7 @@ class ZipModWriter(output: OutputStream, prefix: String = "") : ModWriter, AutoC
 
     companion object {
         fun folderName(title: String): String =
-            title.replace(Regex("[\\\\/:*?\"<>|\\u0000-\\u001f\\u007f]"), "").trim().trim('.').ifEmpty { "V-Slice Mod" }
+            title.replace(Regex("[\\\\/:*?\"<>|\\u0000-\\u001f\\u007f]"), "").trim().trim('.').ifEmpty { "V-Slice 模组" }
     }
 }
 

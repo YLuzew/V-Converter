@@ -69,7 +69,7 @@ data class EventTemplate(val kind: String, val title: String, val fields: List<E
 
 object EventTemplates {
     private val eases = listOf("linear", "sine", "quad", "cube", "quart", "quint", "expo", "smoothStep", "elastic", "back", "bounce", "circ", "INSTANT", "CLASSIC").map { it to it }
-    private val easeDirs = listOf("In", "Out", "InOut").map { it to it }
+    private val easeDirs = listOf("缓入", "缓出", "缓入缓出").map { it to it }
     private val targets = listOf("bf", "dad", "gf").map { it to it }
 
     val all = listOf(
@@ -80,16 +80,16 @@ object EventTemplates {
                 EventField("x", "X 偏移", FieldType.NUMBER, 0.0),
                 EventField("y", "Y 偏移", FieldType.NUMBER, 0.0),
                 EventField("duration", "时长（步数）", FieldType.NUMBER, 4.0),
-                EventField("ease", "Ease", FieldType.CHOICE, "CLASSIC", eases),
-                EventField("easeDir", "缓动方向", FieldType.CHOICE, "In", easeDirs)
+                EventField("ease", "缓动", FieldType.CHOICE, "CLASSIC", eases),
+                EventField("easeDir", "缓动方向", FieldType.CHOICE, "缓入", easeDirs)
             )
         ),
         EventTemplate(
             "PlayAnimation", "播放动画",
             listOf(
-                EventField("target", "Target", FieldType.CHOICE, "bf", targets),
+                EventField("target", "目标", FieldType.CHOICE, "bf", targets),
                 EventField("anim", "动画", FieldType.TEXT, "hey"),
-                EventField("force", "Force", FieldType.BOOL, true)
+                EventField("force", "强制", FieldType.BOOL, true)
             )
         ),
         EventTemplate(
@@ -98,8 +98,8 @@ object EventTemplates {
                 EventField("zoom", "缩放", FieldType.NUMBER, 1.0),
                 EventField("duration", "时长（步数）", FieldType.NUMBER, 4.0),
                 EventField("mode", "Mode", FieldType.CHOICE, "stage", listOf("stage" to "背景缩放 ×", "direct" to "Direct")),
-                EventField("ease", "Ease", FieldType.CHOICE, "linear", eases),
-                EventField("easeDir", "缓动方向", FieldType.CHOICE, "In", easeDirs)
+                EventField("ease", "缓动", FieldType.CHOICE, "linear", eases),
+                EventField("easeDir", "缓动方向", FieldType.CHOICE, "缓入", easeDirs)
             )
         ),
         EventTemplate(
@@ -107,16 +107,16 @@ object EventTemplates {
             listOf(
                 EventField("scroll", "速度", FieldType.NUMBER, 1.0),
                 EventField("duration", "时长（步数）", FieldType.NUMBER, 4.0),
-                EventField("absolute", "Absolute", FieldType.BOOL, false),
-                EventField("ease", "Ease", FieldType.CHOICE, "linear", eases),
-                EventField("easeDir", "缓动方向", FieldType.CHOICE, "In", easeDirs)
+                EventField("absolute", "绝对", FieldType.BOOL, false),
+                EventField("ease", "缓动", FieldType.CHOICE, "linear", eases),
+                EventField("easeDir", "缓动方向", FieldType.CHOICE, "缓入", easeDirs)
             )
         ),
         EventTemplate(
-            "SetCameraBop", "Camera bop",
+            "SetCameraBop", "镜头跳动",
             listOf(
                 EventField("rate", "每（拍）", FieldType.NUMBER, 4.0),
-                EventField("intensity", "Intensity", FieldType.NUMBER, 1.0)
+                EventField("intensity", "强度", FieldType.NUMBER, 1.0)
             )
         )
     )
@@ -196,7 +196,7 @@ object ChartBundle {
                 val dir = "songs/${document.id}"
                 roles.forEach { (role, a) ->
                     val name = when (role) {
-                        AudioRole.INST -> "Inst$sfx"
+                        AudioRole.INST -> "伴奏$sfx"
                         AudioRole.PLAYER -> "Voices-${document.meta.player}$sfx"
                         AudioRole.OPPONENT -> "Voices-${document.meta.opponent}$sfx"
                         AudioRole.VOICES -> if (roles.containsKey(AudioRole.PLAYER)) null else "Voices-${document.meta.player}$sfx"

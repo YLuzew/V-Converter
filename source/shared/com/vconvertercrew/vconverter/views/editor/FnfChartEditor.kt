@@ -347,8 +347,8 @@ fun FnfChartEditor(
             menuAt,
             listOfNotNull(
                 VContextItem("删除") { state.deleteSelection() },
-                VContextItem("Longer Hold") { state.selectedNote?.let { state.setSustain(it.length + stepCrochet()) } },
-                VContextItem("Shorter Hold") { state.selectedNote?.let { state.setSustain(it.length - stepCrochet()) } },
+                VContextItem("加长长条") { state.selectedNote?.let { state.setSustain(it.length + stepCrochet()) } },
+                VContextItem("缩短长条") { state.selectedNote?.let { state.setSustain(it.length - stepCrochet()) } },
                 VContextItem("取消选择") { state.clearSelection() }
             ),
             onDismiss = { menuAt = null }
@@ -403,16 +403,16 @@ private fun SongGroup(state: ChartEditorState, onSave: () -> Unit, onReloadAudio
     Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.Top) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             FlxInput(doc.meta.songName, 90) { name -> state.edit { it.copy(meta = it.meta.copy(songName = name)) } }
-            FlxCheck("Hitsounds (in editor)", state.hitsounds) { state.hitsounds = it }
+            FlxCheck("打击音（编辑器内）", state.hitsounds) { state.hitsounds = it }
         }
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                FlxButton("Save", onClick = onSave)
-                FlxButton("Reload Audio", onClick = onReloadAudio)
+                FlxButton("保存", onClick = onSave)
+                FlxButton("重新载入音频", onClick = onReloadAudio)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                FlxButton("Reload JSON", onClick = onReloadJson)
-                FlxButton("load autosave") {
+                FlxButton("重新载入 JSON", onClick = onReloadJson)
+                FlxButton("载入自动存档") {
                     ChartAutosave.document?.let { saved -> state.edit { saved } }
                 }
             }
@@ -442,17 +442,17 @@ private fun SongGroup(state: ChartEditorState, onSave: () -> Unit, onReloadAudio
 private fun SectionGroup(state: ChartEditorState) {
     var copyBack by remember { mutableIntStateOf(1) }
     val section = state.section
-    FlxStepper(STEPS.toDouble(), 4.0, 16.0, 16.0, 0, "Section length") {}
-    FlxCheck("Must hit section", state.mustHit(section)) { state.setMustHit(it) }
-    FlxCheck("Change BPM", state.changesBpm(section), enabled = section > 0) { state.setChangeBpm(it) }
-    FlxStepper(state.sectionBpm(section), 1.0, 1.0, 999.0, 0, "Section BPM") { state.setSectionBpm(it) }
+    FlxStepper(STEPS.toDouble(), 4.0, 16.0, 16.0, 0, "小节长度") {}
+    FlxCheck("必须击打小节", state.mustHit(section)) { state.setMustHit(it) }
+    FlxCheck("修改 BPM", state.changesBpm(section), enabled = section > 0) { state.setChangeBpm(it) }
+    FlxStepper(state.sectionBpm(section), 1.0, 1.0, 999.0, 0, "小节 BPM") { state.setSectionBpm(it) }
     Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
-        FlxButton("Copy last section") { state.copySection(copyBack) }
+        FlxButton("复制上一小节") { state.copySection(copyBack) }
         FlxStepper(copyBack.toDouble(), 1.0, -999.0, 999.0, 0, "") { copyBack = it.roundToInt() }
     }
-    FlxButton("Clear") { state.clearSection() }
-    FlxButton("Swap section") { state.swapSection() }
-    FlxCheck("Alt Animation", state.altAnim(section)) { state.setAltAnim(it) }
+    FlxButton("清除") { state.clearSection() }
+    FlxButton("交换小节") { state.swapSection() }
+    FlxCheck("替换动画", state.altAnim(section)) { state.setAltAnim(it) }
 }
 
 @Composable
@@ -462,7 +462,7 @@ private fun NoteGroup(state: ChartEditorState) {
     var pending by remember(note) { mutableStateOf(note?.length ?: 0.0) }
     Row(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalAlignment = Alignment.CenterVertically) {
         FlxStepper(pending, step / 2.0, 0.0, step * 16.0, 0, "") { pending = it }
-        FlxButton("Apply") { state.setSustain(pending) }
+        FlxButton("应用") { state.setSustain(pending) }
     }
-    if (note == null) FlxLabel("Ctrl+click a note (or long press it) to select it.")
+    if (note == null) FlxLabel("按住 Ctrl 点音符（或长按）来选中。")
 }

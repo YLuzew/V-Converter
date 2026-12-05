@@ -43,11 +43,11 @@ object ReflectCalls {
         var needsInvoke = false
         var t = rewriteCalls(text) { call ->
             when {
-                call.owner == "Type" && call.name == "getClassName" && call.args.size == 1 && inner(call.args[0], "Type", "getClass") != null ->
+                call.owner == "类型" && call.name == "getClassName" && call.args.size == 1 && inner(call.args[0], "类型", "getClass") != null ->
                     "Reflect.getClassNameOf(${inner(call.args[0], "Type", "getClass")})"
-                call.owner == "Type" && call.name == "getClassFields" && call.args.size == 1 && inner(call.args[0], "Type", "getClass") != null ->
+                call.owner == "类型" && call.name == "getClassFields" && call.args.size == 1 && inner(call.args[0], "类型", "getClass") != null ->
                     "Reflect.getClassFieldsOf(${inner(call.args[0], "Type", "getClass")})"
-                call.owner == "Type" && call.name == "getInstanceFields" && call.args.size == 1 && inner(call.args[0], "Type", "getClass") != null ->
+                call.owner == "类型" && call.name == "getInstanceFields" && call.args.size == 1 && inner(call.args[0], "类型", "getClass") != null ->
                     "Reflect.getInstanceFieldsOf(${inner(call.args[0], "Type", "getClass")})"
                 call.owner == "Reflect" && call.name == "deleteField" -> "Reflect.delete(${call.args.joinToString(", ")})"
                 call.owner == "Reflect" && call.name == "callMethod" && call.args.size == 3 -> {
@@ -67,13 +67,13 @@ object ReflectCalls {
             }
         }
         val unsupported = LinkedHashSet<String>()
-        findCalls(t).forEach { if ((it.owner == "Reflect" || it.owner == "Type") && it.name !in vsliceApi) unsupported += "${it.owner}.${it.name}" }
+        findCalls(t).forEach { if ((it.owner == "Reflect" || it.owner == "类型") && it.name !in vsliceApi) unsupported += "${it.owner}.${it.name}" }
         if (needsInvoke && !Regex("function\\s+invokeFunction\\s*\\(").containsMatchIn(t)) t = insertMember(t, invokeMember)
         return Result(t, needsInvoke, unsupported)
     }
 
     fun toPsych(text: String): String = rewriteCalls(text) { call ->
-        if (call.owner != "Reflect" && call.owner != "Type") return@rewriteCalls null
+        if (call.owner != "Reflect" && call.owner != "类型") return@rewriteCalls null
         val args = call.args.joinToString(", ")
         when {
             call.name == "callMethod" && call.args.size == 3 -> {
@@ -88,7 +88,7 @@ object ReflectCalls {
             call.name == "getClassFieldsOf" && call.args.size == 1 -> "Type.getClassFields(Type.getClass(${call.args[0]}))"
             call.name == "getInstanceFieldsOf" && call.args.size == 1 -> "Type.getInstanceFields(Type.getClass(${call.args[0]}))"
             call.name in toPsychNames -> "${toPsychNames.getValue(call.name)}($args)"
-            call.owner == "Type" && call.name in haxeReflect -> "Reflect.${call.name}($args)"
+            call.owner == "类型" && call.name in haxeReflect -> "Reflect.${call.name}($args)"
             else -> null
         }
     }

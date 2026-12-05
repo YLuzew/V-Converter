@@ -90,7 +90,7 @@ class CodenameToPsychScript(
             "game", "this", "setVar", "getVar", "removeVar", "debugPrint", "createGlobalCallback", "createCallback", "addHaxeLibrary",
             "parentLua", "controls", "buildTarget", "customSubstate", "customSubstateName", "Function_Stop", "Function_Continue",
             "Function_StopLua", "Function_StopHScript", "Function_StopAll", "keyJustPressed", "keyPressed", "keyReleased",
-            "getModSetting", "Type", "File", "FileSystem", "PsychCamera", "Countdown", "Achievements", "Alphabet", "CustomSubstate",
+            "getModSetting", "类型", "文件", "FileSystem", "PsychCamera", "Countdown", "Achievements", "Alphabet", "CustomSubstate",
             "ErrorHandledRuntimeShader", "ShaderFilter", "eventParams"
         )
 

@@ -256,4 +256,4 @@ private fun PropFields(state: WeekEditorState, slot: WeekSlot, prop: WeekProp) {
 }
 
 fun weekSummary(doc: WeekDocument): String =
-    "${doc.songs.size} song(s) · ${WeekSlot.entries.count { doc.prop(it) != null }} menu character(s)" + if (doc.isLocked) " · locked" else ""
+    "${doc.songs.size} song(s) · ${WeekSlot.entries.count { doc.prop(it) != null }} menu character(s)" + if (doc.isLocked) " · 已锁定" else ""

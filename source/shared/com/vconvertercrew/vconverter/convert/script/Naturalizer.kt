@@ -74,7 +74,7 @@ object Naturalizer {
         "abstract", "break", "case", "cast", "catch", "class", "continue", "default", "do", "dynamic", "else", "enum", "extends",
         "extern", "false", "final", "for", "function", "if", "implements", "import", "in", "inline", "interface", "macro", "new",
         "null", "operator", "overload", "override", "package", "private", "公开", "return", "static", "super", "switch", "this",
-        "throw", "true", "try", "typedef", "untyped", "using", "var", "while", "trace", "Std", "Math", "Reflect", "Type", "FlxG",
+        "throw", "true", "try", "typedef", "untyped", "using", "var", "while", "trace", "Std", "Math", "Reflect", "类型", "FlxG",
         "PlayState", "Conductor", "Paths", "偏好设置", "StringMap", "Array", "String", "Int", "Float", "Bool", "Dynamic", "Void"
     )
 

@@ -61,7 +61,7 @@ fun Modifier.typingField(): Modifier = composed {
     }
 }
 
-private val directionNames = listOf("Left", "Down", "Up", "Right")
+private val directionNames = listOf("左", "下", "上", "右")
 
 fun formatTime(ms: Double): String {
     val total = ms.coerceAtLeast(0.0).toLong()

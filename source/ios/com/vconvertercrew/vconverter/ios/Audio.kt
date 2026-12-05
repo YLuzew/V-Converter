@@ -60,12 +60,12 @@ object AudioDecoder {
             val file = AVAudioFile(forReading = NSURL.fileURLWithPath(temp.path), error = null)
             val format = file.processingFormat
             val frames = file.length.toInt()
-            val buffer = AVAudioPCMBuffer(pCMFormat = format, frameCapacity = frames.toUInt()) ?: throw IllegalArgumentException("Could not read $name.")
+            val buffer = AVAudioPCMBuffer(pCMFormat = format, frameCapacity = frames.toUInt()) ?: throw IllegalArgumentException("读不了 $name。")
             file.readIntoBuffer(buffer, null)
             val length = buffer.frameLength.toInt()
             val channels = format.channelCount.toInt().coerceAtLeast(1)
-            val data = buffer.floatChannelData ?: throw IllegalArgumentException("Could not read $name.")
-            val left = data[0] ?: throw IllegalArgumentException("Could not read $name.")
+            val data = buffer.floatChannelData ?: throw IllegalArgumentException("读不了 $name。")
+            val left = data[0] ?: throw IllegalArgumentException("读不了 $name。")
             val right = if (channels > 1) data[1] ?: left else left
             val out = ShortArray(length * 2)
             for (i in 0 until length) {

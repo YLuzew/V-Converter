@@ -87,7 +87,7 @@ private fun dropHint(source: ChartEngine, target: ChartEngine): String = when (s
     ChartEngine.PSYCH -> "选一首歌的全部难度（data/<歌曲>/<歌曲>-<难度>.json）和它的 events.json。多首歌、文件夹和 .zip/.rar/.7z 也都可以。"
     ChartEngine.VSLICE -> "选择 <歌曲>-metadata.json 和 <歌曲>-chart.json，以及它们的 -erect 变体文件。变体会变成独立的 Psych 歌曲。"
     ChartEngine.CODENAME -> "选择 songs/<歌曲>/charts/*.json，连同 meta.json 和 events.json（变体在 charts/<变体>/ 里）。" +
-        if (target == ChartEngine.PSYCH) " Add data/events/*.json for custom event params." else ""
+        if (target == ChartEngine.PSYCH) " 自定义事件参数要加 data/events/*.json。" else ""
 }
 
 @OptIn(ExperimentalLayoutApi::class)

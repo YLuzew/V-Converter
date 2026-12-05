@@ -256,7 +256,7 @@ object CodenameToVSliceChart {
         val ease = name?.asText()?.ifBlank { null } ?: return emptyMap()
         if (ease == "CLASSIC") return mapOf("ease" to "CLASSIC")
         if (ease == "linear") return mapOf("ease" to "linear")
-        return mapOf("ease" to ease, "easeDir" to (dir?.asText()?.ifBlank { null } ?: "In"))
+        return mapOf("ease" to ease, "easeDir" to (dir?.asText()?.ifBlank { null } ?: "缓入"))
     }
 
     private fun nativeEvent(event: CodenameEvent, chart: CodenameChartData, timing: Timing): VSliceEvent? {
@@ -302,7 +302,7 @@ object CodenameToVSliceChart {
                     value["duration"] = p.getOrNull(2).asDouble(4.0)
                     val ease = p.getOrNull(3).asText().ifBlank { "linear" }
                     value["ease"] = ease
-                    if (ease != "linear") value["easeDir"] = p.getOrNull(4).asText().ifBlank { "In" }
+                    if (ease != "linear") value["easeDir"] = p.getOrNull(4).asText().ifBlank { "缓入" }
                 }
                 value["absolute"] = !p.getOrNull(5).asBool(false)
                 VSliceEvent(event.time, "ScrollSpeed", value)
@@ -332,7 +332,7 @@ object CodenameToVSliceChart {
                 } else {
                     value["duration"] = p.getOrNull(3).asDouble(4.0)
                     value["ease"] = ease
-                    if (ease != "linear") value["easeDir"] = p.getOrNull(5).asText().ifBlank { "In" }
+                    if (ease != "linear") value["easeDir"] = p.getOrNull(5).asText().ifBlank { "缓入" }
                 }
                 value["mode"] = if (p.getOrNull(6).asText() == "stage") "stage" else "direct"
                 VSliceEvent(event.time, "ZoomCamera", value)

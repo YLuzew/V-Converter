@@ -311,7 +311,7 @@ private fun ModScreen(state: AppState) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Primary("Open mod folder…", accent, !busy) { Dialogs.chooseFolder("Open a ${state.direction.from.title} mod folder")?.let { state.openMod(it) } }
             Secondary("Open archive…", !busy) { Dialogs.openFile("Open a mod archive", setOf("zip", "rar", "7z"))?.let { state.openMod(it) } }
-            if (mod.mod != null) TextButton(onClick = UiSound.wrap { mod.clear() }, enabled = !busy) { Text("Clear", color = Palette.Muted) }
+            if (mod.mod != null) TextButton(onClick = UiSound.wrap { mod.clear() }, enabled = !busy) { Text("清除", color = Palette.Muted) }
         }
         val loaded = mod.mod
         if (loaded != null) {
@@ -336,11 +336,11 @@ private fun ModScreen(state: AppState) {
             Field(mod.author, { mod.author = it }, "作者", accent, !busy)
             Text(
                 when (state.direction.to) {
-                    Engine.PSYCH -> "Written to pack.json. The icon becomes pack.png."
-                    Engine.CODENAME -> "Written to data/config/modpack.ini. The icon becomes icon.png."
-                    Engine.VSLICE -> "Written to _polymod_meta.json. The icon becomes _polymod_icon.png."
-                    Engine.NMV -> "Written to meta.json. The icon becomes images/pack.png."
-                    Engine.FPSPLUS -> "Written to meta.json with the uid and api_version FPS Plus needs. The icon becomes icon.png."
+                    Engine.PSYCH -> "写进 pack.json。图标会变成 pack.png。"
+                    Engine.CODENAME -> "写进 data/config/modpack.ini。图标会变成 icon.png。"
+                    Engine.VSLICE -> "写进 _polymod_meta.json。图标会变成 _polymod_icon.png。"
+                    Engine.NMV -> "写进 meta.json。图标会变成 images/pack.png。"
+                    Engine.FPSPLUS -> "写进 meta.json，带上 FPS Plus 需要的 uid 和 api_version。图标会变成 icon.png。"
                     Engine.LUASLICE -> "Written to _polymod_meta.json. The icon becomes _polymod_icon.png. Enable the mod in LuaSlice's Mods menu so its scripts load."
                 },
                 style = MaterialTheme.typography.bodySmall,
@@ -415,7 +415,7 @@ internal fun FilesCard(
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Primary("Add files…", accent, !busy) { Dialogs.openFiles("Add ${state.direction.from.title} files").takeIf { it.isNotEmpty() }?.let { state.addFiles(it) } }
             Secondary("Add folder…", !busy) { Dialogs.chooseFolder("Add a folder")?.let { state.addFiles(listOf(it)) } }
-            if (files.items.isNotEmpty()) TextButton(onClick = UiSound.wrap { files.clear() }, enabled = !busy) { Text("Clear", color = Palette.Muted) }
+            if (files.items.isNotEmpty()) TextButton(onClick = UiSound.wrap { files.clear() }, enabled = !busy) { Text("清除", color = Palette.Muted) }
         }
         Text("Archives (.zip, .rar, .7z) are opened and only the matching files are kept.", style = MaterialTheme.typography.bodySmall, color = Palette.Muted)
         if (files.items.isEmpty()) {

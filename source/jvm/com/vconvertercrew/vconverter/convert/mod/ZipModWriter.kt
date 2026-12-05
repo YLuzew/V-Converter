@@ -39,6 +39,6 @@ class ZipModWriter(output: OutputStream, prefix: String = "") : ModWriter, Close
         private val packed = setOf("png", "jpg", "jpeg", "gif", "webp", "ogg", "mp3", "m4a", "flac", "mp4", "webm", "zip", "ttf", "otf")
 
         fun folderName(title: String): String =
-            title.replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), "").trim().trim('.').ifEmpty { "V-Slice Mod" }
+            title.replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), "").trim().trim('.').ifEmpty { "V-Slice 模组" }
     }
 }

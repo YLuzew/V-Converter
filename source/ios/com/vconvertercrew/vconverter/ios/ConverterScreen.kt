@@ -72,7 +72,7 @@ fun FunkinConverterScreen(state: AppState) {
         onConvert = { state.convertFiles() },
         onSaveZip = { state.saveFiles(zip = true) },
         onSaveFolder = { state.saveFiles(zip = false) },
-        zipLabel = "Save As Zip",
+        zipLabel = "存为 Zip",
         onPlayTest = if (output != null && output.files.any { playableResult(it.relativePath) }) {
             { state.playTestFiles(output.files.map { it.relativePath to (it.bytes ?: it.content.encodeToByteArray()) }, "${state.tab.label} result") }
         } else null,
@@ -141,7 +141,7 @@ fun FunkinModScreen(state: AppState) {
         onClear = { mod.clear() },
         onInstall = { state.convertMod(zip = false) },
         onSaveZip = { state.convertMod(zip = true) },
-        zipLabel = "Save As Zip",
+        zipLabel = "存为 Zip",
         onPlayTest = if (mod.report != null && written != null && written.exists()) {
             {
                 state.playtest.open(listOf(written))

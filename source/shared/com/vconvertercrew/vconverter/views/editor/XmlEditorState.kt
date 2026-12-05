@@ -32,7 +32,7 @@ class XmlExport(val name: String, val png: ByteArray, val xml: String, val summa
     val xmlName: String get() = "$name.xml"
 }
 
-enum class SliceMode(val label: String) { AUTO("Auto Detect"), GRID("Grid"), WHOLE("Whole Image") }
+enum class SliceMode(val label: String) { AUTO("自动检测"), GRID("网格"), WHOLE("整张图") }
 
 private class LoadedImage(val name: String, val bytes: ByteArray, val bitmap: ImageBitmap, val pixels: RgbaImage)
 
@@ -140,7 +140,7 @@ class XmlEditorState(private val scope: CoroutineScope, private val decode: (Byt
     fun addFrames(files: List<Pair<String, ByteArray>>) {
         val images = imageFiles(files)
         if (images.isEmpty()) {
-            status = "Pick .png frames, like idle0000.png, idle0001.png..."
+            status = "选择 .png 帧，比如 idle0000.png、idle0001.png…"
             return
         }
         busy = true
@@ -155,7 +155,7 @@ class XmlEditorState(private val scope: CoroutineScope, private val decode: (Byt
                 merge(groups)
                 if (animations.size == groups.size) sheetName = SpriteSheetGenerator.frameName(images.first().first).first.ifBlank { sheetName }
                 val skipped = images.size - loaded.size
-                status = "Added ${loaded.size} frame(s) in ${groups.size} animation(s)." + if (skipped > 0) " $skipped image(s) could not be read." else ""
+                status = "Added ${loaded.size} frame(s) in ${groups.size} animation(s)." + if (skipped > 0) " 有 $skipped 张图读不出来。" else ""
             } catch (e: Exception) {
                 status = "Could not read the images: ${e.message ?: e::class.simpleName}"
             } finally {
@@ -170,7 +170,7 @@ class XmlEditorState(private val scope: CoroutineScope, private val decode: (Byt
             try {
                 val image = withContext(ioDispatcher) { load(name, bytes) }
                 if (image == null) {
-                    status = "Could not read $name."
+                    status = "读不了 $name。"
                     return@launch
                 }
                 val boxes = withContext(ioDispatcher) {
@@ -181,7 +181,7 @@ class XmlEditorState(private val scope: CoroutineScope, private val decode: (Byt
                     }
                 }
                 if (boxes.isEmpty()) {
-                    status = "No frames were found in $name. Try the Grid mode."
+                    status = "$name 里没找到帧，试试网格模式。"
                     return@launch
                 }
                 val source = register(image)
@@ -274,19 +274,19 @@ class XmlEditorState(private val scope: CoroutineScope, private val decode: (Byt
         if (busy) return
         val empty = animations.firstOrNull { it.name.isBlank() }
         if (empty != null) {
-            status = "Every animation needs a name."
+            status = "每个动画都要有名字。"
             return
         }
         val groups = animations.filter { it.frames.isNotEmpty() }.map { SheetAnimation(it.name, it.frames.toList()) }
         if (groups.isEmpty()) {
-            status = "Add some frames first."
+            status = "先添加一些帧。"
             return
         }
         val name = sheetName.trim().ifEmpty { "spritesheet" }.replace(Regex("[\\\\/:*?\"<>|]"), "_")
         val keep = keepSheet && singleSource
         val options = PackOptions("$name.png", trim, padding, powerOfTwo, dedupe)
         busy = true
-        status = "Generating..."
+        status = "生成中…"
         scope.launch {
             try {
                 val export = withContext(ioDispatcher) {
@@ -306,7 +306,7 @@ class XmlEditorState(private val scope: CoroutineScope, private val decode: (Byt
                 status = "Done: ${export.summary}."
                 onDone(export)
             } catch (e: Exception) {
-                status = e.message ?: "Could not generate the sheet."
+                status = e.message ?: "生成图集失败。"
             } finally {
                 busy = false
             }

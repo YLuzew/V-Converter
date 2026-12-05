@@ -116,11 +116,11 @@ fun FunkinEditorShell(
     content: @Composable BoxScope.() -> Unit
 ) {
     val windowMenu = EditorMenu(
-        "Window",
+        "窗口",
         panels.map { panel -> EditorMenuItem.Check(panel.title, windows.isOpen(panel.id)) { windows.toggle(panel.id) } } +
-            listOf(EditorMenuItem.Separator, EditorMenuItem.Action("Close All Windows") { windows.closeAll() })
+            listOf(EditorMenuItem.Separator, EditorMenuItem.Action("关闭所有窗口") { windows.closeAll() })
     )
-    val help = menus.indexOfFirst { it.title == "Help" }
+    val help = menus.indexOfFirst { it.title == "帮助" }
     val bar = if (help < 0) menus + windowMenu else menus.subList(0, help) + windowMenu + menus.subList(help, menus.size)
     val shape = RoundedCornerShape(12.dp)
     Column(

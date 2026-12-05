@@ -76,7 +76,7 @@ fun PlayTestSetupPanel(state: PlayTestState, modifier: Modifier = Modifier, onSt
         }
         val errors = state.issues.count { it.level == IssueLevel.ERROR }
         val warnings = state.issues.count { it.level == IssueLevel.WARNING }
-        if (errors + warnings > 0) Text("$errors error(s), $warnings warning(s) found: see the report.", fontSize = 12.sp, color = if (errors > 0) levelColors.getValue(IssueLevel.ERROR) else levelColors.getValue(IssueLevel.WARNING))
+        if (errors + warnings > 0) Text("发现 $errors 个错误、$warnings 个警告：详见报告。", fontSize = 12.sp, color = if (errors > 0) levelColors.getValue(IssueLevel.ERROR) else levelColors.getValue(IssueLevel.WARNING))
     }
 }
 

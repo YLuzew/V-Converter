@@ -193,7 +193,7 @@ enum class Tab(
     STAGES("背景", R.drawable.ic_tab_stage, Funkin.Up, "背景", "背景布局、摄像机和编辑器物件。", "把 V-Slice 背景转成 Psych 背景编辑器文件。", "把背景 XML 的精灵、方框和人物位置转成 V-Slice 物件。"),
     WEEKS("周目", R.drawable.ic_tab_week, Funkin.Right, "周目", "把故事周目转成带菜单物件的 V-Slice 关卡。", "把 V-Slice 关卡转成 Psych 周目和菜单人物。", "把周目 XML 和菜单人物转成 V-Slice 关卡。"),
     SCRIPTS("脚本", R.drawable.ic_tab_script, Funkin.Lavender, "脚本", "把 Lua 和 HScript 转成 V-Slice 模块。", ".hxc 脚本转成 Psych HScript（.hx）。", "把 Codename HScript（.hx）转成 V-Slice 模块和歌曲事件。"),
-    NOTESTYLES("音符", R.drawable.ic_tab_notestyle, Funkin.Pink, "Note Styles", "Psych note skins and splashes into V-Slice note styles with hold strips.", "V-Slice note styles into Psych note skins and splash configs.", "Codename note sheets and splash XMLs into V-Slice note styles.");
+    NOTESTYLES("音符", R.drawable.ic_tab_notestyle, Funkin.Pink, "音符样式", "Psych note skins and splashes into V-Slice note styles with hold strips.", "V-Slice note styles into Psych note skins and splash configs.", "Codename note sheets and splash XMLs into V-Slice note styles.");
 
     fun describe(direction: Direction): String = when (direction) {
         Direction.PSYCH_TO_VSLICE -> description
@@ -300,7 +300,7 @@ enum class GenTab(
     CHARACTER("Char", R.drawable.ic_tab_character, Funkin.Left, "人物编辑器", "Open any character or a spritesheet, then preview the animations and fix offsets, camera and scale."),
     STAGE("背景", R.drawable.ic_tab_stage, Funkin.Up, "背景编辑器", "Open any stage or start from your images, then place props and characters with the game camera in view."),
     WEEK("周目", R.drawable.ic_tab_week, Funkin.Right, "周目编辑器", "Open any week or start a new one, then lay out the story menu, its songs and how it unlocks."),
-    XML("XML", R.drawable.ic_tab_character, Funkin.Lavender, "XML Editor", "Turn .png frames into a spritesheet with its Sparrow .xml, or make the .xml for one image that already holds every frame."),
+    XML("XML", R.drawable.ic_tab_character, Funkin.Lavender, "XML 编辑器", "Turn .png frames into a spritesheet with its Sparrow .xml, or make the .xml for one image that already holds every frame."),
     SCRIPT("脚本", R.drawable.ic_tab_script, Funkin.Lavender, "New script", "Ready-to-edit .hxc classes for V-Slice.")
 }
 
@@ -582,7 +582,7 @@ fun MainScreen() {
             FunkinMainMenu(
                 entries = menuEntries,
                 art = menuArt,
-                version = "V-Converter v$appVersion",
+                version = "V-转换器 v$appVersion",
                 onSelect = { entry ->
                     when (entry.id) {
                         "converter" -> menuScreen = MENU_CONVERTER
@@ -775,7 +775,7 @@ fun MainScreen() {
                     TabHero(current, currentDirection)
                     Spacer(Modifier.size(16.dp))
                     if (current == Tab.NOTESTYLES) {
-                        ReverseScreen(noteStyles.getValue(currentDirection), Funkin.Pink, "Note Styles", "Add note skins", "Pick the note skin spritesheets (.png and .xml) with their splash sheets and configs, or a whole mod archive.", R.drawable.ic_tab_notestyle, folderName, save, buttonText = "Convert to " + currentDirection.to.title)
+                        ReverseScreen(noteStyles.getValue(currentDirection), Funkin.Pink, "音符样式", "添加音符皮肤", "选择音符皮肤的图集（.png 和 .xml）及其打击图和配置，或者直接选整个模组压缩包。", R.drawable.ic_tab_notestyle, folderName, save, buttonText = "转换为 " + currentDirection.to.title)
                     } else if (currentDirection in com.vconvertercrew.vconverter.ui.nmv.nmvDirections && current is Tab) {
                         com.vconvertercrew.vconverter.ui.nmv.NmvTabScreen(nmv, currentDirection, current, folderName, save)
                     } else if (currentDirection == Direction.CODENAME_TO_VSLICE && current is Tab) when (current) {

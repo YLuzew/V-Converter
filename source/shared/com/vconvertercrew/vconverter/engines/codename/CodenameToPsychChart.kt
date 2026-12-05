@@ -46,8 +46,8 @@ object CodenameToPsychChart {
     )
 
     val noteTypes = mapOf(
-        "alt anim note" to "Alt Animation",
-        "alt animation" to "Alt Animation",
+        "alt anim note" to "替换动画",
+        "alt animation" to "替换动画",
         "no anim note" to "No Animation",
         "no animation" to "No Animation",
         "hurt note" to "Hurt Note",
@@ -62,7 +62,7 @@ object CodenameToPsychChart {
 
     fun psychCharacter(id: String): String = characterIds[id.lowercase()] ?: id
 
-    val builtinNoteTypes = setOf("Alt Animation", "No Animation", "Hurt Note", "GF Sing", "Hey!")
+    val builtinNoteTypes = setOf("替换动画", "No Animation", "Hurt Note", "GF Sing", "Hey!")
 
     private val difficultyOrder = listOf("easy", "normal", "hard", "erect", "nightmare")
 
@@ -139,7 +139,7 @@ object CodenameToPsychChart {
                         Mode.HIDDEN_GF -> if (type.isEmpty()) type = HIDDEN_GF else typedGf++
                         else -> Unit
                     }
-                    if (type.isEmpty() && altState.singAt(role.index, note.time)) type = "Alt Animation"
+                    if (type.isEmpty() && altState.singAt(role.index, note.time)) type = "替换动画"
                     val lane = role.laneBase + (note.id).mod(4)
                     if (!seen.add(Triple(lane, (note.time * 10).roundToLong(), type))) {
                         duplicates++

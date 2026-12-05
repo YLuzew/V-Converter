@@ -192,29 +192,29 @@ fun WeekEditorScreen(viewModel: WeekEditorViewModel, modFolderName: String?, onS
     val windows = rememberEditorWindows("songs")
     val menus = listOf(
         EditorMenu(
-            "File",
+            "文件",
             listOf(
                 EditorMenuItem.Action("新建周目", enabled = !busy) { viewModel.createNew() },
-                EditorMenuItem.Action("Open Week…", enabled = !busy) { opener.launch(arrayOf("*/*")) },
-                EditorMenuItem.Action("Title Image…", enabled = !busy) { pick(WeekImageRole.TITLE) },
-                EditorMenuItem.Action("Background Image…", enabled = !busy) { pick(WeekImageRole.BACKGROUND) },
+                EditorMenuItem.Action("打开周目…", enabled = !busy) { opener.launch(arrayOf("*/*")) },
+                EditorMenuItem.Action("标题图…", enabled = !busy) { pick(WeekImageRole.TITLE) },
+                EditorMenuItem.Action("背景图…", enabled = !busy) { pick(WeekImageRole.BACKGROUND) },
                 EditorMenuItem.Separator,
                 EditorMenuItem.Action("导出 ${viewModel.target.label}", enabled = !busy && editor.document.songs.isNotEmpty()) {
                     viewModel.export()
                     windows.show("export")
                 },
-                EditorMenuItem.Action("Export & Save…") { windows.show("export") },
+                EditorMenuItem.Action("导出与保存…") { windows.show("export") },
                 EditorMenuItem.Separator,
-                EditorMenuItem.Action("Exit Editor") { onExit() }
+                EditorMenuItem.Action("退出编辑器") { onExit() }
             )
         ),
         WeekMenus.edit(editor),
         WeekMenus.view(editor),
         EditorMenu(
-            "Help",
+            "帮助",
             listOf(
-                EditorMenuItem.Action("Controls…") { windows.show("help") },
-                EditorMenuItem.Action("Week Info…") { windows.show("info") }
+                EditorMenuItem.Action("操作说明…") { windows.show("help") },
+                EditorMenuItem.Action("周目信息…") { windows.show("info") }
             )
         )
     )
@@ -231,12 +231,12 @@ fun WeekEditorScreen(viewModel: WeekEditorViewModel, modFolderName: String?, onS
             )
         },
         EditorWindow("songs", "歌曲") { WeekSongsPanel(editor) },
-        EditorWindow("properties", "Week Data") {
+        EditorWindow("properties", "周目数据") {
             WeekInfoPanel(editor)
             OutlineButton("标题图片（.png）", accent, onClick = { pick(WeekImageRole.TITLE) }, enabled = !busy)
             OutlineButton("背景图片（.png）", accent, onClick = { pick(WeekImageRole.BACKGROUND) }, enabled = !busy)
         },
-        EditorWindow("props", "Menu Characters", 400.dp) { WeekPropsPanel(editor, onLoadImage = { slot -> pick(WeekImageRole.PROP, slot) }) },
+        EditorWindow("props", "菜单角色", 400.dp) { WeekPropsPanel(editor, onLoadImage = { slot -> pick(WeekImageRole.PROP, slot) }) },
         EditorWindow("live", "多人编辑") { com.vconvertercrew.vconverter.views.editor.LiveSessionPanel(viewModel.live) },
         EditorWindow("export", "导出", 420.dp) {
             SectionTitle("导出格式", accent, 1)
@@ -251,8 +251,8 @@ fun WeekEditorScreen(viewModel: WeekEditorViewModel, modFolderName: String?, onS
             Text(
                 when (viewModel.target) {
                     ExportTarget.VSLICE -> "data/levels/<id>.json（锁住或从自由游玩隐藏时还有 scripts/levels/），以及对应的图片。"
-                    ExportTarget.PSYCH -> "weeks/<id>.json, images/menucharacters/*.json and the images."
-                    ExportTarget.CODENAME -> "data/weeks/weeks/<id>.xml, data/weeks/characters/*.xml and the images."
+                    ExportTarget.PSYCH -> "weeks/<id>.json、images/menucharacters/*.json 和图片。"
+                    ExportTarget.CODENAME -> "data/weeks/weeks/<id>.xml、data/weeks/characters/*.xml 和图片。"
                 },
                 color = Funkin.Muted
             )
@@ -269,7 +269,7 @@ fun WeekEditorScreen(viewModel: WeekEditorViewModel, modFolderName: String?, onS
                 buttonIcon = R.drawable.ic_magic
             )
         },
-        EditorWindow("help", "Controls") { EditorHelpText("Tap a menu character in the preview and drag it to move it. Use the menus at the top: File opens, creates and exports, Edit undoes and changes the selection, View changes what you see, and Window shows or hides these boxes. Drag a box by its title to move it.") }
+        EditorWindow("help", "操作说明") { EditorHelpText("Tap a menu character in the preview and drag it to move it. Use the menus at the top: File opens, creates and exports, Edit undoes and changes the selection, View changes what you see, and Window shows or hides these boxes. Drag a box by its title to move it.") }
     )
     val exportZip = com.vconvertercrew.vconverter.ui.components.rememberDownloader(viewModel)
     val exportSpec = com.vconvertercrew.vconverter.views.editor.ExportMenuSpec(
@@ -284,8 +284,8 @@ fun WeekEditorScreen(viewModel: WeekEditorViewModel, modFolderName: String?, onS
         onExport = viewModel::export,
         onSaveZip = exportZip,
         onSaveFolder = onSave,
-        zipLabel = "Download Zip",
-        folderLabel = if (modFolderName != null) "Save Into Mod" else "Save To Mod Folder",
+        zipLabel = "下载 Zip",
+        folderLabel = if (modFolderName != null) "存进模组" else "存进模组文件夹",
         onPlayTest = null
     )
     FunkinEditorShell(title = "周目编辑器", accent = accent, menus = menus, windows = windows, panels = panels, modifier = Modifier.fillMaxSize(), exportMenu = exportSpec) {

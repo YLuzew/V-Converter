@@ -71,17 +71,17 @@ class ExportMenuSpec(
     val onExport: () -> Unit,
     val onSaveZip: () -> Unit,
     val onSaveFolder: (() -> Unit)? = null,
-    val zipLabel: String = "Save As Zip",
-    val folderLabel: String = "Save To Mod Folder",
+    val zipLabel: String = "存为 Zip",
+    val folderLabel: String = "存进模组文件夹",
     val onPlayTest: (() -> Unit)? = null,
     val describe: (ExportTarget) -> String = { ExportMenus.describe(it) }
 )
 
 object ExportMenus {
     fun describe(target: ExportTarget): String = when (target) {
-        ExportTarget.VSLICE -> "Writes the V-Slice files: data/ json, images/ and songs/ audio."
-        ExportTarget.PSYCH -> "Writes Psych Engine files: data/, characters/, stages/, weeks/ and the images."
-        ExportTarget.CODENAME -> "Writes Codename Engine files: data/ xml and json, songs/ and the images."
+        ExportTarget.VSLICE -> "写出 V-Slice 的文件：data/ 下的 json、images/ 和 songs/ 音频。"
+        ExportTarget.PSYCH -> "写出 Psych Engine 的文件：data/、characters/、stages/、weeks/ 和图片。"
+        ExportTarget.CODENAME -> "写出 Codename Engine 的文件：data/ 下的 xml 和 json、songs/ 和图片。"
     }
 }
 
@@ -119,11 +119,11 @@ fun FunkinExportMenu(spec: ExportMenuSpec, onClose: () -> Unit, modifier: Modifi
         })
         add(ExportItem(if (ready) "Export Again" else "导出", "Builds the ${spec.target.label} files from what is in the editor.", spec.canExport && !spec.busy) { spec.onExport() })
         spec.onSaveFolder?.let { save ->
-            add(ExportItem(spec.folderLabel, "Exports if needed, then writes the files into a mod folder you pick.", spec.canExport && !spec.busy) { whenReady(save) })
+            add(ExportItem(spec.folderLabel, "需要导出就先导出，然后写进你选的模组文件夹。", spec.canExport && !spec.busy) { whenReady(save) })
         }
-        add(ExportItem(spec.zipLabel, "Exports if needed, then saves everything in one .zip.", spec.canExport && !spec.busy) { whenReady(spec.onSaveZip) })
+        add(ExportItem(spec.zipLabel, "需要导出就先导出，然后全部打成一个 .zip。", spec.canExport && !spec.busy) { whenReady(spec.onSaveZip) })
         spec.onPlayTest?.let { play -> add(ExportItem("试玩", "Plays what is in the editor right now.", !spec.busy) { play() }) }
-        add(ExportItem("Back", "Goes back to the editor.", true) { closing = true })
+        add(ExportItem("返回", "返回编辑器。", true) { closing = true })
     }
     val liveItems by rememberUpdatedState(items)
 
@@ -274,9 +274,9 @@ fun FunkinExportMenu(spec: ExportMenuSpec, onClose: () -> Unit, modifier: Modifi
             "EXPORT ${spec.title.uppercase()}",
             "TARGET: ${spec.target.label.uppercase()}",
             when {
-                spec.busy -> "EXPORTING..."
+                spec.busy -> "正在导出…"
                 output != null -> "${output.files.size} FILE(S) READY"
-                else -> "NOT EXPORTED YET"
+                else -> "还没导出"
             }
         )
         Column(
@@ -315,7 +315,7 @@ fun FunkinExportMenu(spec: ExportMenuSpec, onClose: () -> Unit, modifier: Modifi
                 shown.forEach { file -> Text("• ${file.relativePath}", color = Color(0xFFCFCFCF), fontFamily = FontFamily.Monospace, fontSize = 12.sp, maxLines = 1) }
                 if (output.files.size > shown.size) Text("…and ${output.files.size - shown.size} more", color = Color(0xFFA0A0A0), fontFamily = FontFamily.Monospace, fontSize = 12.sp)
                 val warnings = output.report.warnings.size
-                if (warnings > 0) Text("$warnings WARNING(S) IN THE REPORT", color = Color(0xFFFFD166), fontFamily = FontFamily.Monospace, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                if (warnings > 0) Text("报告里有 $warnings 条警告", color = Color(0xFFFFD166), fontFamily = FontFamily.Monospace, fontSize = 12.sp, fontWeight = FontWeight.Bold)
             }
         }
     }

@@ -97,7 +97,7 @@ object FpsFormats {
 
     private fun songOf(root: JSONObject): JSONObject = root.optJSONObject("song")?.takeIf { it.opt("notes") is JSONArray } ?: root
 
-    private val noteTypes = mapOf("Alt Animation" to "alt", "Hey!" to "hey", "No Animation" to "noAnim")
+    private val noteTypes = mapOf("替换动画" to "alt", "Hey!" to "hey", "No Animation" to "noAnim")
 
     fun noteTag(type: String): String = noteTypes[type] ?: type
 

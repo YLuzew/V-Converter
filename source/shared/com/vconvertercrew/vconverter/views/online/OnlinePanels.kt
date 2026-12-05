@@ -43,7 +43,7 @@ private fun size(bytes: Long): String = when {
 @Composable
 fun NotConfigured(modifier: Modifier = Modifier) {
     Text(
-        if (AutoServer.searching) "Looking for a V-Converter server..." else "No V-Converter server answered. Check your internet connection, or type the address of your own server in the options.",
+        if (AutoServer.searching) "正在查找 V-Converter 服务器…" else "没有 V-Converter 服务器响应。检查一下网络，或者先在选项里填上你自己的服务器地址。",
         fontSize = 13.sp,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = modifier

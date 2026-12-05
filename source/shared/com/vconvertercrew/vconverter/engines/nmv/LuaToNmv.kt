@@ -54,10 +54,10 @@ class LuaToNmv(skipLines: Set<Int> = emptySet()) : LuaTranspiler(skipLines) {
             "game", "script", "add", "stage", "global", "setVar", "getVar", "initScript", "newShader", "newOption", "getOption", "trace",
             "FlxG", "FlxSprite", "FlxText", "FlxTween", "FlxEase", "FlxTimer", "FlxColor", "FlxMath", "FlxCamera", "FlxSound", "Paths",
             "Conductor", "ClientPrefs", "CoolUtil", "PlayState", "GameOverSubstate", "人物", "音符", "BGSprite", "StrumNote",
-            "HealthIcon", "Std", "Math", "StringTools", "Reflect", "Type", "StringMap", "Main", "资源", "Function_Stop",
+            "HealthIcon", "Std", "Math", "StringTools", "Reflect", "类型", "StringMap", "Main", "资源", "Function_Stop",
             "Function_Continue", "Function_Halt", "version", "modFolder", "inPlaystate", "bpm", "scrollSpeed", "songName", "isStoryMode",
             "difficulty", "weekRaw", "seenCutscene", "week", "difficultyName", "songLength", "botPlay", "practice", "startedCountdown",
-            "mustHitSection", "curBpm", "crotchet", "stepCrotchet", "inGameOver", "onLoad", "Random", "Controls"
+            "mustHitSection", "curBpm", "crotchet", "stepCrotchet", "inGameOver", "onLoad", "Random", "操作说明"
         ) + bridges.values.map { it.nmv }
 
         private val boolHelpers = setOf(
@@ -82,7 +82,7 @@ class LuaToNmv(skipLines: Set<Int> = emptySet()) : LuaTranspiler(skipLines) {
             "Alphabet", "NoteSplash", "GameOverSubstate", "FunkinSprite", "FlxG", "FlxSprite", "FlxText", "FlxTween", "FlxEase", "FlxTimer",
             "FlxColor", "FlxMath", "FlxSound", "FlxCamera", "FlxPoint", "FlxAxes", "FlxTextBorderStyle", "FlxBackdrop", "FlxTiledSprite",
             "FlxTypedGroup", "FlxSpriteGroup", "FlxEmitter", "FlxFlicker", "FlxSpriteUtil", "FlxRuntimeShader", "FlxKey", "BlendMode",
-            "FlxTextAlign", "StringTools", "Std", "Math", "Type", "Reflect"
+            "FlxTextAlign", "StringTools", "Std", "Math", "类型", "Reflect"
         )
     }
 

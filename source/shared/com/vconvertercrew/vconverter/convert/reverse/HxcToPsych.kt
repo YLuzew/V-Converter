@@ -39,11 +39,11 @@ object HxcToPsych {
     )
     private val psychGlobals = setOf(
         "Std", "Math", "String", "Array", "Int", "Float", "Bool", "Dynamic", "Void", "Null", "Map", "StringTools", "Lambda", "Date", "EReg",
-        "Xml", "StringBuf", "Class", "Enum", "Any", "Reflect", "Type", "Json",
+        "Xml", "StringBuf", "Class", "Enum", "Any", "Reflect", "类型", "Json",
         "FlxG", "FlxSprite", "FlxCamera", "FlxTimer", "FlxTween", "FlxEase", "FlxColor", "FlxMath", "FlxText", "FlxSound", "FlxBasic",
         "FlxObject", "FlxGroup", "FlxSpriteGroup", "FlxTypedGroup", "FlxPoint", "FlxRect", "FlxAxes", "FlxAtlasFrames", "FlxSave",
         "FlxRuntimeShader", "ErrorHandledRuntimeShader", "FlxAnimate", "PsychFlxAnimate", "PlayState", "Paths", "Conductor",
-        "ClientPrefs", "人物", "Alphabet", "音符", "StrumNote", "CustomSubstate", "ShaderFilter", "Countdown", "Controls",
+        "ClientPrefs", "人物", "Alphabet", "音符", "StrumNote", "CustomSubstate", "ShaderFilter", "Countdown", "操作说明",
         "FunkinLua", "Achievements", "CoolUtil", "MusicBeatState", "Main", "HScript", "LuaUtils", "BGSprite", "Bar", "HealthIcon",
         "Lib", "资源", "Highscore", "GameOverSubstate", "PauseSubState"
     )

@@ -104,7 +104,7 @@ object PsychToCodenameChart {
                 section.notes.forEach { note ->
                     var type = note.type.trim()
                     val gfNote = (section.gfSection && note.isPlayer == section.mustHit) || type.equals("GF Sing", true)
-                    if (section.altAnim && !note.isPlayer && type.isEmpty()) type = "Alt Animation"
+                    if (section.altAnim && !note.isPlayer && type.isEmpty()) type = "替换动画"
                     if (!seen.add(Triple(note.lane, (note.time * 10).roundToLong(), type))) {
                         duplicates++
                         return@forEach
@@ -164,7 +164,7 @@ object PsychToCodenameChart {
                     lastFocus = focus
                     if (forcedIntervals.any { start >= it.first - 0.5 && start < it.second - 0.5 }) {
                         forcedPoints.lastOrNull { it.first <= start + 0.5 }?.let { point ->
-                            events += CodenameEvent("Camera Position", start + 0.01, listOf(point.second, point.third, false, 4.0, "CLASSIC", "In", false))
+                            events += CodenameEvent("Camera Position", start + 0.01, listOf(point.second, point.third, false, 4.0, "CLASSIC", "缓入", false))
                         }
                     }
                 }
@@ -212,13 +212,13 @@ object PsychToCodenameChart {
                     "Play Animation" -> events += CodenameEvent("Play Animation", e.time, listOf(strumFor(v2, f2), v1.trim(), true, "NONE"))
                     "Camera Follow Pos" -> {
                         if (f1 == null && f2 == null) events += CodenameEvent("Camera Movement", e.time, listOf(focusAt(e.time)))
-                        else events += CodenameEvent("Camera Position", e.time, listOf(f1 ?: 0.0, f2 ?: 0.0, true, 4.0, "CLASSIC", "In", false))
+                        else events += CodenameEvent("Camera Position", e.time, listOf(f1 ?: 0.0, f2 ?: 0.0, true, 4.0, "CLASSIC", "缓入", false))
                     }
                     "Change Scroll Speed" -> {
                         val mult = f1 ?: 1.0
                         val seconds = f2 ?: 0.0
                         val steps = if (seconds > 0) seconds * 1000.0 / timing.stepMsAt(e.time) else 4.0
-                        events += CodenameEvent("Scroll Speed Change", e.time, listOf(seconds > 0, song.speed * mult, round(steps), "linear", "In", false))
+                        events += CodenameEvent("Scroll Speed Change", e.time, listOf(seconds > 0, song.speed * mult, round(steps), "linear", "缓入", false))
                     }
                     "Alt Idle Animation" -> {
                         val suffix = v2.trim()

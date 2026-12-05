@@ -163,10 +163,10 @@ class IosEditor(private val scope: CoroutineScope) {
         val doc = editor.document
         val sfx = if (doc.variation.isEmpty()) "" else "-${doc.variation}"
         val stem = when (role) {
-            AudioRole.INST -> "Inst$sfx"
+            AudioRole.INST -> "伴奏$sfx"
             AudioRole.PLAYER -> "Voices-${doc.meta.player}$sfx"
             AudioRole.OPPONENT -> "Voices-${doc.meta.opponent}$sfx"
-            AudioRole.VOICES -> "Voices$sfx"
+            AudioRole.VOICES -> "人声$sfx"
         }
         val track = runCatching { EditorAudio("$stem.${file.extension.lowercase()}", file.readBytes()) }.getOrElse {
             status = Status.Error(it.message ?: "Could not read ${file.name}.")
@@ -271,10 +271,10 @@ fun EditorScreen(state: AppState) {
     val windows = rememberEditorWindows()
     val menus = listOf(
         EditorMenu(
-            "File",
+            "文件",
             listOf(
-                EditorMenuItem.Action("New Song…") { windows.show("new") },
-                EditorMenuItem.Action("Open Chart…", enabled = !model.busy) { Dialogs.openFiles("Open the chart files, song folder or archive") { model.open(it) } },
+                EditorMenuItem.Action("新建歌曲…") { windows.show("new") },
+                EditorMenuItem.Action("打开谱面…", enabled = !model.busy) { Dialogs.openFiles("Open the chart files, song folder or archive") { model.open(it) } },
                 EditorMenuItem.Action("Open Folder…", enabled = !model.busy) { Dialogs.chooseFolder("Choose the song or mod folder") { model.open(listOf(it)) } },
                 EditorMenuItem.Separator,
                 EditorMenuItem.Action("Export ${model.target.label}", enabled = !model.busy) {
@@ -301,10 +301,10 @@ fun EditorScreen(state: AppState) {
         ChartMenus.view(editor),
         EditorMenu("测试", listOf(EditorMenuItem.Action("PlayTest This Chart") { state.playTestChart(editor.document, model.audio) })),
         EditorMenu(
-            "Help",
+            "帮助",
             listOf(
-                EditorMenuItem.Action("Controls…") { windows.show("help") },
-                EditorMenuItem.Action("Song Info…") { windows.show("info") }
+                EditorMenuItem.Action("操作说明…") { windows.show("help") },
+                EditorMenuItem.Action("歌曲信息…") { windows.show("info") }
             )
         )
     )
@@ -328,7 +328,7 @@ fun EditorScreen(state: AppState) {
                 windows.close("new")
             }
         },
-        EditorWindow("audio", "Audio Files", 420.dp) {
+        EditorWindow("audio", "音频文件", 420.dp) {
             AudioRow("伴奏", model.audioFor(AudioRole.INST), { model.pickAudio(AudioRole.INST) }, { model.clearAudio(AudioRole.INST) })
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 EditorChip("单个人声文件", !isSplit) { split = false }
@@ -344,7 +344,7 @@ fun EditorScreen(state: AppState) {
         EditorWindow("metadata", "元数据") { SongInfoPanel(editor) },
         EditorWindow("difficulty", "难度") { DifficultyPanel(editor) },
         EditorWindow("timing", "时机") { TimingPanel(editor) },
-        EditorWindow("selection", "Note & Event Data") { SelectionPanel(editor) },
+        EditorWindow("selection", "音符与事件数据") { SelectionPanel(editor) },
         EditorWindow("live", "多人编辑") { com.vconvertercrew.vconverter.views.editor.LiveSessionPanel(model.live, cursor = editor.position to editor.difficulty) },
         EditorWindow("export", "导出", 420.dp) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -362,7 +362,7 @@ fun EditorScreen(state: AppState) {
                 ReportView(output.report, accent)
             }
         },
-        EditorWindow("help", "Controls") { EditorHelpText(EditorTool.CHART.hint) }
+        EditorWindow("help", "操作说明") { EditorHelpText(EditorTool.CHART.hint) }
     )
     FunkinEditorShell(
         "谱面编辑器", accent, menus, windows, panels, Modifier.fillMaxSize(), showMenuBar = false,
@@ -378,7 +378,7 @@ fun EditorScreen(state: AppState) {
             onExport = { model.export() },
             onSaveZip = { model.save(true) { state.lastOutput = it } },
             onSaveFolder = { model.save(false) { state.lastOutput = it } },
-            zipLabel = "Save As Zip",
+            zipLabel = "存为 Zip",
             onPlayTest = { state.playTestChart(editor.document, model.audio) }
         ),
         footer = {

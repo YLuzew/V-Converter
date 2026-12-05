@@ -29,24 +29,24 @@ import com.vconvertercrew.vconverter.views.editor.EditorMenuItem.Separator
 
 object ChartMenus {
     fun edit(state: ChartEditorState) = EditorMenu(
-        "Edit",
+        "编辑",
         listOf(
             Action("撤销", "Ctrl+Z", state.canUndo) { state.undo() },
             Action("重做", "Ctrl+Y", state.canRedo) { state.redo() },
             Separator,
             Action("Delete Selection", "删除") { state.deleteSelection() },
-            Action("Clear Selection", "Esc") { state.clearSelection() },
+            Action("取消选择", "Esc") { state.clearSelection() },
             Separator,
-            Action("Shorter Hold", "Q") { state.changeHold(-1) },
-            Action("Longer Hold", "E") { state.changeHold(1) }
+            Action("缩短长条", "Q") { state.changeHold(-1) },
+            Action("加长长条", "E") { state.changeHold(1) }
         )
     )
 
     fun playback(state: ChartEditorState): List<EditorMenuItem> = listOf(
-        Action(if (state.playing) "暂停" else "播放", "Space") { state.togglePlay() },
-        Action("Go To Start", "Home") { state.seek(0.0) },
-        Action("Previous Measure", "PgUp") { state.jumpMeasure(-1) },
-        Action("Next Measure", "PgDn") { state.jumpMeasure(1) },
+        Action(if (state.playing) "暂停" else "播放", "空格") { state.togglePlay() },
+        Action("回到开头", "Home") { state.seek(0.0) },
+        Action("上一小节", "PgUp") { state.jumpMeasure(-1) },
+        Action("下一小节", "PgDn") { state.jumpMeasure(1) },
         Separator,
         Check("音效", state.hitsounds) { state.hitsounds = !state.hitsounds }
     )
@@ -54,13 +54,13 @@ object ChartMenus {
     fun view(state: ChartEditorState) = EditorMenu(
         "视图",
         listOf(
-            Action("Zoom In") { state.zoom = (state.zoom * 1.25f).coerceAtMost(6f) },
-            Action("Zoom Out") { state.zoom = (state.zoom / 1.25f).coerceAtLeast(0.25f) },
+            Action("放大") { state.zoom = (state.zoom * 1.25f).coerceAtMost(6f) },
+            Action("缩小") { state.zoom = (state.zoom / 1.25f).coerceAtLeast(0.25f) },
             Separator
-        ) + state.snaps.map { snap -> Check("Snap 1/$snap", state.snap == snap) { state.snap = snap } } +
+        ) + state.snaps.map { snap -> Check("吸附 1/$snap", state.snap == snap) { state.snap = snap } } +
             listOf(Separator) +
             state.document.difficultyNames.map { name ->
-                Check("Difficulty: $name", state.difficulty == name) {
+                Check("难度：$name", state.difficulty == name) {
                     state.difficulty = name
                     state.clearSelection()
                 }
@@ -70,31 +70,31 @@ object ChartMenus {
 
 object CharacterMenus {
     fun edit(state: CharacterEditorState) = EditorMenu(
-        "Edit",
+        "编辑",
         listOf(
             Action("撤销", "Ctrl+Z", state.canUndo) { state.undo() },
             Action("重做", "Ctrl+Y", state.canRedo) { state.redo() },
             Separator,
-            Action("Previous Animation", "W") { state.select(state.selected - 1) },
-            Action("Next Animation", "S") { state.select(state.selected + 1) },
-            Action("Delete Animation", enabled = state.document.animations.isNotEmpty()) { state.removeSelected() }
+            Action("上一个动画", "W") { state.select(state.selected - 1) },
+            Action("下一个动画", "S") { state.select(state.selected + 1) },
+            Action("删除动画", enabled = state.document.animations.isNotEmpty()) { state.removeSelected() }
         )
     )
 
     fun view(state: CharacterEditorState) = EditorMenu(
         "视图",
         listOf(
-            Action(if (state.playing) "暂停" else "播放", "Space") { state.togglePlay() },
-            Action("Previous Frame", ",") { state.step(-1) },
-            Action("Next Frame", ".") { state.step(1) },
+            Action(if (state.playing) "暂停" else "播放", "空格") { state.togglePlay() },
+            Action("上一帧", ",") { state.step(-1) },
+            Action("下一帧", ".") { state.step(1) },
             Separator,
-            Check("Onion Skin", state.ghost, "G") { state.ghost = !state.ghost },
+            Check("洋葱皮", state.ghost, "G") { state.ghost = !state.ghost },
             Check("摄像机", state.showCamera) { state.showCamera = !state.showCamera },
             Check("背景", state.showBackground) { state.showBackground = !state.showBackground },
             Separator,
-            Action("Zoom In") { state.zoom = (state.zoom * 1.25f).coerceAtMost(8f) },
-            Action("Zoom Out") { state.zoom = (state.zoom / 1.25f).coerceAtLeast(0.05f) },
-            Action("Reset View") { state.resetView() },
+            Action("放大") { state.zoom = (state.zoom * 1.25f).coerceAtMost(8f) },
+            Action("缩小") { state.zoom = (state.zoom / 1.25f).coerceAtLeast(0.05f) },
+            Action("重置视图") { state.resetView() },
             Separator
         ) + DragMode.entries.map { mode -> Check("Drag Moves: ${mode.label}", state.dragMode == mode) { state.dragMode = mode } }
     )
@@ -102,7 +102,7 @@ object CharacterMenus {
 
 object StageMenus {
     fun edit(state: StageEditorState) = EditorMenu(
-        "Edit",
+        "编辑",
         listOf(
             Action("撤销", "Ctrl+Z", state.canUndo) { state.undo() },
             Action("重做", "Ctrl+Y", state.canRedo) { state.redo() },
@@ -111,17 +111,17 @@ object StageMenus {
             Action("删除", "删除") { state.deleteSelected() },
             Action("取消选择", "Esc") { state.selection = null },
             Separator,
-            Action("Layer Up", "PgUp") { state.moveLayer(1) },
-            Action("Layer Down", "PgDn") { state.moveLayer(-1) }
+            Action("上移图层", "PgUp") { state.moveLayer(1) },
+            Action("下移图层", "PgDn") { state.moveLayer(-1) }
         )
     )
 
     fun view(state: StageEditorState) = EditorMenu(
         "视图",
         listOf(
-            Action("Zoom In") { state.zoom = (state.zoom * 1.25f).coerceAtMost(4f) },
-            Action("Zoom Out") { state.zoom = (state.zoom / 1.25f).coerceAtLeast(0.05f) },
-            Action("Reset View") { state.resetView() },
+            Action("放大") { state.zoom = (state.zoom * 1.25f).coerceAtMost(4f) },
+            Action("缩小") { state.zoom = (state.zoom / 1.25f).coerceAtLeast(0.05f) },
+            Action("重置视图") { state.resetView() },
             Separator,
             Check("视差", state.parallax) { state.parallax = !state.parallax },
             Check("摄像机", state.showCamera) { state.showCamera = !state.showCamera }
@@ -131,7 +131,7 @@ object StageMenus {
 
 object WeekMenus {
     fun edit(state: WeekEditorState) = EditorMenu(
-        "Edit",
+        "编辑",
         listOf(
             Action("撤销", "Ctrl+Z", state.canUndo) { state.undo() },
             Action("重做", "Ctrl+Y", state.canRedo) { state.redo() },
@@ -143,11 +143,11 @@ object WeekMenus {
     fun view(state: WeekEditorState) = EditorMenu(
         "视图",
         listOf(
-            Check("Animate", state.playing, "Space") { state.playing = !state.playing },
-            Action("Play Confirm", "Enter") { state.confirm() },
+            Check("播放动画", state.playing, "空格") { state.playing = !state.playing },
+            Action("播放确认", "Enter") { state.confirm() },
             Separator,
-            Action("Previous Difficulty", "Left") { state.changeDifficulty(-1) },
-            Action("Next Difficulty", "Right") { state.changeDifficulty(1) }
+            Action("上一个难度", "左") { state.changeDifficulty(-1) },
+            Action("下一个难度", "右") { state.changeDifficulty(1) }
         )
     )
 }

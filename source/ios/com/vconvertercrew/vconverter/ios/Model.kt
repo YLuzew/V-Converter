@@ -134,7 +134,7 @@ enum class Tab(val label: String, val title: String, val accent: Color) {
     STAGES("背景", "背景", Palette.Up),
     WEEKS("周目", "周目", Palette.Right),
     SCRIPTS("脚本", "脚本", Palette.Lavender),
-    NOTESTYLES("Note Styles", "Note styles", Palette.Pink)
+    NOTESTYLES("音符样式", "Note styles", Palette.Pink)
 }
 
 sealed interface Status {

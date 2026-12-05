@@ -79,7 +79,7 @@ class CodenameConversionTest {
         assertEquals(0, focus[0].value["char"])
         assertEquals(1, focus[1].value["char"])
         assertEquals("circ", focus[1].value["ease"])
-        assertEquals("InOut", focus[1].value["easeDir"])
+        assertEquals("缓入缓出", focus[1].value["easeDir"])
         assertEquals(8.0, focus[1].value["duration"])
         val flash = result.chart.events.single { it.kind == "CameraFlash" }
         assertEquals("#FF0000", flash.value["color"])

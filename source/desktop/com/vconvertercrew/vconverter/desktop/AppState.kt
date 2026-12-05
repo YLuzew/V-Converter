@@ -45,15 +45,15 @@ enum class EditorTool(val title: String, val accent: androidx.compose.ui.graphic
         "Open a week or start a new one. Click a menu character in the story menu preview and drag it to move it; the arrow keys nudge it (Shift for 10), Enter plays the confirm animation, Left / Right change the difficulty shown, Ctrl+Z / Ctrl+Y undo and redo."
     ),
     MOD_GEN(
-        "New Mod", Palette.Pink,
+        "新建模组", Palette.Pink,
         "Make a ready V-Slice mod folder: _polymod_meta.json, an icon and a starter module script."
     ),
     SCRIPT_GEN(
-        "New Script", Palette.Lavender,
+        "新建脚本", Palette.Lavender,
         "Make a ready-to-edit .hxc class for V-Slice: module, song, stage, character, song event or note kind."
     ),
     XML(
-        "XML Editor", Palette.Lavender,
+        "XML 编辑器", Palette.Lavender,
         "Turn .png frames into a spritesheet with its Sparrow .xml, or make the .xml for one image that already holds every frame. W / S pick the animation, A / D the frame, Space plays, Enter generates."
     )
 }

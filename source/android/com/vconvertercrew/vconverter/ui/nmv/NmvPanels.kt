@@ -106,21 +106,21 @@ fun rememberNmvModels(): NmvModels {
 fun nmvDescription(direction: Direction, tab: Tab): String {
     val target = direction.to.title
     if (direction.to == Engine.LUASLICE) return when (tab) {
-        Tab.MOD -> "A full ${direction.from.title} mod into a LuaSlice mod" + if (direction.from == Engine.PSYCH) ": V-Slice songs, characters and stages, with Lua kept as .luap scripts." else ", the same way as a V-Slice mod."
-        Tab.CHARTS -> "${direction.from.title} charts into V-Slice songs" + if (direction.from == Engine.PSYCH) " that keep Psych event and note type names for Lua." else "."
+        Tab.MOD -> "A full ${direction.from.title} mod into a LuaSlice mod" + if (direction.from == Engine.PSYCH) "：V-Slice 的歌曲、角色和舞台，Lua 保留成 .luap 脚本。" else "，和 V-Slice 模组一样。"
+        Tab.CHARTS -> "${direction.from.title} charts into V-Slice songs" + if (direction.from == Engine.PSYCH) "，为 Lua 保留 Psych 的事件名和音符类型名。" else "."
         Tab.CHARACTERS -> "${direction.from.title} characters into V-Slice characters."
         Tab.STAGES -> "${direction.from.title} stages into V-Slice stages."
         Tab.WEEKS -> "${direction.from.title} weeks into V-Slice levels."
-        Tab.SCRIPTS -> if (direction.from == Engine.PSYCH) "Lua kept as LuaSlice .luap scripts, HScript into .hxc modules." else "${direction.from.title} scripts into .hxc modules."
+        Tab.SCRIPTS -> if (direction.from == Engine.PSYCH) "Lua 保留成 LuaSlice 的 .luap 脚本，HScript 转成 .hxc 模块。" else "${direction.from.title} scripts into .hxc modules."
         Tab.NOTESTYLES -> com.vconvertercrew.vconverter.ui.noteStyleDescription(direction)
     }
     if (direction.from == Engine.LUASLICE) return when (tab) {
         Tab.MOD -> "A full LuaSlice mod into a Psych mod: songs, characters, stages, levels, .hxc scripts, and .luap scripts back to Psych Lua."
-        Tab.CHARTS -> "LuaSlice songs into Psych charts, keeping Psych events and Change Character."
-        Tab.CHARACTERS -> "LuaSlice characters back to Psych, exact with the XML."
-        Tab.STAGES -> "LuaSlice stages into Psych stage files."
-        Tab.WEEKS -> "LuaSlice levels into Psych weeks and menu characters."
-        Tab.SCRIPTS -> ".luap/.luapg back to Psych .lua, .hxc into Psych HScript."
+        Tab.CHARTS -> "把 LuaSlice 歌曲转成 Psych 谱面，保留 Psych 事件和 Change Character。"
+        Tab.CHARACTERS -> "把 LuaSlice 角色精确转回 Psych（含 XML）。"
+        Tab.STAGES -> "把 LuaSlice 舞台转成 Psych 的舞台文件。"
+        Tab.WEEKS -> "把 LuaSlice 的关卡转成 Psych 的周目和菜单角色。"
+        Tab.SCRIPTS -> "把 .luap/.luapg 转回 Psych 的 .lua，把 .hxc 转成 Psych 的 HScript。"
         Tab.NOTESTYLES -> com.vconvertercrew.vconverter.ui.noteStyleDescription(direction)
     }
     if (direction.to == Engine.FPSPLUS) return when (tab) {
@@ -133,12 +133,12 @@ fun nmvDescription(direction: Direction, tab: Tab): String {
         Tab.NOTESTYLES -> com.vconvertercrew.vconverter.ui.noteStyleDescription(direction)
     }
     return if (direction.from == Engine.NMV) when (tab) {
-        Tab.MOD -> "A full NightmareVision mod into a $target mod: charts, HScript, characters, stages, weeks and audio."
-        Tab.CHARTS -> "songs/<song>/charts (nmv2) into $target charts."
-        Tab.CHARACTERS -> "NightmareVision character JSON into $target characters."
-        Tab.STAGES -> "data/stages/<stage>/data.json and its stageObjects into $target stages."
-        Tab.WEEKS -> "data/weeks and story menu characters into $target weeks."
-        Tab.SCRIPTS -> "NightmareVision HScript into $target scripts."
+        Tab.MOD -> "把整个 NightmareVision 模组转成 $target 模组：谱面、HScript、角色、舞台、周目和音频。"
+        Tab.CHARTS -> "songs/<song>/charts（nmv2）转成 $target 谱面。"
+        Tab.CHARACTERS -> "把 NightmareVision 的角色 JSON 转成 $target 角色。"
+        Tab.STAGES -> "data/stages/<stage>/data.json 及其 stageObjects 转成 $target 舞台。"
+        Tab.WEEKS -> "data/weeks 和故事菜单角色转成 $target 周目。"
+        Tab.SCRIPTS -> "把 NightmareVision 的 HScript 转成 $target 脚本。"
         Tab.NOTESTYLES -> com.vconvertercrew.vconverter.ui.noteStyleDescription(direction)
     } else when (tab) {
         Tab.MOD -> "A full ${direction.from.title} mod into a NightmareVision mod, with Lua turned into HScript."
@@ -192,7 +192,7 @@ private fun hint(direction: Direction, tab: Tab): String = when (direction.from)
 
 @Composable
 fun NmvTabScreen(models: NmvModels, direction: Direction, tab: Tab, folderName: String?, save: () -> Unit) {
-    val button = "Convert to " + direction.to.title
+    val button = "转换为 " + direction.to.title
     when (tab) {
         Tab.MOD -> when (direction) {
             Direction.PSYCH_TO_NMV -> ModScreen(
@@ -227,13 +227,13 @@ fun NmvTabScreen(models: NmvModels, direction: Direction, tab: Tab, folderName: 
             Direction.PSYCH_TO_LUASLICE -> ModScreen(
                 models.psychToLuaSlice, folderName, save,
                 intro = "Convert a whole Psych Engine mod to LuaSlice: V-Slice charts, characters, stages and weeks, Lua scripts kept as .luap, HScript as .hxc, events, note types, images and audio.",
-                infoNote = "Written to _polymod_meta.json. pack.png becomes _polymod_icon.png.",
+                infoNote = "写进 _polymod_meta.json。pack.png 会变成 _polymod_icon.png。",
                 convertNote = "Download the converted mod as a .zip (unzip it into LuaSlice's mods folder and enable it in the Mods menu), or write it straight into an empty mod folder."
             )
             Direction.CODENAME_TO_LUASLICE -> CodenameModScreen(
                 models.codenameToLuaSlice, folderName, save,
                 intro = "Convert a whole Codename Engine mod to LuaSlice: songs, characters, stages, weeks, HScript as .hxc, events, images and audio.",
-                infoNote = "Written to _polymod_meta.json (read from data/config/modpack.ini).",
+                infoNote = "写进 _polymod_meta.json（从 data/config/modpack.ini 读出来）。",
                 convertNote = "Download the converted mod as a .zip (unzip it into LuaSlice's mods folder), or write it straight into an empty mod folder."
             )
             Direction.LUASLICE_TO_PSYCH -> ReverseModScreen(

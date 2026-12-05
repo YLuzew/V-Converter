@@ -243,12 +243,12 @@ fun CharacterEditorScreen(state: AppState) {
     val windows = rememberEditorWindows("animations", "animation")
     val menus = listOf(
         EditorMenu(
-            "File",
+            "文件",
             listOf(
                 EditorMenuItem.Action("新建人物", enabled = !model.busy) { model.createNew() },
-                EditorMenuItem.Action("Open Character…", enabled = !model.busy) { Dialogs.openFiles("Open the character files, spritesheet or archive").let { model.open(it) } },
+                EditorMenuItem.Action("打开角色…", enabled = !model.busy) { Dialogs.openFiles("Open the character files, spritesheet or archive").let { model.open(it) } },
                 EditorMenuItem.Action("Open Folder…", enabled = !model.busy) { Dialogs.chooseFolder("Choose the character or mod folder")?.let { model.open(listOf(it)) } },
-                EditorMenuItem.Action(model.sheetName?.let { "Replace Spritesheet ($it)…" } ?: "Load Spritesheet…", enabled = !model.busy) { Dialogs.openFiles("Pick the spritesheet .png and .xml").let { model.replaceSheet(it) } },
+                EditorMenuItem.Action(model.sheetName?.let { "替换图集（$it）…" } ?: "载入图集…", enabled = !model.busy) { Dialogs.openFiles("Pick the spritesheet .png and .xml").let { model.replaceSheet(it) } },
                 EditorMenuItem.Separator,
                 EditorMenuItem.Action("Export ${model.target.label}", enabled = !model.busy && editor.document.animations.isNotEmpty()) {
                     model.export()
@@ -264,10 +264,10 @@ fun CharacterEditorScreen(state: AppState) {
         CharacterMenus.edit(editor),
         CharacterMenus.view(editor),
         EditorMenu(
-            "Help",
+            "帮助",
             listOf(
-                EditorMenuItem.Action("Controls…") { windows.show("help") },
-                EditorMenuItem.Action("Character Info…") { windows.show("info") }
+                EditorMenuItem.Action("操作说明…") { windows.show("help") },
+                EditorMenuItem.Action("角色信息…") { windows.show("info") }
             )
         )
     )
@@ -277,8 +277,8 @@ fun CharacterEditorScreen(state: AppState) {
             Text("A V-Slice or Psych character .json or a Codename character .xml with its spritesheet .png + .xml. A spritesheet alone starts a new character with guessed animations. You can also drop files on the window.", style = MaterialTheme.typography.bodySmall, color = Palette.Muted)
         },
         EditorWindow("animations", "动画") { AnimationListPanel(editor) },
-        EditorWindow("animation", "Animation Data") { AnimationPanel(editor) },
-        EditorWindow("properties", "Character Data") { CharacterInfoPanel(editor) },
+        EditorWindow("animation", "动画数据") { AnimationPanel(editor) },
+        EditorWindow("properties", "角色数据") { CharacterInfoPanel(editor) },
         EditorWindow("live", "多人编辑") { com.vconvertercrew.vconverter.views.editor.LiveSessionPanel(model.live) },
         EditorWindow("export", "导出", 420.dp) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -296,7 +296,7 @@ fun CharacterEditorScreen(state: AppState) {
                 ReportView(output.report, accent)
             }
         },
-        EditorWindow("help", "Controls") { EditorHelpText(EditorTool.CHARACTER.hint) }
+        EditorWindow("help", "操作说明") { EditorHelpText(EditorTool.CHARACTER.hint) }
     )
     FunkinEditorShell(
         "人物编辑器", accent, menus, windows, panels, Modifier.fillMaxSize(),
@@ -312,7 +312,7 @@ fun CharacterEditorScreen(state: AppState) {
             onExport = { model.export() },
             onSaveZip = { model.save(true) { state.lastOutput = it } },
             onSaveFolder = { model.save(false) { state.lastOutput = it } },
-            zipLabel = "Save As Zip",
+            zipLabel = "存为 Zip",
             onPlayTest = null
         ),
         footer = {

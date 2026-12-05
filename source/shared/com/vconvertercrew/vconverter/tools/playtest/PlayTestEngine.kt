@@ -92,7 +92,7 @@ class PlayTestEngine(source: List<EditorNote>, var botplay: Boolean = false) {
         misses == 0 && counts.getValue(Judgement.BAD) == 0 && counts.getValue(Judgement.SHIT) == 0 -> "GFC"
         misses == 0 -> "FC"
         misses < 10 -> "SDCB"
-        else -> "Clear"
+        else -> "清除"
     }
 
     fun isHeld(lane: Int): Boolean = held.getOrElse(lane) { false }

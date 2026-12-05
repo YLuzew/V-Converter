@@ -114,13 +114,13 @@ fun FunkinChartsConverter(
         onConvert = { viewModel.convert() },
         onSaveZip = zip,
         onSaveFolder = onSave,
-        zipLabel = "Download Zip",
-        folderLabel = if (modFolderName != null) "Save Into Mod" else "Save To Mod Folder",
+        zipLabel = "下载 Zip",
+        folderLabel = if (modFolderName != null) "存进模组" else "存进模组文件夹",
         onTestGame = game.action,
         testGameLabel = game.label,
         testGameNote = game.note,
         onPlayTest = if (launcher != null && playable(output) && output != null) {
-            { launcher.files(output.files.map { it.relativePath to (it.bytes ?: it.content.toByteArray()) }, "Charts result") }
+            { launcher.files(output.files.map { it.relativePath to (it.bytes ?: it.content.toByteArray()) }, "谱面结果") }
         } else null,
         options = if (viewModel.files.any { it.kind == "chart" }) ConverterMenus.chartOptions(
             viewModel.fields,
@@ -176,8 +176,8 @@ fun FunkinFilesConverter(
         onConvert = { viewModel.convert() },
         onSaveZip = zip,
         onSaveFolder = onSave,
-        zipLabel = "Download Zip",
-        folderLabel = if (modFolderName != null) "Save Into Mod" else "Save To Mod Folder",
+        zipLabel = "下载 Zip",
+        folderLabel = if (modFolderName != null) "存进模组" else "存进模组文件夹",
         onTestGame = game.action,
         testGameLabel = game.label,
         testGameNote = game.note,
@@ -209,7 +209,7 @@ fun FunkinCharactersConverter(
             val missing = viewModel.missingAtlases(item)
             ConverterRow(
                 item.fileName,
-                "ID: ${item.id}" + if (viewModel.isAnimate(item)) " · Animate atlas" else "",
+                "ID: ${item.id}" + if (viewModel.isAnimate(item)) " · 动画图集" else "",
                 "character",
                 ConverterMenus.iconFor(item.character.healthIcon.ifBlank { item.id }),
                 item.slot,
@@ -229,8 +229,8 @@ fun FunkinCharactersConverter(
         onConvert = { viewModel.convert() },
         onSaveZip = zip,
         onSaveFolder = onSave,
-        zipLabel = "Download Zip",
-        folderLabel = if (modFolderName != null) "Save Into Mod" else "Save To Mod Folder",
+        zipLabel = "下载 Zip",
+        folderLabel = if (modFolderName != null) "存进模组" else "存进模组文件夹",
         onTestGame = game.action,
         testGameLabel = game.label,
         testGameNote = game.note,
@@ -305,8 +305,8 @@ internal fun FunkinModConverterMenu(
         onClear = clear,
         onInstall = onSave,
         onSaveZip = zip,
-        installLabel = if (modFolderName != null) "Convert Into Mod" else "Convert Into Folder",
-        zipLabel = "Download Zip",
+        installLabel = if (modFolderName != null) "转换到模组" else "转换到文件夹",
+        zipLabel = "下载 Zip",
         onTestGame = game.action,
         testGameLabel = game.label,
         testGameNote = game.note,
@@ -369,7 +369,7 @@ fun FunkinCodenameModConverter(
             listOf("歌曲" to scan.songs.size, "人物" to scan.characters.size, "背景" to scan.stages.size, "周目" to scan.weeks.size, "资源" to scan.assets.size, "脚本" to scan.scriptCount),
             scan.songs.map { song ->
                 val difficulties = (song.charts[""]?.keys ?: emptySet()).joinToString("/")
-                song.id + (if (difficulties.isNotEmpty()) " ($difficulties)" else "") + if (song.variants.isNotEmpty()) " +" + song.variants.joinToString("/") else ""
+                song.id + (if (difficulties.isNotEmpty()) " （$difficulties）" else "") + if (song.variants.isNotEmpty()) " +" + song.variants.joinToString("/") else ""
             },
             scan.placeholders
         )

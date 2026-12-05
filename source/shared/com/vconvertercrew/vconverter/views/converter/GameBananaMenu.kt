@@ -216,7 +216,7 @@ class GameBananaState(
                 mods.addAll(result.mods.filter { it.id !in known })
                 complete = result.complete || result.mods.isEmpty() || term != null && result.mods.size < 10
             } catch (e: Exception) {
-                error = e.message ?: "GameBanana didn't answer."
+                error = e.message ?: "GameBanana 没有响应。"
             } finally {
                 loading = false
             }
@@ -245,7 +245,7 @@ class GameBananaState(
             try {
                 details = detailsOf(mod)
             } catch (e: Exception) {
-                error = e.message ?: "GameBanana didn't answer."
+                error = e.message ?: "GameBanana 没有响应。"
             }
         }
     }
@@ -344,7 +344,7 @@ fun GameBananaMenu(state: GameBananaState, art: ConverterArt, modifier: Modifier
         Column(Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text("GAMEBANANA", color = Banana, fontFamily = mono, fontSize = 26.sp, fontWeight = FontWeight.Black)
-                Text("FRIDAY NIGHT FUNKIN' MODS", color = Color.White.copy(alpha = 0.7f), fontFamily = mono, fontSize = 12.sp)
+                Text("FRIDAY NIGHT FUNKIN' 模组", color = Color.White.copy(alpha = 0.7f), fontFamily = mono, fontSize = 12.sp)
                 Spacer(Modifier.weight(1f))
                 Text(
                     "CLOSE",
@@ -396,7 +396,7 @@ fun GameBananaMenu(state: GameBananaState, art: ConverterArt, modifier: Modifier
                         .padding(horizontal = 10.dp, vertical = 6.dp),
                     decorationBox = { inner ->
                         Box {
-                            if (state.query.isEmpty()) Text("Search mods or paste a GameBanana link", color = Color.White.copy(alpha = 0.45f), fontFamily = mono, fontSize = 14.sp)
+                            if (state.query.isEmpty()) Text("搜索模组，或粘贴 GameBanana 链接", color = Color.White.copy(alpha = 0.45f), fontFamily = mono, fontSize = 14.sp)
                             inner()
                         }
                     }
@@ -419,7 +419,7 @@ fun GameBananaMenu(state: GameBananaState, art: ConverterArt, modifier: Modifier
             Text(
                 listOfNotNull(
                     state.searched?.let { "RESULTS FOR \"${it.uppercase()}\"" } ?: state.feed.label.uppercase(),
-                    state.category?.name?.uppercase()?.let { "IN $it" },
+                    state.category?.name?.uppercase()?.let { "在 $it 内" },
                     "${state.mods.size} MODS".takeIf { state.mods.isNotEmpty() }
                 ).joinToString("  ·  "),
                 color = Banana,
@@ -444,7 +444,7 @@ fun GameBananaMenu(state: GameBananaState, art: ConverterArt, modifier: Modifier
                     if (!state.complete && state.mods.isNotEmpty()) {
                         item {
                             Text(
-                                if (state.loading) "LOADING..." else "LOAD MORE",
+                                if (state.loading) "加载中…" else "加载更多",
                                 color = Banana,
                                 fontFamily = mono,
                                 fontSize = 14.sp,
@@ -457,9 +457,9 @@ fun GameBananaMenu(state: GameBananaState, art: ConverterArt, modifier: Modifier
                 if (state.mods.isEmpty()) {
                     Text(
                         when {
-                            state.loading -> "LOADING GAMEBANANA..."
+                            state.loading -> "正在加载 GameBanana…"
                             state.error != null -> ""
-                            else -> "NOTHING FOUND"
+                            else -> "什么也没找到"
                         },
                         color = Color.White.copy(alpha = 0.8f),
                         fontFamily = mono,
@@ -485,7 +485,7 @@ fun GameBananaMenu(state: GameBananaState, art: ConverterArt, modifier: Modifier
                     Box(Modifier.width(320.dp).height(12.dp).clip(RoundedCornerShape(6.dp)).background(Color(0x33FFFFFF))) {
                         Box(Modifier.fillMaxHeight().fillMaxWidth(state.progress.coerceIn(0.02f, 1f)).background(Banana))
                     }
-                    Text(if (state.progress >= 1f) "OPENING THE MOD..." else "${(state.progress * 100).toInt()}%", color = Color.White, fontFamily = mono, fontSize = 13.sp)
+                    Text(if (state.progress >= 1f) "正在打开模组…" else "${(state.progress * 100).toInt()}%", color = Color.White, fontFamily = mono, fontSize = 13.sp)
                 }
             }
         }
@@ -596,7 +596,7 @@ private fun DetailsPanel(state: GameBananaState, details: GameBananaDetails, mod
             Text(summary, color = Color.White.copy(alpha = 0.6f), fontFamily = mono, fontSize = 11.sp, maxLines = 3, overflow = TextOverflow.Ellipsis)
         }
         Text("FILES", color = Color.White, fontFamily = mono, fontSize = 14.sp, fontWeight = FontWeight.Bold)
-        if (details.files.isEmpty()) Text("This mod has no files on GameBanana.", color = Color.White.copy(alpha = 0.7f), fontFamily = mono, fontSize = 12.sp)
+        if (details.files.isEmpty()) Text("这个模组在 GameBanana 上没有文件。", color = Color.White.copy(alpha = 0.7f), fontFamily = mono, fontSize = 12.sp)
         val best = GameBanana.bestFile(details.files)
         LazyColumn(verticalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.weight(1f)) {
             itemsIndexed(details.files, key = { _, file -> file.id }) { _, file ->
@@ -621,15 +621,15 @@ private fun FileRow(file: GameBananaFile, recommended: Boolean, enabled: Boolean
                     size(file.size),
                     "${count(file.downloads)} downloads",
                     when (file.role) {
-                        "mod" -> "mod folder"
-                        "build" -> "game build"
-                        "source" -> "source code"
+                        "mod" -> "模组文件夹"
+                        "build" -> "游戏本体"
+                        "source" -> "源码"
                         "patch" -> "patch"
                         else -> null
                     },
                     file.engine,
                     "recommended".takeIf { recommended },
-                    "not scanned clean".takeIf { !file.clean }
+                    "未通过扫描".takeIf { !file.clean }
                 ).joinToString(" · "),
                 color = if (file.clean) Color.White.copy(alpha = 0.65f) else Color(0xFFFFB86B),
                 fontFamily = mono,

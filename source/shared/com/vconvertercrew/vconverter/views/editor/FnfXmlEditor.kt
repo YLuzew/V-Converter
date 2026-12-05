@@ -180,7 +180,7 @@ fun FnfXmlEditor(
             }
 
             if (state.animations.isEmpty()) {
-                text("NO FRAMES YET", 40f, 300f, 32f, Color.Black, true)
+                text("还没有帧", 40f, 300f, 32f, Color.Black, true)
                 text("Open the Images tab and add your .png frames\nor one image that holds every frame.", 40f, 345f, 16f, Color.Black)
             }
             state.animations.forEachIndexed { index, animation ->
@@ -197,9 +197,9 @@ fun FnfXmlEditor(
                 append("Zoom: ${roundDecimal(state.zoom.toDouble())}x   Frames: ${state.frameCount}")
             }
             text(info, 20f, 632f, 13f, Color.Black)
-            text("W/S: Animation   A/D: Frame   SPACE: Play   Q/E: Zoom   R: Reset   ENTER: Generate   ESC: Exit", 20f, 698f, 11f, Color.Black)
+            text("W/S：动画   A/D：帧   空格：播放   Q/E：缩放   R：重置   ENTER：生成   ESC：退出", 20f, 698f, 11f, Color.Black)
             state.status?.let { text(it, 650f, 432f, 13f, Color.Black) }
-            if (state.busy) text("WORKING...", 650f, 456f, 16f, Color.Blue, true)
+            if (state.busy) text("处理中…", 650f, 456f, 16f, Color.Blue, true)
         }
 
         CompositionLocalProvider(LocalDensity provides Density(scale, 1f)) {
@@ -240,32 +240,32 @@ private fun ButtonRow(content: @Composable () -> Unit) {
 @Composable
 private fun ImagesGroup(state: XmlEditorState, onAddFrames: () -> Unit, onAddSheet: () -> Unit) {
     FlxLabel("Pick every frame as a .png. Names like idle0000.png and idle0001.png become the \"idle\" animation.")
-    FlxButton("Add Frames", Modifier.width(120.dp), onAddFrames)
-    FlxLabel("Or pick one image with all the frames on it:")
+    FlxButton("添加帧", Modifier.width(120.dp), onAddFrames)
+    FlxLabel("或者选一张包含所有帧的图片：")
     FlxDropDown(state.sliceMode.label, SliceMode.entries.map { it.label }) { label ->
         SliceMode.entries.firstOrNull { it.label == label }?.let { state.sliceMode = it }
     }
     when (state.sliceMode) {
-        SliceMode.AUTO -> FlxCheck("Line frames up at the bottom", state.align) { state.align = it }
+        SliceMode.AUTO -> FlxCheck("帧按底部对齐", state.align) { state.align = it }
         SliceMode.GRID -> {
-            FlxStepper(state.columns.toDouble(), 1.0, 1.0, 64.0, 0, "Columns") { state.columns = it.roundToInt() }
-            FlxStepper(state.rows.toDouble(), 1.0, 1.0, 64.0, 0, "Rows") { state.rows = it.roundToInt() }
+            FlxStepper(state.columns.toDouble(), 1.0, 1.0, 64.0, 0, "列数") { state.columns = it.roundToInt() }
+            FlxStepper(state.rows.toDouble(), 1.0, 1.0, 64.0, 0, "行数") { state.rows = it.roundToInt() }
         }
-        SliceMode.WHOLE -> FlxLabel("The whole image becomes one frame.")
+        SliceMode.WHOLE -> FlxLabel("整张图作为一帧。")
     }
-    FlxButton("Add Spritesheet", Modifier.width(120.dp), onAddSheet)
+    FlxButton("添加图集", Modifier.width(120.dp), onAddSheet)
     FlxLabel("Animations: ${state.animations.size}   Frames: ${state.frameCount}")
-    FlxButton("Clear All") { state.clear() }
+    FlxButton("全部清除") { state.clear() }
 }
 
 @Composable
 private fun AnimationGroup(state: XmlEditorState) {
     val entry = state.current
     if (entry == null) {
-        FlxLabel("No animation yet. Add frames in the Images tab.")
+        FlxLabel("还没有动画。在「图片」标签里添加帧。")
         return
     }
-    FlxLabel("Animation name (the XML prefix):")
+    FlxLabel("动画名（XML 里的前缀）：")
     FlxInput(entry.name, 200) { state.renameAnimation(it) }
     FlxLabel("Animation ${state.selected + 1} of ${state.animations.size}, ${entry.frames.size} frame(s)")
     ButtonRow {
@@ -273,8 +273,8 @@ private fun AnimationGroup(state: XmlEditorState) {
         FlxButton("Animation >") { state.selectAnimation(state.selected + 1) }
     }
     ButtonRow {
-        FlxButton("Move Up") { state.moveAnimation(-1) }
-        FlxButton("Move Down") { state.moveAnimation(1) }
+        FlxButton("上移") { state.moveAnimation(-1) }
+        FlxButton("下移") { state.moveAnimation(1) }
         FlxButton("删除") { state.removeAnimation() }
     }
     FlxLabel("Frame ${state.frame + 1} of ${entry.frames.size}")
@@ -283,29 +283,29 @@ private fun AnimationGroup(state: XmlEditorState) {
         FlxButton("帧 >") { state.step(1) }
     }
     ButtonRow {
-        FlxButton("Earlier") { state.moveFrame(-1) }
-        FlxButton("Later") { state.moveFrame(1) }
-        FlxButton("Delete Frame") { state.removeFrame() }
+        FlxButton("更早") { state.moveFrame(-1) }
+        FlxButton("更晚") { state.moveFrame(1) }
+        FlxButton("删除帧") { state.removeFrame() }
     }
-    FlxButton("Split Here", Modifier.width(120.dp)) { state.splitFrame() }
-    FlxStepper(state.fps.toDouble(), 1.0, 1.0, 60.0, 0, "Preview FPS") { state.fps = it.roundToInt() }
+    FlxButton("从这里切开", Modifier.width(120.dp)) { state.splitFrame() }
+    FlxStepper(state.fps.toDouble(), 1.0, 1.0, 60.0, 0, "预览帧率") { state.fps = it.roundToInt() }
     FlxCheck("播放", state.playing) { state.playing = it }
-    FlxCheck("Onion skin", state.onion) { state.onion = it }
-    FlxCheck("Show frame box", state.showBounds) { state.showBounds = it }
+    FlxCheck("洋葱皮", state.onion) { state.onion = it }
+    FlxCheck("显示帧框", state.showBounds) { state.showBounds = it }
 }
 
 @Composable
 private fun ExportGroup(state: XmlEditorState, onSave: (XmlExport) -> Unit) {
-    FlxLabel("Sheet name (.png and .xml):")
+    FlxLabel("图集名（.png 和 .xml）：")
     FlxInput(state.sheetName, 200) { state.sheetName = it }
-    FlxCheck("Trim the empty borders", state.trim) { state.trim = it }
-    FlxCheck("Reuse repeated frames", state.dedupe, enabled = !state.keepSheet) { state.dedupe = it }
-    FlxCheck("Power of two size", state.powerOfTwo, enabled = !state.keepSheet) { state.powerOfTwo = it }
-    FlxStepper(state.padding.toDouble(), 1.0, 0.0, 16.0, 0, "Padding") { state.padding = it.roundToInt() }
-    FlxCheck("Keep the original image (XML only)", state.keepSheet && state.singleSource, enabled = state.singleSource) { state.keepSheet = it }
-    FlxButton("Generate XML", Modifier.width(120.dp)) { state.generate(onSave) }
+    FlxCheck("裁掉空白边", state.trim) { state.trim = it }
+    FlxCheck("复用重复的帧", state.dedupe, enabled = !state.keepSheet) { state.dedupe = it }
+    FlxCheck("尺寸取 2 的幂", state.powerOfTwo, enabled = !state.keepSheet) { state.powerOfTwo = it }
+    FlxStepper(state.padding.toDouble(), 1.0, 0.0, 16.0, 0, "边距") { state.padding = it.roundToInt() }
+    FlxCheck("保留原始图片（仅 XML）", state.keepSheet && state.singleSource, enabled = state.singleSource) { state.keepSheet = it }
+    FlxButton("生成 XML", Modifier.width(120.dp)) { state.generate(onSave) }
     state.result?.let { result ->
         FlxLabel("${result.pngName} + ${result.xmlName}\n${result.summary}")
-        FlxButton("Save Again", Modifier.width(120.dp)) { onSave(result) }
+        FlxButton("重新保存", Modifier.width(120.dp)) { onSave(result) }
     }
 }

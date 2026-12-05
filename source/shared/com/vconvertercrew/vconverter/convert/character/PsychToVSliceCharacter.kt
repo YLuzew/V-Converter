@@ -164,7 +164,7 @@ object PsychToVSliceCharacter {
             .put("animations", animations)
 
         report.stat("动画", psych.animations.size)
-        report.stat("Render", if (renderMulti) "多 Sparrow" else if (packer) "Packer" else "Sparrow")
+        report.stat("渲染", if (renderMulti) "多 Sparrow" else if (packer) "Packer" else "Sparrow")
         report.stat("Slot", slot.label)
         report.stat("准确度", if (exact) "Exact" else "Approximate")
 
@@ -293,7 +293,7 @@ object PsychToVSliceCharacter {
             .put("animations", animations)
 
         report.stat("动画", psych.animations.size)
-        report.stat("Render", "Animate 图集")
+        report.stat("渲染", "Animate 图集")
         report.stat("Slot", slot.label)
         report.stat("准确度", if (first != null && missing.isEmpty()) "Exact" else "Approximate")
         if (missing.isNotEmpty()) report.warn("These animations have no matching symbol in Animation.json and will not play: ${missing.joinToString()}.")

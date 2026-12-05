@@ -23,7 +23,7 @@ data class ReverseChartResult(val songId: String, val songName: String, val file
 object VSliceToPsychChart {
     private val reverseStages: Map<String, String> = PsychToVSliceChart.stageIds.entries.associate { (psych, vslice) -> vslice.lowercase() to psych }
     private val reverseKinds: Map<String, String> = mapOf(
-        "alt" to "Alt Animation",
+        "alt" to "替换动画",
         "hey" to "Hey!",
         "hurt" to "Hurt Note",
         "noanim" to "No Animation",

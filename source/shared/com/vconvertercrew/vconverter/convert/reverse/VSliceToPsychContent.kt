@@ -185,7 +185,7 @@ object VSliceToPsychCharacter {
             val placed = placeAtlas(character, slot, kept, mainAtlas, basis)
             exact = basis.exact && placed.missing.isEmpty()
             mainJson = psychJson(id, character, slot, imagePath(mainPath), placed)
-            report.stat("Render", "Animate 图集")
+            report.stat("渲染", "Animate 图集")
             if (placed.missing.isNotEmpty()) report.warn("These animations match no symbol or frame label in Animation.json: ${placed.missing.joinToString()}.")
             if (!basis.exact) report.warn("Animation.json 旁边没有 spritemap JSON，所以位置是近似的。")
             notes += "Frame label animations became indices of the main symbol (Psych only plays symbols); symbol names end with \"\\\" where Psych's prefix match would pick the wrong symbol."
@@ -210,7 +210,7 @@ object VSliceToPsychCharacter {
             val basis = sparrowBasis(character, slot, atlases, images)
             exact = basis.exact
             mainJson = psychJson(id, character, slot, images.joinToString(","), placeSparrow(character, slot, kept, basis.fw0, basis.fh0, basis))
-            report.stat("Render", if (images.size > 1) "多 Sparrow" else if (character.renderType == "packer") "Packer" else "Sparrow")
+            report.stat("渲染", if (images.size > 1) "多 Sparrow" else if (character.renderType == "packer") "Packer" else "Sparrow")
             if (!exact) report.warn(if (character.renderType == "packer") "Add the Packer spritesheet TXT for an exact position and camera; without it they are approximate." else "加上 spritesheet XML 才能得到精确的位置和摄像机；没有的话是近似值。")
             if (isAtlasRender) report.warn("Render type \"${character.renderType}\": add Animation.json + spritemap for this texture atlas to convert its symbols exactly.")
             else if (character.renderType !in setOf("sparrow", "multisparrow", "packer")) report.warn("Render type \"${character.renderType}\" is not a Sparrow sheet; check the animations in Psych's Character Editor.")

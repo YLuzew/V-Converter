@@ -99,24 +99,24 @@ class ModMenuSpec(
     val onClear: () -> Unit,
     val onInstall: (() -> Unit)?,
     val onSaveZip: (() -> Unit)?,
-    val installLabel: String = "Install Into Mods Folder",
-    val zipLabel: String = "Save As Zip",
+    val installLabel: String = "装进 mods 文件夹",
+    val zipLabel: String = "存为 Zip",
     val onPlayTest: (() -> Unit)? = null,
     val onTestGame: (() -> Unit)? = null,
-    val testGameLabel: String = "Test In Friday Night Funkin'",
-    val testGameNote: String = "Puts the mod in Friday Night Funkin's mods folder and switches to the game.",
+    val testGameLabel: String = "在 Friday Night Funkin' 里试玩",
+    val testGameNote: String = "把模组放进 Friday Night Funkin 的 mods 文件夹并切到游戏。",
     val onBack: () -> Unit
 )
 
 object ModMenus {
     fun infoNote(target: String): String = when (target.lowercase()) {
-        "psych", "psych engine" -> "Written to pack.json. The icon becomes pack.png."
-        "codename", "codename engine" -> "Written to data/config/modpack.ini. The icon becomes icon.png."
-        "v-slice" -> "Written to _polymod_meta.json. The icon becomes _polymod_icon.png."
-        "nightmarevision" -> "Written to meta.json. The icon becomes images/pack.png."
-        "fps plus" -> "Written to meta.json with the uid and api_version FPS Plus needs. The icon becomes icon.png."
+        "psych", "psych engine" -> "写进 pack.json。图标会变成 pack.png。"
+        "codename", "codename engine" -> "写进 data/config/modpack.ini。图标会变成 icon.png。"
+        "v-slice" -> "写进 _polymod_meta.json。图标会变成 _polymod_icon.png。"
+        "nightmarevision" -> "写进 meta.json。图标会变成 images/pack.png。"
+        "fps plus" -> "写进 meta.json，带上 FPS Plus 需要的 uid 和 api_version。图标会变成 icon.png。"
         "luaslice" -> "Written to _polymod_meta.json. The icon becomes _polymod_icon.png. Enable the mod in LuaSlice's Mods menu so its scripts load."
-        else -> "Written to the mod's metadata file."
+        else -> "写进模组的元数据文件。"
     }
 
     fun options(info: ModMenuInfo): List<MenuOption> = listOf(
@@ -162,9 +162,9 @@ fun FunkinModMenu(spec: ModMenuSpec, art: ConverterArt, modifier: Modifier = Mod
     val report = spec.report
     val sections = report?.sections.orEmpty()
     val items = buildList {
-        spec.onOpenFolder?.let { add(ModItem("Open Mod Folder", "Pick the ${spec.source} mod's folder.", "face", !spec.busy, run = it)) }
-        add(ModItem("Open Archive", "Pick a .zip, .rar or .7z. The mod can sit inside subfolders, it is found automatically.", "face", !spec.busy, run = spec.onOpenArchive))
-        gameBanana?.let { banana -> add(ModItem("GameBanana", "Browse Friday Night Funkin' mods on GameBanana; one click downloads a mod and opens it here.", "bf", !spec.busy, run = { banana.show() })) }
+        spec.onOpenFolder?.let { add(ModItem("打开模组文件夹", "Pick the ${spec.source} mod's folder.", "face", !spec.busy, run = it)) }
+        add(ModItem("打开压缩包", "选一个 .zip、.rar 或 .7z。模组可以藏在子目录里，会自动找到。", "face", !spec.busy, run = spec.onOpenArchive))
+        gameBanana?.let { banana -> add(ModItem("GameBanana", "在 GameBanana 上浏览 Friday Night Funkin' 模组；一键下载并在这里打开。", "bf", !spec.busy, run = { banana.show() })) }
         if (spec.songs.isNotEmpty()) {
             val index = song.coerceIn(0, spec.songs.size - 1)
             add(ModItem(
@@ -176,15 +176,15 @@ fun FunkinModMenu(spec: ModMenuSpec, art: ConverterArt, modifier: Modifier = Mod
                 kind = KIND_SONGS
             ))
         }
-        if (loaded) add(ModItem("Mod Info", "Title, description and author. ${spec.info.note}", "gf", !spec.busy, run = { infoOpen = true }))
+        if (loaded) add(ModItem("模组信息", "Title, description and author. ${spec.info.note}", "gf", !spec.busy, run = { infoOpen = true }))
         spec.onInstall?.let { add(ModItem(spec.installLabel, "Converts the mod and writes its folder into the ${spec.target} mods folder you pick.", "bf", canWrite, run = it)) }
-        spec.onSaveZip?.let { add(ModItem(spec.zipLabel, "Converts the mod into one .zip that holds its folder.", "pico", canWrite, run = it)) }
+        spec.onSaveZip?.let { add(ModItem(spec.zipLabel, "把模组连同它的文件夹打成一个 .zip。", "pico", canWrite, run = it)) }
         if (spec.busy && spec.onCancel != null) add(ModItem(if (spec.cancelling) "Cancelling..." else "取消", "Stops the conversion.", "face", !spec.cancelling, run = spec.onCancel))
         if (report != null && !spec.busy) {
             val current = sections.getOrNull(section.coerceIn(0, max(0, sections.size - 1)))
             add(ModItem(
                 "报告",
-                if (sections.isEmpty()) "What the conversion did." else "LEFT / RIGHT pick a part of the report${current?.let { ": ${it.title}" } ?: ""}.",
+                if (sections.isEmpty()) "这次转换做了什么。" else "LEFT / RIGHT pick a part of the report${current?.let { ": ${it.title}" } ?: ""}.",
                 "gf",
                 true,
                 cycle = if (sections.size > 1) { by -> section = wrapIndex(section, by, sections.size) } else null,
@@ -193,8 +193,8 @@ fun FunkinModMenu(spec: ModMenuSpec, art: ConverterArt, modifier: Modifier = Mod
         }
         spec.onPlayTest?.let { add(ModItem("试玩", "Plays the converted mod with botplay and reports what's broken.", "bf", !spec.busy, run = it)) }
         spec.onTestGame?.let { add(ModItem(spec.testGameLabel, spec.testGameNote, "bf", !spec.busy, run = it)) }
-        if (loaded) add(ModItem("Clear", "Closes this mod.", "face", !spec.busy, run = spec.onClear))
-        add(ModItem("Back", "Goes back to the converter menu.", null, true, run = { leaving = true }))
+        if (loaded) add(ModItem("清除", "关闭这个模组。", "face", !spec.busy, run = spec.onClear))
+        add(ModItem("返回", "返回转换器菜单。", null, true, run = { leaving = true }))
     }
     val live by rememberUpdatedState(items)
 
@@ -363,11 +363,11 @@ fun FunkinModMenu(spec: ModMenuSpec, art: ConverterArt, modifier: Modifier = Mod
             } else {
                 Text(spec.info.title.ifBlank { spec.modName }, style = small.copy(fontWeight = FontWeight.Bold))
                 if (spec.info.title.isNotBlank() && spec.info.title != spec.modName) Text(spec.modName, style = small.copy(color = Color(0xFFBDBDBD)))
-                spec.modRoot?.takeIf { it.isNotEmpty() }?.let { Text("ROOT: $it", style = small.copy(color = Color(0xFFBDBDBD))) }
+                spec.modRoot?.takeIf { it.isNotEmpty() }?.let { Text("根目录：$it", style = small.copy(color = Color(0xFFBDBDBD))) }
                 if (spec.stats.isNotEmpty()) Text(spec.stats.joinToString(" · ") { (label, count) -> "${label.uppercase()} $count" }, style = small.copy(color = spec.accent))
                 spec.warnings.forEach { Text(it, style = small.copy(color = Color(0xFFFFD166)), maxLines = 3) }
             }
-            if (spec.busy) Text(if (spec.cancelling) "CANCELLING..." else "WORKING...", style = small.copy(color = Color.White.copy(alpha = blink), fontWeight = FontWeight.Bold))
+            if (spec.busy) Text(if (spec.cancelling) "正在取消…" else "处理中…", style = small.copy(color = Color.White.copy(alpha = blink), fontWeight = FontWeight.Bold))
             current?.let { Text(it.hint, style = small.copy(color = Color(0xFFDADADA))) }
         }
         Column(
@@ -412,7 +412,7 @@ fun FunkinModMenu(spec: ModMenuSpec, art: ConverterArt, modifier: Modifier = Mod
         overlay()
         val menu = art.menu
         if (infoOpen && menu != null) {
-            FunkinOptionsMenu("Mod Info", ModMenus.options(spec.info), menu, onClose = { infoOpen = false })
+            FunkinOptionsMenu("模组信息", ModMenus.options(spec.info), menu, onClose = { infoOpen = false })
         }
         if (gameBanana != null && bananaOpen) GameBananaMenu(gameBanana, art)
     }

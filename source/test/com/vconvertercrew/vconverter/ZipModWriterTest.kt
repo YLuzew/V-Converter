@@ -30,6 +30,6 @@ class ZipModWriterTest {
     @Test
     fun folderNameDropsIllegalCharacters() {
         assertEquals("Vs Dude 2", ZipModWriter.folderName("Vs: Dude/2?".replace("/", " ")).replace("  ", " "))
-        assertEquals("V-Slice Mod", ZipModWriter.folderName("  "))
+        assertEquals("V-Slice 模组", ZipModWriter.folderName("  "))
     }
 }

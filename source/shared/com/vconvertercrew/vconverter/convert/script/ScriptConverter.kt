@@ -45,7 +45,7 @@ object ScriptConverter {
     private val takenNames = setOf(
         "Module", "ModuleHandler", "PlayState", "FlxG", "FlxSprite", "FlxText", "FlxTween", "FlxEase", "FlxTimer", "Conductor", "Paths",
         "偏好设置", "Highscore", "PlayerSettings", "PlayStatePlaylist", "FunkinSound", "StringMap", "SongEvent", "SongEventSchema", "歌曲", "背景", "NoteKind",
-        "Std", "Math", "String", "Array", "Reflect", "Type", "资源", "Constants"
+        "Std", "Math", "String", "Array", "Reflect", "类型", "资源", "Constants"
     )
 
     fun keepName(stem: String): String {

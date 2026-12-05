@@ -307,7 +307,7 @@ class ScriptConversionTest {
     private fun assertImported(code: String) {
         val imported = Regex("^import\\s+([\\w.]+);", RegexOption.MULTILINE).findAll(code).map { it.groupValues[1].substringAfterLast('.') }.toSet()
         val blanked = code.replace(Regex("\"(?:[^\"\\\\]|\\\\.)*\""), "\"\"")
-        listOf("Reflect", "Type", "StringTools", "FlxTextBorderStyle", "FlxColor").forEach { name ->
+        listOf("Reflect", "类型", "StringTools", "FlxTextBorderStyle", "FlxColor").forEach { name ->
             if (Regex("(?<![\\w.])$name\\.").containsMatchIn(blanked)) assertTrue("$name is used without import", name in imported)
         }
     }

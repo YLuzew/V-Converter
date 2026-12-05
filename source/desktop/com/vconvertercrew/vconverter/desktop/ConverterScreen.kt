@@ -71,15 +71,15 @@ fun FunkinConverterScreen(state: AppState) {
         onConvert = { state.convertFiles() },
         onSaveZip = { state.saveFiles(zip = true) },
         onSaveFolder = { state.saveFiles(zip = false) },
-        zipLabel = "Save As Zip",
+        zipLabel = "存为 Zip",
         onPlayTest = if (output != null && output.files.any { playableResult(it.relativePath) }) {
             { state.playTestFiles(output.files.map { it.relativePath to (it.bytes ?: it.content.encodeToByteArray()) }, "${state.tab.label} result") }
         } else null,
         onTestGame = if (state.lastMod != null && state.lastGame?.engine == state.direction.to.key && output != null) {
             { state.testInGame { files.status = it } }
         } else null,
-        testGameLabel = state.lastGame?.testLabel ?: "Test In Friday Night Funkin'",
-        testGameNote = state.lastGame?.testNote ?: "Puts the mod in Friday Night Funkin's mods folder and switches to the game.",
+        testGameLabel = state.lastGame?.testLabel ?: "在 Friday Night Funkin' 里试玩",
+        testGameNote = state.lastGame?.testNote ?: "把模组放进 Friday Night Funkin 的 mods 文件夹并切到游戏。",
         options = if (charts && files.items.any { it.kind == "chart" }) ConverterMenus.chartOptions(
             files.chartFields,
             { files.tweaks },
@@ -143,7 +143,7 @@ fun FunkinModScreen(state: AppState) {
         onClear = { mod.clear() },
         onInstall = { state.convertMod(zip = false) },
         onSaveZip = { state.convertMod(zip = true) },
-        zipLabel = "Save As Zip",
+        zipLabel = "存为 Zip",
         onPlayTest = if (mod.report != null && written != null && written.exists()) {
             {
                 state.playtest.open(listOf(written))
@@ -153,8 +153,8 @@ fun FunkinModScreen(state: AppState) {
         onTestGame = if (mod.report != null && state.lastMod != null && state.lastGame?.engine == state.direction.to.key) {
             { state.testInGame { mod.status = it } }
         } else null,
-        testGameLabel = state.lastGame?.testLabel ?: "Test In Friday Night Funkin'",
-        testGameNote = state.lastGame?.testNote ?: "Puts the mod in Friday Night Funkin's mods folder and switches to the game.",
+        testGameLabel = state.lastGame?.testLabel ?: "在 Friday Night Funkin' 里试玩",
+        testGameNote = state.lastGame?.testNote ?: "把模组放进 Friday Night Funkin 的 mods 文件夹并切到游戏。",
         onBack = {
             MainMenu.open = true
             MainMenu.list = "converter"

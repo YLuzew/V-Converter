@@ -115,7 +115,7 @@ abstract class LuaTranspiler(protected val skipLines: Set<Int> = emptySet()) {
             "extends", "extern", "false", "final", "for", "function", "if", "implements", "import", "in", "inline", "interface",
             "macro", "new", "null", "operator", "overload", "override", "package", "private", "公开", "return", "static",
             "super", "switch", "this", "throw", "trace", "true", "try", "typedef", "untyped", "using", "var", "while",
-            "Std", "Math", "FlxG", "PlayState", "ModuleHandler", "Reflect", "Type", "Date", "EReg", "StringTools", "Lambda",
+            "Std", "Math", "FlxG", "PlayState", "ModuleHandler", "Reflect", "类型", "Date", "EReg", "StringTools", "Lambda",
             "Paths", "Conductor", "Module", "Array", "String", "Int", "Float", "Bool", "Dynamic", "Void", "event", "game"
         )
         private val identifier = Regex("^[A-Za-z_][A-Za-z0-9_]*$")

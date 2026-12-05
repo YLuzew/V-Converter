@@ -47,7 +47,7 @@ object CodenameEvents {
             EventParam("camera", "摄像机", ParamType.ENUM, "camGame", listOf("camGame", "camHUD")),
             EventParam("duration", "缓动时间（步数）", ParamType.FLOAT, 4.0),
             EventParam("ease", "Tween Ease", ParamType.ENUM, "linear", easeNames),
-            EventParam("easeDir", "Tween Type", ParamType.ENUM, "In", listOf("In", "Out", "InOut")),
+            EventParam("easeDir", "Tween Type", ParamType.ENUM, "缓入", listOf("缓入", "缓出", "缓入缓出")),
             EventParam("mode", "Mode", ParamType.ENUM, "direct", listOf("direct", "stage")),
             EventParam("multiplicative", "叠加？", ParamType.BOOL, false)
         )),

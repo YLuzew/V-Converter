@@ -207,28 +207,28 @@ fun CharacterEditorScreen(viewModel: CharacterEditorViewModel, modFolderName: St
     val windows = rememberEditorWindows("animations")
     val menus = listOf(
         EditorMenu(
-            "File",
+            "文件",
             listOf(
                 EditorMenuItem.Action("新建人物", enabled = !busy) { viewModel.createNew() },
-                EditorMenuItem.Action("Open Character…", enabled = !busy) { opener.launch(arrayOf("*/*")) },
-                EditorMenuItem.Action(viewModel.sheetName?.let { "Replace Spritesheet ($it)…" } ?: "Load Spritesheet…", enabled = !busy) { sheetPicker.launch(arrayOf("*/*")) },
+                EditorMenuItem.Action("打开角色…", enabled = !busy) { opener.launch(arrayOf("*/*")) },
+                EditorMenuItem.Action(viewModel.sheetName?.let { "替换图集（$it）…" } ?: "载入图集…", enabled = !busy) { sheetPicker.launch(arrayOf("*/*")) },
                 EditorMenuItem.Separator,
                 EditorMenuItem.Action("导出 ${viewModel.target.label}", enabled = !busy && editor.document.animations.isNotEmpty()) {
                     viewModel.export()
                     windows.show("export")
                 },
-                EditorMenuItem.Action("Export & Save…") { windows.show("export") },
+                EditorMenuItem.Action("导出与保存…") { windows.show("export") },
                 EditorMenuItem.Separator,
-                EditorMenuItem.Action("Exit Editor") { onExit() }
+                EditorMenuItem.Action("退出编辑器") { onExit() }
             )
         ),
         CharacterMenus.edit(editor),
         CharacterMenus.view(editor),
         EditorMenu(
-            "Help",
+            "帮助",
             listOf(
-                EditorMenuItem.Action("Controls…") { windows.show("help") },
-                EditorMenuItem.Action("Character Info…") { windows.show("info") }
+                EditorMenuItem.Action("操作说明…") { windows.show("help") },
+                EditorMenuItem.Action("角色信息…") { windows.show("info") }
             )
         )
     )
@@ -245,8 +245,8 @@ fun CharacterEditorScreen(viewModel: CharacterEditorViewModel, modFolderName: St
             )
         },
         EditorWindow("animations", "动画") { AnimationListPanel(editor) },
-        EditorWindow("animation", "Animation Data") { AnimationPanel(editor) },
-        EditorWindow("properties", "Character Data") { CharacterInfoPanel(editor) },
+        EditorWindow("animation", "动画数据") { AnimationPanel(editor) },
+        EditorWindow("properties", "角色数据") { CharacterInfoPanel(editor) },
         EditorWindow("live", "多人编辑") { com.vconvertercrew.vconverter.views.editor.LiveSessionPanel(viewModel.live) },
         EditorWindow("export", "导出", 420.dp) {
             SectionTitle("导出格式", accent, 1)
@@ -260,9 +260,9 @@ fun CharacterEditorScreen(viewModel: CharacterEditorViewModel, modFolderName: St
             )
             Text(
                 when (viewModel.target) {
-                    ExportTarget.VSLICE -> "data/characters/<id>.json and images/<path>.png/.xml."
-                    ExportTarget.PSYCH -> "characters/<id>.json and images/<path>.png/.xml, offsets and position converted."
-                    ExportTarget.CODENAME -> "data/characters/<id>.xml and images/characters/<sprite>.png/.xml."
+                    ExportTarget.VSLICE -> "data/characters/<id>.json 和 images/<path>.png/.xml。"
+                    ExportTarget.PSYCH -> "characters/<id>.json 和 images/<path>.png/.xml，偏移和位置一并转换。"
+                    ExportTarget.CODENAME -> "data/characters/<id>.xml 和 images/characters/<sprite>.png/.xml。"
                 },
                 color = Funkin.Muted
             )
@@ -279,7 +279,7 @@ fun CharacterEditorScreen(viewModel: CharacterEditorViewModel, modFolderName: St
                 buttonIcon = R.drawable.ic_magic
             )
         },
-        EditorWindow("help", "Controls") { EditorHelpText("Drag the character to move the offset of the animation shown. Use the menus at the top: File opens, creates and exports, Edit undoes and changes the selection, View changes what you see, and Window shows or hides these boxes. Drag a box by its title to move it.") }
+        EditorWindow("help", "操作说明") { EditorHelpText("Drag the character to move the offset of the animation shown. Use the menus at the top: File opens, creates and exports, Edit undoes and changes the selection, View changes what you see, and Window shows or hides these boxes. Drag a box by its title to move it.") }
     )
     val exportZip = com.vconvertercrew.vconverter.ui.components.rememberDownloader(viewModel)
     val exportSpec = com.vconvertercrew.vconverter.views.editor.ExportMenuSpec(
@@ -294,8 +294,8 @@ fun CharacterEditorScreen(viewModel: CharacterEditorViewModel, modFolderName: St
         onExport = viewModel::export,
         onSaveZip = exportZip,
         onSaveFolder = onSave,
-        zipLabel = "Download Zip",
-        folderLabel = if (modFolderName != null) "Save Into Mod" else "Save To Mod Folder",
+        zipLabel = "下载 Zip",
+        folderLabel = if (modFolderName != null) "存进模组" else "存进模组文件夹",
         onPlayTest = null
     )
     FunkinEditorShell(title = "人物编辑器", accent = accent, menus = menus, windows = windows, panels = panels, modifier = Modifier.fillMaxSize(), exportMenu = exportSpec) {

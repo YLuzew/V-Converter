@@ -294,9 +294,9 @@ fun EditorGrid(state: ChartEditorState, modifier: Modifier = Modifier, skin: Not
             menuAt,
             listOfNotNull(
                 VContextItem("删除") { state.deleteSelection() },
-                if (state.selectedNote != null) VContextItem("Shorter Hold") { state.changeHold(-1) } else null,
-                if (state.selectedNote != null) VContextItem("Longer Hold") { state.changeHold(1) } else null,
-                VContextItem("Clear Selection") { state.clearSelection() }
+                if (state.selectedNote != null) VContextItem("缩短长条") { state.changeHold(-1) } else null,
+                if (state.selectedNote != null) VContextItem("加长长条") { state.changeHold(1) } else null,
+                VContextItem("取消选择") { state.clearSelection() }
             ),
             onDismiss = { menuAt = null }
         )

@@ -232,13 +232,13 @@ fun WeekEditorScreen(state: AppState) {
     val windows = rememberEditorWindows("songs", "properties")
     val menus = listOf(
         EditorMenu(
-            "File",
+            "文件",
             listOf(
                 EditorMenuItem.Action("新建周目", enabled = !model.busy) { model.createNew() },
-                EditorMenuItem.Action("Open Week…", enabled = !model.busy) { Dialogs.openFiles("Open the week files and images, or an archive") { model.open(it) } },
+                EditorMenuItem.Action("打开周目…", enabled = !model.busy) { Dialogs.openFiles("Open the week files and images, or an archive") { model.open(it) } },
                 EditorMenuItem.Action("Open Folder…", enabled = !model.busy) { Dialogs.chooseFolder("Choose the mod folder with the week") { model.open(listOf(it)) } },
-                EditorMenuItem.Action("Title Image…", enabled = !model.busy) { Dialogs.openFiles("Pick the title image (.png)") { model.addImage(WeekImageRole.TITLE, null, it) } },
-                EditorMenuItem.Action("Background Image…", enabled = !model.busy) { Dialogs.openFiles("Pick the background image (.png)") { model.addImage(WeekImageRole.BACKGROUND, null, it) } },
+                EditorMenuItem.Action("标题图…", enabled = !model.busy) { Dialogs.openFiles("Pick the title image (.png)") { model.addImage(WeekImageRole.TITLE, null, it) } },
+                EditorMenuItem.Action("背景图…", enabled = !model.busy) { Dialogs.openFiles("Pick the background image (.png)") { model.addImage(WeekImageRole.BACKGROUND, null, it) } },
                 EditorMenuItem.Separator,
                 EditorMenuItem.Action("Export ${model.target.label}", enabled = !model.busy && editor.document.songs.isNotEmpty()) {
                     model.export()
@@ -253,10 +253,10 @@ fun WeekEditorScreen(state: AppState) {
         WeekMenus.edit(editor),
         WeekMenus.view(editor),
         EditorMenu(
-            "Help",
+            "帮助",
             listOf(
-                EditorMenuItem.Action("Controls…") { windows.show("help") },
-                EditorMenuItem.Action("Week Info…") { windows.show("info") }
+                EditorMenuItem.Action("操作说明…") { windows.show("help") },
+                EditorMenuItem.Action("周目信息…") { windows.show("info") }
             )
         )
     )
@@ -266,14 +266,14 @@ fun WeekEditorScreen(state: AppState) {
             Text("A V-Slice level .json, a Psych week .json (with images/menucharacters/*.json) or a Codename week .xml (with data/weeks/characters/*.xml), plus the title and menu character images. Opening the whole mod folder also finds the song names.", style = MaterialTheme.typography.bodySmall, color = Palette.Muted)
         },
         EditorWindow("songs", "歌曲") { WeekSongsPanel(editor) },
-        EditorWindow("properties", "Week Data") {
+        EditorWindow("properties", "周目数据") {
             WeekInfoPanel(editor)
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 Secondary("Title image…", !model.busy) { Dialogs.openFiles("Pick the title image (.png)") { model.addImage(WeekImageRole.TITLE, null, it) } }
                 Secondary("Background image…", !model.busy) { Dialogs.openFiles("Pick the background image (.png)") { model.addImage(WeekImageRole.BACKGROUND, null, it) } }
             }
         },
-        EditorWindow("props", "Menu Characters", 400.dp) { WeekPropsPanel(editor, onLoadImage = { slot -> Dialogs.openFiles("Pick the character image (.png and its .xml)") { model.addImage(WeekImageRole.PROP, slot, it) } }) },
+        EditorWindow("props", "菜单角色", 400.dp) { WeekPropsPanel(editor, onLoadImage = { slot -> Dialogs.openFiles("Pick the character image (.png and its .xml)") { model.addImage(WeekImageRole.PROP, slot, it) } }) },
         EditorWindow("live", "多人编辑") { com.vconvertercrew.vconverter.views.editor.LiveSessionPanel(model.live) },
         EditorWindow("export", "导出", 420.dp) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -288,7 +288,7 @@ fun WeekEditorScreen(state: AppState) {
                 ReportView(output.report, accent)
             }
         },
-        EditorWindow("help", "Controls") { EditorHelpText(EditorTool.WEEK.hint) }
+        EditorWindow("help", "操作说明") { EditorHelpText(EditorTool.WEEK.hint) }
     )
     FunkinEditorShell(
         "周目编辑器", accent, menus, windows, panels, Modifier.fillMaxSize(),
@@ -304,7 +304,7 @@ fun WeekEditorScreen(state: AppState) {
             onExport = { model.export() },
             onSaveZip = { model.save(true) { state.lastOutput = it } },
             onSaveFolder = null,
-            zipLabel = "Download Zip",
+            zipLabel = "下载 Zip",
             onPlayTest = null
         ),
         footer = {

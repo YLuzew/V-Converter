@@ -102,7 +102,7 @@ class StageEditorViewModel(application: Application) : BaseConverterViewModel(ap
                 val missing = loaded.document.props.count { !it.isSolid && editor.imageFor(it) == null }
                 status = StatusMessage.Info(
                     "Opened ${loaded.document.id} from ${loaded.source}: ${loaded.document.props.size} props, ${decoded.size} images." +
-                        if (missing > 0) " $missing prop(s) have no image yet: open them together with the stage." else ""
+                        if (missing > 0) " 有 $missing 个道具还没有图：把它们和舞台一起打开。" else ""
                 )
             } catch (e: Exception) {
                 status = StatusMessage.Error(e.message ?: "打开背景失败。")
@@ -176,28 +176,28 @@ fun StageEditorScreen(viewModel: StageEditorViewModel, modFolderName: String?, o
     val windows = rememberEditorWindows("layers")
     val menus = listOf(
         EditorMenu(
-            "File",
+            "文件",
             listOf(
                 EditorMenuItem.Action("新建背景", enabled = !busy) { viewModel.createNew() },
-                EditorMenuItem.Action("Open Stage…", enabled = !busy) { opener.launch(arrayOf("*/*")) },
-                EditorMenuItem.Action("Add Images…", enabled = !busy) { imagePicker.launch(arrayOf("image/png", "text/xml", "application/xml", "*/*")) },
+                EditorMenuItem.Action("打开舞台…", enabled = !busy) { opener.launch(arrayOf("*/*")) },
+                EditorMenuItem.Action("添加图片…", enabled = !busy) { imagePicker.launch(arrayOf("image/png", "text/xml", "application/xml", "*/*")) },
                 EditorMenuItem.Separator,
                 EditorMenuItem.Action("导出 ${viewModel.target.label}", enabled = !busy && true) {
                     viewModel.export()
                     windows.show("export")
                 },
-                EditorMenuItem.Action("Export & Save…") { windows.show("export") },
+                EditorMenuItem.Action("导出与保存…") { windows.show("export") },
                 EditorMenuItem.Separator,
-                EditorMenuItem.Action("Exit Editor") { onExit() }
+                EditorMenuItem.Action("退出编辑器") { onExit() }
             )
         ),
         StageMenus.edit(editor),
         StageMenus.view(editor),
         EditorMenu(
-            "Help",
+            "帮助",
             listOf(
-                EditorMenuItem.Action("Controls…") { windows.show("help") },
-                EditorMenuItem.Action("Stage Info…") { windows.show("info") }
+                EditorMenuItem.Action("操作说明…") { windows.show("help") },
+                EditorMenuItem.Action("舞台信息…") { windows.show("info") }
             )
         )
     )
@@ -215,7 +215,7 @@ fun StageEditorScreen(viewModel: StageEditorViewModel, modFolderName: String?, o
         },
         EditorWindow("layers", "物件") { StageLayersPanel(editor, onAddImage = { imagePicker.launch(arrayOf("image/png", "text/xml", "application/xml", "*/*")) }) },
         EditorWindow("selection", "选择") { StageSelectionPanel(editor) },
-        EditorWindow("properties", "Stage Data") { StageInfoPanel(editor) },
+        EditorWindow("properties", "舞台数据") { StageInfoPanel(editor) },
         EditorWindow("live", "多人编辑") { com.vconvertercrew.vconverter.views.editor.LiveSessionPanel(viewModel.live) },
         EditorWindow("export", "导出", 420.dp) {
             SectionTitle("导出格式", accent, 1)
@@ -230,8 +230,8 @@ fun StageEditorScreen(viewModel: StageEditorViewModel, modFolderName: String?, o
             Text(
                 when (viewModel.target) {
                     ExportTarget.VSLICE -> "data/stages/<id>.json，以及 images/… 里的图片。"
-                    ExportTarget.PSYCH -> "stages/<id>.json (plus a .lua for what Psych JSON can't hold) and the images."
-                    ExportTarget.CODENAME -> "data/stages/<id>.xml and the images."
+                    ExportTarget.PSYCH -> "stages/<id>.json（Psych 的 JSON 存不下的部分另配一个 .lua）和图片。"
+                    ExportTarget.CODENAME -> "data/stages/<id>.xml 和图片。"
                 },
                 color = Funkin.Muted
             )
@@ -248,7 +248,7 @@ fun StageEditorScreen(viewModel: StageEditorViewModel, modFolderName: String?, o
                 buttonIcon = R.drawable.ic_magic
             )
         },
-        EditorWindow("help", "Controls") { EditorHelpText("Tap a prop or a character to select it and drag it to move it; dragging elsewhere moves the view. Use the menus at the top: File opens, creates and exports, Edit undoes and changes the selection, View changes what you see, and Window shows or hides these boxes. Drag a box by its title to move it.") }
+        EditorWindow("help", "操作说明") { EditorHelpText("Tap a prop or a character to select it and drag it to move it; dragging elsewhere moves the view. Use the menus at the top: File opens, creates and exports, Edit undoes and changes the selection, View changes what you see, and Window shows or hides these boxes. Drag a box by its title to move it.") }
     )
     val exportZip = com.vconvertercrew.vconverter.ui.components.rememberDownloader(viewModel)
     val exportSpec = com.vconvertercrew.vconverter.views.editor.ExportMenuSpec(
@@ -263,8 +263,8 @@ fun StageEditorScreen(viewModel: StageEditorViewModel, modFolderName: String?, o
         onExport = viewModel::export,
         onSaveZip = exportZip,
         onSaveFolder = onSave,
-        zipLabel = "Download Zip",
-        folderLabel = if (modFolderName != null) "Save Into Mod" else "Save To Mod Folder",
+        zipLabel = "下载 Zip",
+        folderLabel = if (modFolderName != null) "存进模组" else "存进模组文件夹",
         onPlayTest = null
     )
     FunkinEditorShell(title = "背景编辑器", accent = accent, menus = menus, windows = windows, panels = panels, modifier = Modifier.fillMaxSize(), exportMenu = exportSpec) {

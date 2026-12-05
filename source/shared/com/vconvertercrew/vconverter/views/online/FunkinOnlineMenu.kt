@@ -99,8 +99,8 @@ class OnlineActions(
 private enum class OnlinePage(val title: String) {
     HUB("在线"),
     MODS("模组画廊"),
-    ROOMS("Public Rooms"),
-    SHARE("Share a Mod"),
+    ROOMS("公开房间"),
+    SHARE("分享模组"),
     NEWS("新闻")
 }
 
@@ -131,7 +131,7 @@ private object Colors {
 }
 
 private val sorts = listOf("new" to "最新", "downloads" to "Most Downloaded", "title" to "A to Z")
-private val roomKinds = listOf<Pair<String?, String>>(null to "All", "chart" to "谱面编辑器", "character" to "人物编辑器", "stage" to "背景编辑器", "week" to "周目编辑器")
+private val roomKinds = listOf<Pair<String?, String>>(null to "全部", "chart" to "谱面编辑器", "character" to "人物编辑器", "stage" to "背景编辑器", "week" to "周目编辑器")
 private val roomIcons = mapOf("chart" to "bf", "character" to "pico", "stage" to "spooky", "week" to "dad")
 private const val NO_SERVER = "No V-Converter server answered. Check your internet connection and choose Retry, or type a server address in Options, then Preferences, then Online Server."
 private const val MAX_CHARS = 26
@@ -154,14 +154,14 @@ private fun label(text: String): String = if (text.length <= MAX_CHARS) text els
 private fun hubItems(state: OnlineState, go: (OnlinePage) -> Unit): List<OnlineItem> {
     val online = com.vconvertercrew.vconverter.tools.online.Online
     val server = when {
-        state.configured -> (if (online.isAutomatic) "Server (automatic): " else "Server: ") + online.activeUrl
-        AutoServer.searching -> "Looking for a server..."
+        state.configured -> (if (online.isAutomatic) "服务器（自动）： " else "服务器： ") + online.activeUrl
+        AutoServer.searching -> "正在查找服务器…"
         else -> NO_SERVER
     }
     return listOf(
         OnlineItem("模组画廊", "bf", Colors.mods, listOf("MOD GALLERY", "Find mods people shared on the server and download them.", server), accept = { go(OnlinePage.MODS) }),
-        OnlineItem("Public Rooms", "gf", Colors.rooms, listOf("PUBLIC ROOMS", "加入别人公开列出的多人编辑房间，一起编辑。", server), accept = { go(OnlinePage.ROOMS) }),
-        OnlineItem("Share a Mod", "pico", Colors.share, listOf("SHARE A MOD", "Upload a mod .zip to the gallery so others can download it.", server), accept = { go(OnlinePage.SHARE) }),
+        OnlineItem("公开房间", "gf", Colors.rooms, listOf("PUBLIC ROOMS", "加入别人公开列出的多人编辑房间，一起编辑。", server), accept = { go(OnlinePage.ROOMS) }),
+        OnlineItem("分享模组", "pico", Colors.share, listOf("分享模组", "上传模组 .zip 到画廊，其他人就能下载。", server), accept = { go(OnlinePage.SHARE) }),
         OnlineItem("新闻", "dad", Colors.news, listOf("NEWS", "V-Converter 的新版本和服务器公告。", server), accept = { go(OnlinePage.NEWS) })
     )
 }
@@ -169,16 +169,16 @@ private fun hubItems(state: OnlineState, go: (OnlinePage) -> Unit): List<OnlineI
 private fun modItems(state: OnlineState, actions: OnlineActions): List<OnlineItem> {
     val list = ArrayList<OnlineItem>()
     list += OnlineItem(
-        "Search: " + state.query.ifBlank { "Everything" }, "face", Colors.mods,
-        listOf("SEARCH", "Press ENTER to type what you are looking for."),
+        "搜索： " + state.query.ifBlank { "全部内容" }, "face", Colors.mods,
+        listOf("SEARCH", "按 ENTER 输入你要找的东西。"),
         edit = OnlineEdit("搜索模组", state.query, "Title, author or tag") {
             state.query = it
             state.search()
         }
     )
     list += OnlineItem(
-        "Engine: " + (state.engine?.label ?: "All"), "face", Colors.mods,
-        listOf("ENGINE", "< ${state.engine?.label ?: "All engines"} >", "LEFT and RIGHT change it."),
+        "引擎： " + (state.engine?.label ?: "全部"), "face", Colors.mods,
+        listOf("ENGINE", "< ${state.engine?.label ?: "All engines"} >", "左右键切换。"),
         cycle = { by ->
             state.engine = (listOf<ModEngine?>(null) + ModEngine.entries).cycled(state.engine, by)
             state.search()
@@ -186,8 +186,8 @@ private fun modItems(state: OnlineState, actions: OnlineActions): List<OnlineIte
     )
     val sortLabel = sorts.firstOrNull { it.first == state.sort }?.second ?: "最新"
     list += OnlineItem(
-        "Sort: $sortLabel", "face", Colors.mods,
-        listOf("SORT", "< $sortLabel >", "LEFT and RIGHT change it."),
+        "排序：$sortLabel", "face", Colors.mods,
+        listOf("SORT", "< $sortLabel >", "左右键切换。"),
         cycle = { by ->
             state.sort = sorts.map { it.first }.cycled(state.sort, by)
             state.search()
@@ -195,8 +195,8 @@ private fun modItems(state: OnlineState, actions: OnlineActions): List<OnlineIte
     )
     val page = state.page
     when {
-        page == null && state.loading -> list += OnlineItem("Loading...", "face", Colors.grey, listOf("LOADING", "Asking the server for mods."))
-        page != null && page.mods.isEmpty() -> list += OnlineItem("No mods found", "face", Colors.grey, listOf("NO MODS", "Nothing matches this search yet."))
+        page == null && state.loading -> list += OnlineItem("载入中…", "face", Colors.grey, listOf("LOADING", "正在向服务器要模组。"))
+        page != null && page.mods.isEmpty() -> list += OnlineItem("没找到模组", "face", Colors.grey, listOf("暂无模组", "还没有匹配这个搜索的内容。"))
     }
     page?.mods?.forEach { mod ->
         val seed = pick(mod.id)
@@ -212,25 +212,25 @@ private fun modItems(state: OnlineState, actions: OnlineActions): List<OnlineIte
                 "${mod.downloads} DOWNLOAD(S) · ${mod.createdAt.take(10)}",
                 mod.description.takeIf { it.isNotBlank() }?.take(220),
                 mod.tags.takeIf { it.isNotEmpty() }?.joinToString("  ") { "#$it" },
-                if (downloading) "DOWNLOADING ${(state.progress * 100).roundToInt()}%" else "ENTER: DOWNLOAD"
+                if (downloading) "DOWNLOADING ${(state.progress * 100).roundToInt()}%" else "ENTER：下载"
             ),
             accept = { if (state.downloading == null) actions.download(mod) }
         )
     }
     if (page != null && page.pages > 1) {
         val info = listOf("PAGE ${state.pageNumber} OF ${page.pages}", "${page.total} MOD(S)")
-        if (state.pageNumber > 1) list += OnlineItem("Previous Page", "face", Colors.mods, info, accept = { state.search(state.pageNumber - 1) })
-        if (state.pageNumber < page.pages) list += OnlineItem("Next Page", "face", Colors.mods, info, accept = { state.search(state.pageNumber + 1) })
+        if (state.pageNumber > 1) list += OnlineItem("上一页", "face", Colors.mods, info, accept = { state.search(state.pageNumber - 1) })
+        if (state.pageNumber < page.pages) list += OnlineItem("下一页", "face", Colors.mods, info, accept = { state.search(state.pageNumber + 1) })
     }
     return list
 }
 
 private fun roomItems(state: OnlineState, actions: OnlineActions): List<OnlineItem> {
     val list = ArrayList<OnlineItem>()
-    val kindLabel = roomKinds.firstOrNull { it.first == state.roomKind }?.second ?: "All"
+    val kindLabel = roomKinds.firstOrNull { it.first == state.roomKind }?.second ?: "全部"
     list += OnlineItem(
-        "Editor: $kindLabel", "face", Colors.rooms,
-        listOf("EDITOR", "< $kindLabel >", "LEFT and RIGHT change it."),
+        "编辑器：$kindLabel", "face", Colors.rooms,
+        listOf("EDITOR", "< $kindLabel >", "左右键切换。"),
         cycle = { by ->
             state.roomKind = roomKinds.map { it.first }.cycled(state.roomKind, by)
             state.refreshRooms()
@@ -242,7 +242,7 @@ private fun roomItems(state: OnlineState, actions: OnlineActions): List<OnlineIt
         accept = { state.refreshRooms() }
     )
     val rooms = state.rooms
-    if (rooms != null && rooms.isEmpty()) list += OnlineItem("No rooms right now", "face", Colors.grey, listOf("NO ROOMS", "Start one from any editor's Multieditor card."))
+    if (rooms != null && rooms.isEmpty()) list += OnlineItem("现在没有房间", "face", Colors.grey, listOf("暂无房间", "在任意编辑器的 Multieditor 卡片里开一个房间。"))
     rooms?.forEach { room ->
         list += OnlineItem(
             label(room.title.ifBlank { room.code }),
@@ -251,10 +251,10 @@ private fun roomItems(state: OnlineState, actions: OnlineActions): List<OnlineIt
             listOfNotNull(
                 room.title.ifBlank { room.code }.uppercase(),
                 roomKinds.firstOrNull { it.first == room.kind }?.second?.uppercase(),
-                room.host.takeIf { it.isNotBlank() }?.let { "HOST: $it" },
+                room.host.takeIf { it.isNotBlank() }?.let { "房主：$it" },
                 "${room.peers.size} EDITING · ${room.code}",
                 room.peers.takeIf { it.isNotEmpty() }?.joinToString { it.name },
-                "ENTER: JOIN"
+                "ENTER：加入"
             ),
             accept = { actions.join(room) }
         )
@@ -266,13 +266,13 @@ private fun newsItems(state: OnlineState, actions: OnlineActions): List<OnlineIt
     val list = ArrayList<OnlineItem>()
     val version = state.version
     when {
-        version == null && state.newsLoading -> list += OnlineItem("Loading...", "face", Colors.grey, listOf("LOADING", "Asking the server for news."))
+        version == null && state.newsLoading -> list += OnlineItem("载入中…", "face", Colors.grey, listOf("LOADING", "正在向服务器要公告。"))
         version != null && version.updateAvailable -> list += OnlineItem(
             "Update ${version.latest}", "bf", Colors.news,
-            listOfNotNull("VERSION ${version.latest} IS OUT", "你现在是 ${version.current}。", version.notes.takeIf { it.isNotBlank() }?.take(400), "ENTER: DOWNLOAD"),
+            listOfNotNull("VERSION ${version.latest} IS OUT", "你现在是 ${version.current}。", version.notes.takeIf { it.isNotBlank() }?.take(400), "ENTER：下载"),
             accept = { (version.url.ifBlank { version.page }).takeIf { it.isNotBlank() }?.let(actions.openLink) }
         )
-        version?.latest != null -> list += OnlineItem("Up to date", "bf", Colors.news, listOf("UP TO DATE", "You have the latest version (${version?.current})."))
+        version?.latest != null -> list += OnlineItem("已是最新", "bf", Colors.news, listOf("已是最新", "You have the latest version (${version?.current})."))
     }
     state.announcements.forEach { news ->
         val warning = news.level == "warning"
@@ -280,12 +280,12 @@ private fun newsItems(state: OnlineState, actions: OnlineActions): List<OnlineIt
             label(news.title),
             if (warning) "spirit" else "gf",
             if (warning) Colors.warning else Colors.variety[pick(news.title) % Colors.variety.size],
-            listOfNotNull(news.title.uppercase(), news.body.takeIf { it.isNotBlank() }?.take(400), news.url.takeIf { it.isNotBlank() }?.let { "ENTER: OPEN THE LINK" }),
+            listOfNotNull(news.title.uppercase(), news.body.takeIf { it.isNotBlank() }?.take(400), news.url.takeIf { it.isNotBlank() }?.let { "ENTER：打开链接" }),
             accept = { news.url.takeIf { it.isNotBlank() }?.let(actions.openLink) }
         )
     }
-    if (state.announcements.isEmpty() && version != null) list += OnlineItem("No announcements", "face", Colors.grey, listOf("NO ANNOUNCEMENTS", "Nothing new right now."))
-    list += OnlineItem(if (state.newsLoading) "Checking..." else "Check Again", "face", Colors.news, listOf("CHECK AGAIN", "Ask the server for news again."), accept = { state.refreshNews() })
+    if (state.announcements.isEmpty() && version != null) list += OnlineItem("没有公告", "face", Colors.grey, listOf("暂无公告", "现在没有新内容。"))
+    list += OnlineItem(if (state.newsLoading) "检查中…" else "重新检查", "face", Colors.news, listOf("重新检查", "再向服务器要一次公告。"), accept = { state.refreshNews() })
     return list
 }
 
@@ -299,28 +299,28 @@ private fun shareItems(state: OnlineState, actions: OnlineActions): List<OnlineI
     )
     fun field(name: String, value: String, hint: String, set: (String) -> Unit) {
         list += OnlineItem(
-            "$name: " + value.ifBlank { "-" }, "face", Colors.share,
-            listOf(name.uppercase(), value.ifBlank { hint }, "ENTER: TYPE IT"),
+            "$name： " + value.ifBlank { "-" }, "face", Colors.share,
+            listOf(name.uppercase(), value.ifBlank { hint }, "ENTER：输入"),
             edit = OnlineEdit(name, value, hint, set)
         )
     }
     field("标题", state.title, "The mod's name") { state.title = it }
     field("描述", state.description, "What is in the mod") { state.description = it }
     field("作者", state.author, "Who made it") { state.author = it }
-    field("Tags", state.tags, "Comma separated") { state.tags = it }
+    field("标签", state.tags, "用逗号分隔") { state.tags = it }
     list += OnlineItem(
-        "Engine: " + state.uploadEngine.label, "face", Colors.share,
-        listOf("ENGINE", "< ${state.uploadEngine.label} >", "LEFT and RIGHT change it."),
+        "引擎： " + state.uploadEngine.label, "face", Colors.share,
+        listOf("ENGINE", "< ${state.uploadEngine.label} >", "左右键切换。"),
         cycle = { by -> state.uploadEngine = ModEngine.entries.cycled(state.uploadEngine, by) }
     )
     list += OnlineItem(
         if (state.uploading) "Uploading..." else "上传", "bf", Colors.share,
-        listOf("UPLOAD", "Send the mod to the gallery."),
+        listOf("UPLOAD", "把这个模组发到画廊。"),
         accept = { state.upload() }
     )
     state.uploaded?.let { done ->
         list += OnlineItem(
-            "Remove It", "face", Colors.warning,
+            "移除", "face", Colors.warning,
             listOf("\"${done.mod.title}\" IS IN THE GALLERY", "MOD ID: ${done.mod.id}", "DELETE KEY: ${done.deleteToken}", done.mod.downloadUrl, "保管好删除密钥：以后只能靠它才能删掉这个模组。", "ENTER: REMOVE IT"),
             accept = { state.deleteUploaded() }
         )
@@ -329,8 +329,8 @@ private fun shareItems(state: OnlineState, actions: OnlineActions): List<OnlineI
 }
 
 private fun notConfigured(retry: () -> Unit): List<OnlineItem> =
-    if (AutoServer.searching) listOf(OnlineItem("Connecting...", "face", Colors.grey, listOf("CONNECTING", "Looking for a V-Converter server.")))
-    else listOf(OnlineItem("No server online", "face", Colors.grey, listOf("NO SERVER", NO_SERVER, "ENTER: RETRY"), accept = retry))
+    if (AutoServer.searching) listOf(OnlineItem("连接中…", "face", Colors.grey, listOf("CONNECTING", "正在查找 V-Converter 服务器。")))
+    else listOf(OnlineItem("没有服务器在线", "face", Colors.grey, listOf("没有服务器", NO_SERVER, "ENTER：重试"), accept = retry))
 
 @Composable
 fun FunkinOnlineMenu(

@@ -14,7 +14,7 @@ class PsychChartException(message: String, cause: Throwable? = null) : Exception
 object PsychChartParser {
     const val DEFAULT_BPM = 100.0
 
-    private val legacyNoteTypes = listOf("", "Alt Animation", "Hey!", "Hurt Note", "GF Sing", "No Animation")
+    private val legacyNoteTypes = listOf("", "替换动画", "Hey!", "Hurt Note", "GF Sing", "No Animation")
 
     fun parse(raw: String): PsychSong {
         val root = try {
@@ -120,7 +120,7 @@ object PsychChartParser {
     private fun noteType(raw: Any?): String = when (raw) {
         null -> ""
         is String -> raw
-        is Boolean -> if (raw) "Alt Animation" else ""
+        is Boolean -> if (raw) "替换动画" else ""
         is Number -> legacyNoteTypes.getOrElse(raw.toInt()) { "" }
         else -> ""
     }

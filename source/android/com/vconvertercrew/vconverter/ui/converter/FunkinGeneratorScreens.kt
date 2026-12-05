@@ -70,8 +70,8 @@ fun FunkinModGenerator(
     val (text, error) = status(viewModel)
     val current = viewModel.spec()
     val spec = ConverterMenuSpec(
-        title = "New Mod",
-        direction = "V-Slice mod folder",
+        title = "新建模组",
+        direction = "V-Slice 模组文件夹",
         accent = GeneratorMenus.modAccent,
         rows = emptyList(),
         busy = viewModel.busy,
@@ -87,24 +87,24 @@ fun FunkinModGenerator(
         onConvert = { viewModel.generate() },
         onSaveZip = zip,
         onSaveFolder = onSave,
-        zipLabel = "Download Zip",
-        folderLabel = if (modFolderName != null) "Save Into Mod" else "Save To Mod Folder",
+        zipLabel = "下载 Zip",
+        folderLabel = if (modFolderName != null) "存进模组" else "存进模组文件夹",
         options = GeneratorMenus.modOptions({ viewModel.spec() }, { change -> viewModel.edit(change) }),
         onBack = onBack,
         addLabel = null,
         convertLabel = "生成",
-        convertAgainLabel = "Generate Again",
-        convertHint = "Makes _polymod_meta.json, the folders and the starter script.",
-        busyLabel = "Generating...",
-        optionsLabel = "Mod Info",
-        optionsHint = "Title, authors, version, homepage, license and the starter module.",
+        convertAgainLabel = "重新生成",
+        convertHint = "生成 _polymod_meta.json、目录结构和起始脚本。",
+        busyLabel = "生成中…",
+        optionsLabel = "模组信息",
+        optionsHint = "标题、作者、版本、主页、许可证和起始模块。",
         extraItems = buildList {
-            add(MenuOption.Action("Pick Icon", "A 150×150 .png that becomes _polymod_icon.png.") { runCatching { iconPicker.launch(arrayOf("image/png")) } })
-            if (current.icon != null) add(MenuOption.Action("Remove Icon", "Generates the mod without an icon.") { viewModel.icon = null })
+            add(MenuOption.Action("选择图标", "一张 150×150 的 .png，会变成 _polymod_icon.png。") { runCatching { iconPicker.launch(arrayOf("image/png")) } })
+            if (current.icon != null) add(MenuOption.Action("移除图标", "生成模组时不带图标。") { viewModel.icon = null })
         },
-        countLabel = "V-SLICE MOD",
+        countLabel = "V-SLICE 模组",
         infoLines = GeneratorMenus.modSummary(current),
-        backHint = "Goes back to the generator menu."
+        backHint = "返回生成器菜单。"
     )
     FunkinConverterMenu(spec, art, FunkinStripColors, overlay = overlay)
 }
@@ -122,8 +122,8 @@ fun FunkinScriptGenerator(
     val (text, error) = status(viewModel)
     val current = viewModel.form()
     val spec = ConverterMenuSpec(
-        title = "New Script",
-        direction = "V-Slice .hxc class",
+        title = "新建脚本",
+        direction = "V-Slice 的 .hxc 类",
         accent = GeneratorMenus.scriptAccent,
         rows = emptyList(),
         busy = viewModel.busy,
@@ -139,21 +139,21 @@ fun FunkinScriptGenerator(
         onConvert = { viewModel.generate() },
         onSaveZip = zip,
         onSaveFolder = onSave,
-        zipLabel = "Download Zip",
-        folderLabel = if (modFolderName != null) "Save Into Mod" else "Save To Mod Folder",
+        zipLabel = "下载 Zip",
+        folderLabel = if (modFolderName != null) "存进模组" else "存进模组文件夹",
         options = GeneratorMenus.scriptOptions({ viewModel.form() }, { change -> viewModel.edit(change) }),
         onBack = onBack,
         addLabel = null,
         convertLabel = "生成",
-        convertAgainLabel = "Generate Again",
+        convertAgainLabel = "重新生成",
         convertHint = "Writes the .hxc class into scripts/${current.kind.folder}/.",
-        busyLabel = "Generating...",
-        optionsLabel = "Script Setup",
-        optionsHint = "Type, id, class name and the callbacks it overrides.",
-        countLabel = current.kind.label.uppercase() + " SCRIPT",
+        busyLabel = "生成中…",
+        optionsLabel = "脚本设置",
+        optionsHint = "类型、id、类名，以及它覆写的回调。",
+        countLabel = current.kind.label.uppercase() + " 脚本",
         infoLines = GeneratorMenus.scriptSummary(current),
         code = viewModel.output?.preview,
-        backHint = "Goes back to the generator menu."
+        backHint = "返回生成器菜单。"
     )
     FunkinConverterMenu(spec, art, FunkinStripColors, overlay = overlay)
 }

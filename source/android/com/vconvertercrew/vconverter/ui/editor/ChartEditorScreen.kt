@@ -142,7 +142,7 @@ class ChartEditorViewModel(application: Application) : BaseConverterViewModel(ap
                 val track = withContext(Dispatchers.IO) {
                     val name = DocumentIO.displayName(context, uri)
                     val ext = name.substringAfterLast('.', "").lowercase()
-                    require(ext in setOf("ogg", "mp3", "wav")) { "$name is not an .ogg, .mp3 or .wav file." }
+                    require(ext in setOf("ogg", "mp3", "wav")) { "$name 不是 .ogg、.mp3 或 .wav 文件。" }
                     EditorAudio(roleName(role) + "." + ext, DocumentIO.readBytes(context, uri))
                 }
                 useAudio(audio.filterNot { ChartBundle.role(it, editor.document) == role } + track)
@@ -163,10 +163,10 @@ class ChartEditorViewModel(application: Application) : BaseConverterViewModel(ap
         val doc = editor.document
         val sfx = if (doc.variation.isEmpty()) "" else "-${doc.variation}"
         return when (role) {
-            AudioRole.INST -> "Inst$sfx"
+            AudioRole.INST -> "伴奏$sfx"
             AudioRole.PLAYER -> "Voices-${doc.meta.player}$sfx"
             AudioRole.OPPONENT -> "Voices-${doc.meta.opponent}$sfx"
-            AudioRole.VOICES -> "Voices$sfx"
+            AudioRole.VOICES -> "人声$sfx"
         }
     }
 
@@ -249,18 +249,18 @@ fun ChartEditorScreen(viewModel: ChartEditorViewModel, modFolderName: String?, o
     val windows = rememberEditorWindows()
     val menus = listOf(
         EditorMenu(
-            "File",
+            "文件",
             listOf(
-                EditorMenuItem.Action("New Song…") { windows.show("new") },
-                EditorMenuItem.Action("Open Chart…", enabled = !busy) { opener.launch(arrayOf("*/*")) },
+                EditorMenuItem.Action("新建歌曲…") { windows.show("new") },
+                EditorMenuItem.Action("打开谱面…", enabled = !busy) { opener.launch(arrayOf("*/*")) },
                 EditorMenuItem.Separator,
                 EditorMenuItem.Action("导出 ${viewModel.target.label}", enabled = !busy && true) {
                     viewModel.export()
                     windows.show("export")
                 },
-                EditorMenuItem.Action("Export & Save…") { windows.show("export") },
+                EditorMenuItem.Action("导出与保存…") { windows.show("export") },
                 EditorMenuItem.Separator,
-                EditorMenuItem.Action("Exit Editor") { onExit() }
+                EditorMenuItem.Action("退出编辑器") { onExit() }
             )
         ),
         ChartMenus.edit(editor),
@@ -268,10 +268,10 @@ fun ChartEditorScreen(viewModel: ChartEditorViewModel, modFolderName: String?, o
         ChartMenus.view(editor),
         EditorMenu("测试", listOf(EditorMenuItem.Action("PlayTest This Chart", enabled = launcher != null) { launcher?.chart(editor.document, viewModel.audio) })),
         EditorMenu(
-            "Help",
+            "帮助",
             listOf(
-                EditorMenuItem.Action("Controls…") { windows.show("help") },
-                EditorMenuItem.Action("Song Info…") { windows.show("info") }
+                EditorMenuItem.Action("操作说明…") { windows.show("help") },
+                EditorMenuItem.Action("歌曲信息…") { windows.show("info") }
             )
         )
     )
@@ -304,7 +304,7 @@ fun ChartEditorScreen(viewModel: ChartEditorViewModel, modFolderName: String?, o
                 windows.close("new")
             })
         },
-        EditorWindow("audio", "Audio Files", 420.dp) {
+        EditorWindow("audio", "音频文件", 420.dp) {
             AssetPicker("伴奏", viewModel.audioFor(AudioRole.INST)?.name, accent, audioTypes, { viewModel.pickAudio(it, AudioRole.INST) }, { viewModel.clearAudio(AudioRole.INST) }, enabled = !busy)
             ChoiceChips(
                 options = listOf(false, true),
@@ -325,7 +325,7 @@ fun ChartEditorScreen(viewModel: ChartEditorViewModel, modFolderName: String?, o
         EditorWindow("metadata", "元数据") { SongInfoPanel(editor) },
         EditorWindow("difficulty", "难度") { DifficultyPanel(editor) },
         EditorWindow("timing", "时机") { TimingPanel(editor) },
-        EditorWindow("selection", "Note & Event Data") { SelectionPanel(editor) },
+        EditorWindow("selection", "音符与事件数据") { SelectionPanel(editor) },
         EditorWindow("live", "多人编辑") { com.vconvertercrew.vconverter.views.editor.LiveSessionPanel(viewModel.live, cursor = editor.position to editor.difficulty) },
         EditorWindow("export", "导出", 420.dp) {
             SectionTitle("导出格式", accent, 1)
@@ -339,9 +339,9 @@ fun ChartEditorScreen(viewModel: ChartEditorViewModel, modFolderName: String?, o
             )
             Text(
                 when (viewModel.target) {
-                    ExportTarget.VSLICE -> "data/songs/<id>/ metadata + chart, audio in songs/<id>/."
-                    ExportTarget.PSYCH -> "data/<id>/ charts + events.json, audio in songs/<id>/."
-                    ExportTarget.CODENAME -> "songs/<id>/ meta.json, charts/ and song/ audio."
+                    ExportTarget.VSLICE -> "data/songs/<id>/ 放元数据和谱面，音频放 songs/<id>/。"
+                    ExportTarget.PSYCH -> "data/<id>/ 放谱面和 events.json，音频放 songs/<id>/。"
+                    ExportTarget.CODENAME -> "songs/<id>/ 放 meta.json、charts/ 和 song/ 音频。"
                 },
                 color = Funkin.Muted
             )
@@ -358,7 +358,7 @@ fun ChartEditorScreen(viewModel: ChartEditorViewModel, modFolderName: String?, o
                 buttonIcon = R.drawable.ic_magic
             )
         },
-        EditorWindow("help", "Controls") { EditorHelpText("Tap the lanes to place notes and tap a note to select it. Use the menus at the top: File opens, creates and exports, Edit undoes and changes the selection, View changes what you see, and Window shows or hides these boxes. Drag a box by its title to move it.") }
+        EditorWindow("help", "操作说明") { EditorHelpText("Tap the lanes to place notes and tap a note to select it. Use the menus at the top: File opens, creates and exports, Edit undoes and changes the selection, View changes what you see, and Window shows or hides these boxes. Drag a box by its title to move it.") }
     )
     val exportZip = com.vconvertercrew.vconverter.ui.components.rememberDownloader(viewModel)
     val exportSpec = com.vconvertercrew.vconverter.views.editor.ExportMenuSpec(
@@ -373,8 +373,8 @@ fun ChartEditorScreen(viewModel: ChartEditorViewModel, modFolderName: String?, o
         onExport = viewModel::export,
         onSaveZip = exportZip,
         onSaveFolder = onSave,
-        zipLabel = "Download Zip",
-        folderLabel = if (modFolderName != null) "Save Into Mod" else "Save To Mod Folder",
+        zipLabel = "下载 Zip",
+        folderLabel = if (modFolderName != null) "存进模组" else "存进模组文件夹",
         onPlayTest = launcher?.let { l -> { l.chart(editor.document, viewModel.audio) } }
     )
     FunkinEditorShell(title = "谱面编辑器", accent = accent, menus = menus, windows = windows, panels = panels, modifier = Modifier.fillMaxSize(), exportMenu = exportSpec, showMenuBar = false) {

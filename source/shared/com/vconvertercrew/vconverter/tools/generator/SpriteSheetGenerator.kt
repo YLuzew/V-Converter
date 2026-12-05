@@ -295,7 +295,7 @@ object SpriteSheetGenerator {
 
     fun pack(animations: List<SheetAnimation>, options: PackOptions = PackOptions()): PackResult {
         val named = frameNames(animations)
-        if (named.isEmpty()) throw PackException("Add some frames first.")
+        if (named.isEmpty()) throw PackException("先添加一些帧。")
         val padding = options.padding.coerceIn(0, 64)
         val pieces = ArrayList<Piece>()
         val byHash = HashMap<Int, MutableList<Piece>>()
@@ -365,7 +365,7 @@ object SpriteSheetGenerator {
 
     fun describe(animations: List<SheetAnimation>, imagePath: String, trim: Boolean = true): PackResult {
         val named = frameNames(animations)
-        if (named.isEmpty()) throw PackException("Add some frames first.")
+        if (named.isEmpty()) throw PackException("先添加一些帧。")
         if (named.map { it.second.source.id }.distinct().size != 1) throw PackException("Keeping the original sheet works only when every frame comes from the same image.")
         val frames = named.map { (name, frame) ->
             val box = content(frame, trim)

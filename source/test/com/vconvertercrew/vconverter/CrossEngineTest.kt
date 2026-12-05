@@ -105,7 +105,7 @@ class CrossEngineTest {
         val parsed = PsychChartParser.parse(file.json)
         val notes = parsed.sections.flatMap { it.notes }
         assertEquals(3, notes.size)
-        assertTrue(notes.any { it.type == "Alt Animation" })
+        assertTrue(notes.any { it.type == "替换动画" })
         assertTrue(notes.any { it.type == "Hurt Note" })
         assertTrue(parsed.sections.first().mustHit)
         assertTrue(parsed.events.any { it.name == "Add Camera Zoom" })

@@ -193,7 +193,7 @@ enum class Tab(
     STAGES("背景", R.drawable.ic_tab_stage, Funkin.Up, "背景", "背景布局、摄像机和编辑器物件。", "把 V-Slice 背景转成 Psych 背景编辑器文件。", "把背景 XML 的精灵、方框和人物位置转成 V-Slice 物件。"),
     WEEKS("周目", R.drawable.ic_tab_week, Funkin.Right, "周目", "把故事周目转成带菜单物件的 V-Slice 关卡。", "把 V-Slice 关卡转成 Psych 周目和菜单人物。", "把周目 XML 和菜单人物转成 V-Slice 关卡。"),
     SCRIPTS("脚本", R.drawable.ic_tab_script, Funkin.Lavender, "脚本", "把 Lua 和 HScript 转成 V-Slice 模块。", ".hxc 脚本转成 Psych HScript（.hx）。", "把 Codename HScript（.hx）转成 V-Slice 模块和歌曲事件。"),
-    NOTESTYLES("音符", R.drawable.ic_tab_notestyle, Funkin.Pink, "音符样式", "Psych note skins and splashes into V-Slice note styles with hold strips.", "V-Slice note styles into Psych note skins and splash configs.", "Codename note sheets and splash XMLs into V-Slice note styles.");
+    NOTESTYLES("音符", R.drawable.ic_tab_notestyle, Funkin.Pink, "音符样式", "把 Psych 的音符皮肤和打击图转成 V-Slice 的音符样式，含长条。", "把 V-Slice 的音符样式转成 Psych 的音符皮肤和打击图配置。", "把 Codename 的音符图集和打击图 XML 转成 V-Slice 的音符样式。");
 
     fun describe(direction: Direction): String = when (direction) {
         Direction.PSYCH_TO_VSLICE -> description
@@ -295,13 +295,13 @@ enum class GenTab(
     override val title: String,
     override val description: String
 ) : AppTab {
-    MOD("模组", R.drawable.ic_tab_mod, Funkin.Pink, "New mod", "A ready V-Slice mod folder with metadata and icon."),
-    SONG("谱子", R.drawable.ic_tab_chart, Funkin.Down, "谱面编辑器", "Start a song or open any chart, then place notes, events and BPM changes to the music."),
-    CHARACTER("Char", R.drawable.ic_tab_character, Funkin.Left, "人物编辑器", "Open any character or a spritesheet, then preview the animations and fix offsets, camera and scale."),
-    STAGE("背景", R.drawable.ic_tab_stage, Funkin.Up, "背景编辑器", "Open any stage or start from your images, then place props and characters with the game camera in view."),
-    WEEK("周目", R.drawable.ic_tab_week, Funkin.Right, "周目编辑器", "Open any week or start a new one, then lay out the story menu, its songs and how it unlocks."),
-    XML("XML", R.drawable.ic_tab_character, Funkin.Lavender, "XML 编辑器", "Turn .png frames into a spritesheet with its Sparrow .xml, or make the .xml for one image that already holds every frame."),
-    SCRIPT("脚本", R.drawable.ic_tab_script, Funkin.Lavender, "New script", "Ready-to-edit .hxc classes for V-Slice.")
+    MOD("模组", R.drawable.ic_tab_mod, Funkin.Pink, "新建模组", "生成一个带元数据和图标的 V-Slice 模组文件夹。"),
+    SONG("谱子", R.drawable.ic_tab_chart, Funkin.Down, "谱面编辑器", "新建一首歌或打开任意谱面，然后对着音乐摆音符、事件和 BPM 变化。"),
+    CHARACTER("Char", R.drawable.ic_tab_character, Funkin.Left, "人物编辑器", "打开任意角色或图集，预览动画并调整偏移、镜头和缩放。"),
+    STAGE("背景", R.drawable.ic_tab_stage, Funkin.Up, "背景编辑器", "打开任意舞台，或者从自己的图开始，在游戏镜头视野里摆道具和角色。"),
+    WEEK("周目", R.drawable.ic_tab_week, Funkin.Right, "周目编辑器", "打开任意周目或新建一个，然后排好故事菜单、里面的歌曲以及解锁方式。"),
+    XML("XML", R.drawable.ic_tab_character, Funkin.Lavender, "XML 编辑器", "把 .png 帧合成图集和对应的 Sparrow .xml，或者为一张已经包含所有帧的图生成 .xml。"),
+    SCRIPT("脚本", R.drawable.ic_tab_script, Funkin.Lavender, "新建脚本", "可直接编辑的 V-Slice .hxc 类。")
 }
 
 private const val MENU_NONE = ""

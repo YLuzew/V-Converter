@@ -73,7 +73,7 @@ object CharacterExport {
     fun build(document: CharacterDocument, target: ExportTarget, image: ByteArray?, xml: String?): ConvertedOutput {
         require(document.id.isNotBlank()) { "输入人物 ID。" }
         val animations = document.animations.filter { it.name.isNotBlank() && it.prefix.isNotBlank() }
-        require(animations.isNotEmpty()) { "Give at least one animation a name and a prefix." }
+        require(animations.isNotEmpty()) { "至少给一个动画填名字和前缀。" }
         val duplicate = animations.groupBy { it.name }.entries.firstOrNull { it.value.size > 1 }?.key
         require(duplicate == null) { "The animation \"$duplicate\" is used more than once." }
 
@@ -112,7 +112,7 @@ object CharacterExport {
         val missing = listOf("idle", "singLEFT", "singDOWN", "singUP", "singRIGHT")
             .filter { it !in names && !(it == "idle" && "danceLeft" in names && "danceRight" in names) }
         if (missing.isNotEmpty()) report.warn("Missing common animations: ${missing.joinToString()}.")
-        if (image == null || xml == null) report.warn("No spritesheet loaded: add images/$assetPath.png and .xml yourself.")
+        if (image == null || xml == null) report.warn("没有载入图集：请自己加上 images/$assetPath.png 和 .xml。")
         return ConvertedOutput(files, report.build())
     }
 

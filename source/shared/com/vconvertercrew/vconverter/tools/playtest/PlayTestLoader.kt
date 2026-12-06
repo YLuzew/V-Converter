@@ -22,7 +22,7 @@ import com.vconvertercrew.vconverter.platform.InputStream
 
 class MemoryModFiles(private val files: Map<String, ByteArray>) : ModFiles {
     override val paths: List<String> = files.keys.sorted()
-    override fun open(path: String): InputStream = ByteArrayInputStream(files[path] ?: throw IllegalArgumentException("Missing $path"))
+    override fun open(path: String): InputStream = ByteArrayInputStream(files[path] ?: throw IllegalArgumentException("缺少 $path"))
     override fun size(path: String): Long = files[path]?.size?.toLong() ?: 0L
 }
 

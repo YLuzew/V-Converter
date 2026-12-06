@@ -291,7 +291,7 @@ object NmvConverters {
             "nmv" to "fpsplus" -> FpsTargetConverter(NmvSourceConverter(PsychPassConverter(tab)))
             "vslice" to "fpsplus" -> FpsTargetConverter(vsliceToPsych())
             "codename" to "fpsplus" -> FpsTargetConverter(codenameToPsych())
-            else -> throw IllegalArgumentException("No converter from $from to $to")
+            else -> throw IllegalArgumentException("没有从 $from 到 $to 的转换器")
         }
     }
 }

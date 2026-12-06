@@ -12,7 +12,7 @@ object PsychEventIds {
         return if (id in vsliceEvents) "Psych$id" else id
     }
 
-    val scriptedEvents = listOf("Add Camera Zoom", "Alt Idle Animation", "Change Character", "Play Sound", "Screen Shake", "Set Property")
+    val scriptedEvents = listOf("添加镜头缩放", "替换待机动画", "切换角色", "播放音效", "屏幕震动", "设置属性")
 
     private fun compact(name: String): String = name.trim().lowercase().filter { it != ' ' && it != '_' && it != '-' }
 

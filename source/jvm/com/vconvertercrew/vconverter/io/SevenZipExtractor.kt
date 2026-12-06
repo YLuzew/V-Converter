@@ -90,8 +90,8 @@ object SevenZipExtractor {
             if (extractOperationResult != ExtractOperationResult.OK) {
                 val code = extractOperationResult.toString().uppercase()
                 failure = when {
-                    "PASSWORD" in code -> "This archive is password protected."
-                    "UNSUPPORTED" in code -> "This archive uses a compression method that is not supported."
+                    "PASSWORD" in code -> "这个压缩包有密码。"
+                    "UNSUPPORTED" in code -> "这个压缩包用了不支持的压缩方式。"
                     else -> "The archive is damaged (${code.lowercase()})."
                 }
                 throw SevenZipException(failure)

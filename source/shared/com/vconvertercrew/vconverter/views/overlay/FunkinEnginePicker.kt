@@ -325,7 +325,7 @@ private fun EngineColumns(
             column == 0 && !sourceOk(from) -> "${left[from].title} can't be converted from yet."
             column == 0 -> "Convert from ${left[from].title}. Press right or Enter to pick where it goes."
             pairOk(from, to) -> "${left[from].title} to ${right[to].title}. Press Enter to choose what to convert."
-            left[from].key == right[to].key -> "Pick a different engine on the right."
+            left[from].key == right[to].key -> "在右边选一个别的引擎。"
             else -> "${left[from].title} to ${right[to].title} isn't supported yet."
         }
         Text(

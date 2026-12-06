@@ -218,7 +218,7 @@ class LuaToFps(skipLines: Set<Int> = emptySet()) : LuaTranspiler(skipLines) {
         val result = transpile(source) ?: return FpsParts.empty(issues.toList())
         val methods = globalMethods().toSet()
         methods.filter { (it in PsychApi.callbacks || it in PsychApi.unsupportedCallbacks) && FpsCallbacks.lua(it) == null && it !in FpsCallbacks.internal }.forEach {
-            issue(0, "Psych callback '$it' has no FPS Plus event, so it never runs.")
+            issue(0, "Psych 的回调 '$it' 在 FPS Plus 里没有对应事件，不会执行。")
         }
         val resolved = FpsPsychApi.resolve(used.toSet())
         val stubs = mutableListOf<String>()
@@ -343,7 +343,7 @@ class LuaToFps(skipLines: Set<Int> = emptySet()) : LuaTranspiler(skipLines) {
             "defaultGirlfriendY" -> "gf.y"
             "altAnim" -> "false"
             else -> {
-                issue(line, "Unknown variable '$name' (not defined in this script) became null.")
+                issue(line, "未知变量 '$name'（这个脚本里没定义）已置空。")
                 "null"
             }
         }
@@ -501,7 +501,7 @@ object PsychHxToFps {
         listOf("createGlobalCallback", "createCallback", "addLuaScript", "addHScript", "openCustomSubstate", "startVideo", "setObjectOrder").forEach {
             if (Regex("(?<![\\w.])$it\\s*\\(").containsMatchIn(text)) issues += "$it() is Psych-only and does nothing in FPS Plus."
         }
-        if (Regex("(?<![\\w.])Type\\.").containsMatchIn(text)) issues += "Type.* is blocked in FPS Plus scripts; use ReflectUtil instead."
+        if (Regex("(?<![\\w.])Type\\.").containsMatchIn(text)) issues += "FPS Plus 脚本里禁用了 Type.*；请改用 ReflectUtil。"
         return text to issues
     }
 
@@ -550,7 +550,7 @@ object PsychHxToFps {
         }
         val defined = arity.keys.toSet()
         listOf("onSpawnNote", "onStartCountdown", "onMoveCamera", "onUpdateScore", "onEventPushed", "onGameOverConfirm", "onKeyPress", "onKeyRelease", "onGhostTap").forEach {
-            if (it in defined) issues += ScriptIssue(0, "Callback $it has no FPS Plus event, so it never runs.")
+            if (it in defined) issues += ScriptIssue(0, "回调 $it 在 FPS Plus 里没有对应事件，不会执行。")
         }
         val hooks = FpsCallbacks.hooks(arity.filterKeys { it in FpsCallbacks.order }, { it }, hx = true)
         if (hooks.values.flatten().any { it.contains("psychMissNote") }) methods += FpsCallbacks.missNote

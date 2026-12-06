@@ -53,7 +53,7 @@ object NmvFormats {
             song.put("format", "psych_v1")
             if (dropped > 0) warnings += "$dropped notes on extra lanes or keys were dropped (Psych has 2 lanes of 4 keys; this chart has $lanes lanes of $keys keys)."
         } else if (keys != 4) {
-            warnings += "The chart uses $keys keys; Psych only plays 4."
+            warnings += "这个谱面用了 $keys 个键；Psych 只玩 4 键。"
         }
         val skins = song.optJSONArray("arrowSkins")
         if (skins != null && (0 until skins.length()).any { skins.optString(it).let { s -> s.isNotEmpty() && s != "default" } }) {
@@ -79,7 +79,7 @@ object NmvFormats {
         if (!song.has("gfVersion") && song.has("player3")) song.put("gfVersion", song.optString("player3"))
         song.remove("player3")
         val skin = song.optString("arrowSkin")
-        if (skin.isNotEmpty() && !skin.equals("NOTE_assets", true)) warnings += "Psych arrow skin '$skin' is an image; NightmareVision uses noteskins (data/noteskins), so the default noteskin is used."
+        if (skin.isNotEmpty() && !skin.equals("NOTE_assets", true)) warnings += "Psych 的箭头皮肤 '$skin' 是一张图；NightmareVision 用的是 noteskins（data/noteskins），所以用了默认音符皮肤。"
         song.remove("arrowSkin")
         song.remove("splashSkin")
         if (folder != null && sanitize(song.optString("song")) != folder) song.put("song", folder)
@@ -105,7 +105,7 @@ object NmvFormats {
             root.put("healthbar_colors", JSONArray().put((c shr 16) and 0xFF).put((c shr 8) and 0xFF).put(c and 0xFF))
         }
         val warnings = mutableListOf<String>()
-        if (root.optBoolean("ghosts_enabled", false)) warnings += "Sing ghosts are NightmareVision-only."
+        if (root.optBoolean("ghosts_enabled", false)) warnings += "残影是 NightmareVision 专有的。"
         listOf("healthbar_colour", "dance_every", "scalableOffsets", "_editor_isPlayer", "gameover_character", "gameover_intial_sound", "gameover_loop_sound", "gameover_confirm_sound", "vslice_sustains", "ghosts_enabled").forEach { root.remove(it) }
         if (!root.has("healthbar_colors")) root.put("healthbar_colors", JSONArray().put(161).put(161).put(161))
         return NmvText(root.toString(2), warnings)
@@ -145,7 +145,7 @@ object NmvFormats {
         val asset = o.optString("asset")
         val animations = o.optJSONArray("animations") ?: JSONArray()
         val custom = o.optString("customInstance")
-        if (custom.isNotEmpty()) warnings += "Stage object '$id' is a NightmareVision $custom; it became a plain sprite."
+        if (custom.isNotEmpty()) warnings += "舞台对象 '$id' 是 NightmareVision 的 $custom，已变成普通贴图。"
         if (asset.contains(',')) warnings += "Stage object '$id' uses several atlases; only ${asset.substringBefore(',')} is kept."
         val out = JSONObject()
         out.put("type", if (asset.isEmpty()) "square" else if (animations.length() > 0) "animatedSprite" else "sprite")
@@ -227,7 +227,7 @@ object NmvFormats {
         out.put("zIndex", z)
         val filters = o.optInt("filters", PsychStageParser.FILTER_LOW_QUALITY or PsychStageParser.FILTER_HIGH_QUALITY)
         if (filters and PsychStageParser.FILTER_LOW_QUALITY == 0) out.put("highQuality", true)
-        if (filters and PsychStageParser.FILTER_HIGH_QUALITY == 0) warnings += "Stage object '$name' only shows in low quality in Psych; NightmareVision always shows it."
+        if (filters and PsychStageParser.FILTER_HIGH_QUALITY == 0) warnings += "舞台对象 '$name' 在 Psych 里只有低画质才显示；NightmareVision 一直显示。"
         val animations = o.optJSONArray("animations")
         if (animations != null && animations.length() > 0) {
             val first = o.optString("firstAnimation")

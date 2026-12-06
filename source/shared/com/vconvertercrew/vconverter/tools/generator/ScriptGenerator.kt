@@ -11,8 +11,8 @@ enum class ScriptKind(val label: String, val folder: String, val targetLabel: St
     SONG("歌曲", "songs", "歌曲 id"),
     STAGE("背景", "stages", "背景 ID"),
     CHARACTER("人物", "characters", "人物 ID"),
-    EVENT("Song event", "events", "事件 id"),
-    NOTE_KIND("Note kind", "notekinds", "音符类型 ID")
+    EVENT("歌曲事件", "events", "事件 id"),
+    NOTE_KIND("音符种类", "notekinds", "音符类型 ID")
 }
 
 enum class Callback(val method: String, val eventType: String, val label: String) {
@@ -23,12 +23,12 @@ enum class Callback(val method: String, val eventType: String, val label: String
     COUNTDOWN_START("onCountdownStart", "CountdownScriptEvent", "Countdown"),
     SONG_START("onSongStart", "ScriptEvent", "歌曲开始"),
     SONG_END("onSongEnd", "ScriptEvent", "歌曲结束"),
-    NOTE_INCOMING("onNoteIncoming", "NoteScriptEvent", "Note spawn"),
+    NOTE_INCOMING("onNoteIncoming", "NoteScriptEvent", "音符生成"),
     NOTE_HIT("onNoteHit", "HitNoteScriptEvent", "音符命中"),
     NOTE_MISS("onNoteMiss", "NoteScriptEvent", "音符失误"),
-    SONG_EVENT("onSongEvent", "SongEventScriptEvent", "Song event"),
+    SONG_EVENT("onSongEvent", "SongEventScriptEvent", "歌曲事件"),
     PAUSE("onPause", "PauseScriptEvent", "暂停"),
-    GAME_OVER("onGameOver", "ScriptEvent", "Game over"),
+    GAME_OVER("onGameOver", "ScriptEvent", "游戏结束"),
     DESTROY("onDestroy", "ScriptEvent", "Destroy")
 }
 

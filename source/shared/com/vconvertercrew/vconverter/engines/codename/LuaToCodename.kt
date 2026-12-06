@@ -238,7 +238,7 @@ class LuaToCodename(
                 "psychDefaults." + name.removePrefix("default").replaceFirstChar { it.lowercaseChar() }
             }
             else -> {
-                issue(line, "Unknown variable '$name' (not defined in this script) became null.")
+                issue(line, "未知变量 '$name'（这个脚本里没定义）已置空。")
                 "null"
             }
         }
@@ -1026,7 +1026,7 @@ class LuaToCodename(
                 val key = field.removePrefix("data.")
                 val mapped = PsychHxToCodename.options[key]
                 if (mapped == null) {
-                    issue(line, "ClientPrefs.$field has no Codename option.")
+                    issue(line, "ClientPrefs.$field 在 Codename 里没有对应选项。")
                     "null"
                 } else out(mapped)
             }
@@ -1047,7 +1047,7 @@ class LuaToCodename(
                 "loopSoundName" -> out("PlayState.instance.gameOverSong")
                 "endSoundName" -> out("PlayState.instance.retrySFX")
                 else -> {
-                    issue(line, "GameOverSubstate.$field is Psych-only.")
+                    issue(line, "GameOverSubstate.$field 是 Psych 专有的。")
                     "null"
                 }
             }
@@ -1057,7 +1057,7 @@ class LuaToCodename(
                     imports += full
                     out("${full.substringAfterLast('.')}.$field")
                 } else {
-                    issue(line, "Class '$full' is Psych-only.")
+                    issue(line, "类 '$full' 是 Psych 专有的。")
                     "null"
                 }
             }

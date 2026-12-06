@@ -133,8 +133,8 @@ object PsychToVSliceCharacter {
                 merged = true
             }
             if (merged) {
-                report.section("Game over", listOf("firstDeath, deathLoop and deathConfirm come from \"${source.gameOverId}\" (${deadImage}), placed where Psych's game over screen draws them."))
-                if (deadFirst == null) report.warn("Add the game over spritesheet XML ($deadImage) for an exact game over position.")
+                report.section("游戏结束", listOf("firstDeath, deathLoop and deathConfirm come from \"${source.gameOverId}\" (${deadImage}), placed where Psych's game over screen draws them."))
+                if (deadFirst == null) report.warn("加上游戏结束图集的 XML（$deadImage），游戏结束的位置才准。")
                 if (gameOver.scale != scale) report.warn("\"${source.gameOverId}\" has scale ${gameOver.scale} but V-Slice plays game over animations at the character's scale ($scale).")
             }
         }
@@ -271,7 +271,7 @@ object PsychToVSliceCharacter {
                     animations.put(entry)
                     mergedImage = deadImage
                 }
-                if (mergedImage != null) report.section("Game over", listOf("firstDeath, deathLoop and deathConfirm come from \"${source.gameOverId}\" ($deadImage)."))
+                if (mergedImage != null) report.section("游戏结束", listOf("firstDeath, deathLoop and deathConfirm come from \"${source.gameOverId}\" ($deadImage)."))
             }
         }
 

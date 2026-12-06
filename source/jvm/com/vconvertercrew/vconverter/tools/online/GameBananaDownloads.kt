@@ -34,13 +34,13 @@ object GameBananaDownloads {
             if (status in 300..399) {
                 val next = connection.getHeaderField("Location")
                 connection.disconnect()
-                if (next == null) throw GameBananaException("GameBanana sent a broken redirect.")
+                if (next == null) throw GameBananaException("GameBanana 返回了坏掉的跳转。")
                 url = URL(URL(url), next).toString()
                 return@repeat
             }
             return url to connection
         }
-        throw GameBananaException("GameBanana redirected too many times.")
+        throw GameBananaException("GameBanana 跳转次数过多。")
     }
 
     private fun probe(url: String, fallbackSize: Long): Probe {
@@ -51,7 +51,7 @@ object GameBananaDownloads {
                 val total = connection.getHeaderField("Content-Range")?.substringAfterLast('/')?.trim()?.toLongOrNull() ?: -1L
                 return Probe(finalUrl, if (total > 0) total else fallbackSize, total > 0)
             }
-            if (status !in 200..299) throw GameBananaException("The download failed ($status).")
+            if (status !in 200..299) throw GameBananaException("下载失败（$status）。")
             return Probe(finalUrl, connection.contentLengthLong.takeIf { it > 0 } ?: fallbackSize, false)
         } finally {
             connection.disconnect()
@@ -62,7 +62,7 @@ object GameBananaDownloads {
         val (_, connection) = follow(url, null)
         try {
             val status = connection.responseCode
-            if (status !in 200..299) throw GameBananaException("The download failed ($status).")
+            if (status !in 200..299) throw GameBananaException("下载失败（$status）。")
             val total = connection.contentLengthLong.takeIf { it > 0 } ?: expected
             var done = 0L
             connection.inputStream.use { input ->
@@ -90,7 +90,7 @@ object GameBananaDownloads {
             val connection = open(url, "bytes=$position-$to")
             try {
                 val status = connection.responseCode
-                if (status != 206) throw GameBananaException("The download failed ($status).")
+                if (status != 206) throw GameBananaException("下载失败（$status）。")
                 connection.inputStream.use { input ->
                     val buffer = ByteArray(256 * 1024)
                     while (position <= to) {
@@ -153,12 +153,12 @@ object GameBananaDownloads {
         } else {
             single(probe?.url ?: file.url, partial, probe?.total ?: file.size, progress)
         }
-        if (written == 0L) throw GameBananaException("GameBanana sent an empty file.")
+        if (written == 0L) throw GameBananaException("GameBanana 返回了空文件。")
         if (file.md5.length == 32 && VBananaNative.available) {
             val sum = VBananaNative.md5File(partial.absolutePath)
             if (sum != null && !sum.equals(file.md5, ignoreCase = true)) {
                 partial.delete()
-                throw GameBananaException("The download is damaged (its MD5 doesn't match GameBanana's). Try again.")
+                throw GameBananaException("下载内容已损坏（MD5 和 GameBanana 给的对不上）。再试一次。")
             }
         }
         target.delete()

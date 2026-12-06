@@ -61,7 +61,7 @@ object PlayTestChecks {
         if (document.events.none { it.kind == "FocusCamera" }) issues += PlayIssue(IssueLevel.INFO, area, "没有 FocusCamera 事件：摄像机会一直对着对手。")
         val unknown = document.events.map { it.kind }.filter { it !in knownEvents }.distinct()
         if (unknown.isNotEmpty()) issues += PlayIssue(IssueLevel.INFO, area, "Events that need a script to do something: ${unknown.joinToString()}.")
-        if (audio.isEmpty()) issues += PlayIssue(IssueLevel.WARNING, "音频", "No audio found (songs/<id>/Inst.ogg): PlayTest runs on a silent clock.")
+        if (audio.isEmpty()) issues += PlayIssue(IssueLevel.WARNING, "音频", "没找到音频（songs/<id>/Inst.ogg）：试玩会用静音时钟跑。")
         else if (audio.none { it.isInstrumental }) issues += PlayIssue(IssueLevel.WARNING, "音频", "No Inst file among ${audio.joinToString { it.name }}.")
         return issues
     }
@@ -72,7 +72,7 @@ object PlayTestChecks {
 
     fun character(role: CharacterRole, id: String, loaded: LoadedCharacter?): List<PlayIssue> {
         val area = "${role.label} \"$id\""
-        if (loaded == null) return listOf(PlayIssue(IssueLevel.WARNING, area, "No data/characters/$id.json (or it can't be read); a placeholder is drawn."))
+        if (loaded == null) return listOf(PlayIssue(IssueLevel.WARNING, area, "没有 data/characters/$id.json（或者读不出来）；画了个占位符。"))
         val issues = ArrayList<PlayIssue>()
         val doc = loaded.document
         val atlas = loaded.xml?.let { SpriteAtlas.parse(it) }?.takeIf { it.frames.isNotEmpty() }
@@ -96,7 +96,7 @@ object PlayTestChecks {
 
     fun stage(id: String, loaded: LoadedStage?): List<PlayIssue> {
         val area = "Stage \"$id\""
-        if (loaded == null) return listOf(PlayIssue(IssueLevel.WARNING, area, "No data/stages/$id.json (or it can't be read); characters are placed at the default spots."))
+        if (loaded == null) return listOf(PlayIssue(IssueLevel.WARNING, area, "没有 data/stages/$id.json（或者读不出来）；角色摆在默认位置。"))
         val issues = ArrayList<PlayIssue>()
         val props = loaded.document.props.filterNot { it.isSolid }
         val missing = props.filter { StageAssets.find(loaded.assets, it.assetPath) == null }.map { it.name }

@@ -186,7 +186,7 @@ class VSliceModConverter(
         val zooms = HashMap<String, Double>()
         scan.stages.forEach { path ->
             val id = path.substringAfterLast('/').removeSuffix(".json")
-            step("Stage $id")
+            step("舞台 $id")
             try {
                 val stage = VSliceParser.stage(files.readText(path))
                 zooms[id] = stage.cameraZoom
@@ -194,8 +194,8 @@ class VSliceModConverter(
                 val result = VSliceToPsychStage.convert(id, stage, ::stageAtlas)
                 write(result.path, result.json)
                 result.extra.forEach { (path, text) -> write(path, text) }
-                result.report.warnings.forEach { report.warn("Stage $id: $it") }
-                result.report.sections.filter { it.title == "音符" }.forEach { section -> section.lines.filter { it.startsWith("stages/") }.takeIf { it.isNotEmpty() }?.let { report.section("Stage $id", it) } }
+                result.report.warnings.forEach { report.warn("舞台 $id：$it") }
+                result.report.sections.filter { it.title == "音符" }.forEach { section -> section.lines.filter { it.startsWith("stages/") }.takeIf { it.isNotEmpty() }?.let { report.section("舞台 $id", it) } }
             } catch (e: Exception) {
                 report.warn("Stage \"$id\" was not converted: ${e.message}")
             }
@@ -218,7 +218,7 @@ class VSliceModConverter(
         val icons = HashMap<String, String>()
         scan.characters.forEach { path ->
             val id = path.substringAfterLast('/').removeSuffix(".json")
-            step("Character $id")
+            step("角色 $id")
             try {
                 val character = VSliceParser.character(files.readText(path))
                 val slot = usage[id]?.maxByOrNull { it.value }?.key ?: VSliceToPsychCharacter.defaultSlot(id, character)
@@ -248,7 +248,7 @@ class VSliceModConverter(
                 write(result.path, result.json)
                 result.extra.forEach { (path, text) -> write(path, text) }
                 icons[id] = character.healthIcon.ifEmpty { id }
-                result.report.warnings.forEach { report.warn("Character $id: $it") }
+                result.report.warnings.forEach { report.warn("角色 $id：$it") }
             } catch (e: Exception) {
                 report.warn("Character \"$id\" was not converted: ${e.message}")
             }
@@ -268,7 +268,7 @@ class VSliceModConverter(
                 val psychId = VSliceToPsychChart.songIdFor(song.id, variation)
                 val converted = VSliceToPsychChart.convertTexts(psychId, listOf(Triple("metadata", variation, meta.raw), Triple("chart", variation, text)), zooms[meta.stage], single = true)?.singleOrNull() ?: return@mapNotNull null
                 converted.files.forEach { write(it.path, it.json) }
-                converted.report.warnings.forEach { report.warn("Song $psychId: $it") }
+                converted.report.warnings.forEach { report.warn("歌曲 $psychId：$it") }
                 result.getOrPut(song.id) { mutableMapOf() }[variation] = LevelSongInfo(converted.songName, icons[meta.opponent] ?: meta.opponent, converted.difficulties)
                 copyAudio(song, variation, psychId, meta)
                 variation
@@ -285,7 +285,7 @@ class VSliceModConverter(
                 val psychId = VSliceToPsychChart.songIdFor(song.id, variation)
                 val converted = VSliceToPsychChart.convert(psychId, group, zooms[meta.stage])
                 converted.files.forEach { write(it.path, it.json) }
-                converted.report.warnings.forEach { report.warn("Song $psychId: $it") }
+                converted.report.warnings.forEach { report.warn("歌曲 $psychId：$it") }
                 result.getOrPut(song.id) { mutableMapOf() }[variation] =
                     LevelSongInfo(converted.songName, icons[meta.opponent] ?: meta.opponent, converted.difficulties)
                 copyAudio(song, variation, psychId, meta)
@@ -304,7 +304,7 @@ class VSliceModConverter(
             writer.copy("songs/$psychId/Inst.${ext(inst)}") { files.open(inst) }
             written++
         } else {
-            report.warn("Song $psychId: no Inst audio found.")
+            report.warn("歌曲 $psychId：没找到 Inst 音频。")
         }
         val player = (meta.playerVocals ?: listOf(meta.player)).firstNotNullOfOrNull { find("Voices-$it") }
         val opponent = (meta.opponentVocals ?: listOf(meta.opponent)).firstNotNullOfOrNull { find("Voices-$it") }
@@ -327,7 +327,7 @@ class VSliceModConverter(
     private fun convertLevels(songs: Map<String, Map<String, LevelSongInfo>>) {
         scan.levels.forEach { path ->
             val id = path.substringAfterLast('/').removeSuffix(".json")
-            step("Week $id")
+            step("周目 $id")
             try {
                 val level = VSliceParser.level(files.readText(path))
                 val base = level.songs.associateWith { songs[it]?.get("") }.filterValues { it != null }.mapValues { it.value!! }
@@ -335,7 +335,7 @@ class VSliceModConverter(
                 write(result.path, result.json)
                 result.extra.forEach { (p, text) -> write(p, text) }
                 result.copies.forEach { (from, to) -> copy(scan.root + from, to) }
-                result.report.warnings.forEach { report.warn("Week $id: $it") }
+                result.report.warnings.forEach { report.warn("周目 $id：$it") }
                 val variations = level.songs.flatMap { songs[it]?.keys ?: emptySet() }.filter { it.isNotEmpty() }.distinct()
                 variations.forEach { variation ->
                     val ids = level.songs.filter { songs[it]?.containsKey(variation) == true }
@@ -344,7 +344,7 @@ class VSliceModConverter(
                     val extra = VSliceToPsychLevel.convert("$id-$variation", variant, infos)
                     write(extra.path, extra.json)
                 }
-                if (variations.isNotEmpty()) report.section("Week $id · variations", variations.map { "weeks/$id-$it.json (freeplay only)" })
+                if (variations.isNotEmpty()) report.section("周目 $id · 变体", variations.map { "weeks/$id-$it.json (freeplay only)" })
             } catch (e: Exception) {
                 report.warn("Week \"$id\" was not converted: ${e.message}")
             }

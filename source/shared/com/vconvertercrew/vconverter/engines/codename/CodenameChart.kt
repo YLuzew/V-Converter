@@ -181,10 +181,10 @@ object CodenameChartParser {
             var name = event.value("name").asText()
             if (name.isBlank()) {
                 name = when (event.value("type").asDouble(0.0).toInt()) {
-                    -1 -> "HScript Call"
-                    1 -> "Camera Movement"
-                    2 -> "BPM Change"
-                    3 -> "Alt Animation Toggle"
+                    -1 -> "HScript 调用"
+                    1 -> "镜头移动"
+                    2 -> "BPM 变化"
+                    3 -> "替换动画开关"
                     else -> ""
                 }
             }

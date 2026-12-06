@@ -48,12 +48,12 @@ object CodenameToPsychChart {
     val noteTypes = mapOf(
         "alt anim note" to "替换动画",
         "alt animation" to "替换动画",
-        "no anim note" to "No Animation",
-        "no animation" to "No Animation",
-        "hurt note" to "Hurt Note",
-        "hurt" to "Hurt Note",
-        "gf sing note" to "GF Sing",
-        "gf sing" to "GF Sing",
+        "no anim note" to "没有动画",
+        "no animation" to "没有动画",
+        "hurt note" to "伤害音符",
+        "hurt" to "伤害音符",
+        "gf sing note" to "女友跟唱",
+        "gf sing" to "女友跟唱",
         "hey note" to "Hey!",
         "hey!" to "Hey!"
     )
@@ -62,7 +62,7 @@ object CodenameToPsychChart {
 
     fun psychCharacter(id: String): String = characterIds[id.lowercase()] ?: id
 
-    val builtinNoteTypes = setOf("替换动画", "No Animation", "Hurt Note", "GF Sing", "Hey!")
+    val builtinNoteTypes = setOf("替换动画", "没有动画", "伤害音符", "女友跟唱", "Hey!")
 
     private val difficultyOrder = listOf("easy", "normal", "hard", "erect", "nightmare")
 
@@ -73,7 +73,7 @@ object CodenameToPsychChart {
     fun psychSongId(song: CodenameSong): String =
         SongPath.format(if (song.variation.isEmpty()) song.id else "${song.id}-${song.variation}").ifEmpty { "song" }
 
-    const val HIDDEN_GF = "Hidden GF Sing"
+    const val HIDDEN_GF = "隐藏的女友跟唱"
 
     private enum class Mode { PLAYER, OPPONENT, GF, HIDDEN_GF, SPEAKER, NONE }
 
@@ -135,7 +135,7 @@ object CodenameToPsychChart {
                     if (note.id >= 4 || note.id < 0) wrapped++
                     var type = noteTypeFor(chart.noteTypeName(note.type))
                     when (role.mode) {
-                        Mode.GF -> if (type.isEmpty()) type = "GF Sing" else typedGf++
+                        Mode.GF -> if (type.isEmpty()) type = "女友跟唱" else typedGf++
                         Mode.HIDDEN_GF -> if (type.isEmpty()) type = HIDDEN_GF else typedGf++
                         else -> Unit
                     }
@@ -151,7 +151,7 @@ object CodenameToPsychChart {
             }
             if (speaker.isNotEmpty() && files.none { it.path.endsWith("/picospeaker.json") }) {
                 files += picoSpeaker(id, name, timeline, speaker)
-                report.section("Pico speaker", listOf("The speaker strumline became data/$id/picospeaker.json, which Psych's pico-speaker character reads for its shooting animations."))
+                report.section("Pico 扬声器", listOf("扬声器判定线写成了 data/$id/picospeaker.json，Psych 的 pico-speaker 角色会读它来决定射击动画。"))
             }
             if (roles.any { it.mode == Mode.HIDDEN_GF } && notes.any { it.type == HIDDEN_GF }) {
                 report.section("$difficulty · girlfriend notes", listOf("Notes of the hidden girlfriend strumline use the \"$HIDDEN_GF\" note type (custom_notetypes/$HIDDEN_GF.hx): invisible, and only the girlfriend sings them."))
@@ -188,7 +188,7 @@ object CodenameToPsychChart {
                 return roles.firstOrNull { it.index == i }?.name
             }
 
-            val camera = events.filter { it.name == "Camera Movement" || it.name == "Camera Position" }
+            val camera = events.filter { it.name == "镜头移动" || it.name == "镜头位置" }
             var pointer = 0
             var focus = "dad"
             var forced = false
@@ -198,10 +198,10 @@ object CodenameToPsychChart {
             var offsets = 0
             fun applyCamera(event: CodenameEvent, section: Section?, atStart: Boolean) {
                 when (event.name) {
-                    "Camera Position" -> {
+                    "镜头位置" -> {
                         val isOffset = event.params.getOrNull(6) == true
-                        if (isOffset || event.params.getOrNull(2) == false) custom(event.time, "Camera Position", event.params, 7)
-                        else add(event.time, "Camera Follow Pos", CodenameToPsychEvents.valueText(event.params.getOrNull(0) ?: 0), CodenameToPsychEvents.valueText(event.params.getOrNull(1) ?: 0))
+                        if (isOffset || event.params.getOrNull(2) == false) custom(event.time, "镜头位置", event.params, 7)
+                        else add(event.time, "镜头跟随位置", CodenameToPsychEvents.valueText(event.params.getOrNull(0) ?: 0), CodenameToPsychEvents.valueText(event.params.getOrNull(1) ?: 0))
                         forced = true
                     }
                     else -> {
@@ -213,7 +213,7 @@ object CodenameToPsychChart {
                         focus = target
                         if (needsEvent) {
                             if (!atStart) midSection++
-                            custom(event.time, "Camera Movement", listOf(target, if (snap) "snap" else ""), 2)
+                            custom(event.time, "镜头移动", listOf(target, if (snap) "snap" else ""), 2)
                             forced = target == "gf"
                         }
                         section?.let { s -> if (atStart) s.gf = false }
@@ -237,7 +237,7 @@ object CodenameToPsychChart {
                         else -> {
                             section.mustHit = lastMustHit
                             if (!forced) {
-                                custom(section.start, "Camera Movement", listOf("gf", ""), 2)
+                                custom(section.start, "镜头移动", listOf("gf", ""), 2)
                                 forced = true
                             }
                         }
@@ -256,17 +256,17 @@ object CodenameToPsychChart {
             events.forEach { event ->
                 val p = event.params
                 when (event.name) {
-                    "Camera Movement", "Camera Position", "BPM Change", "Time Signature Change", "Continuous BPM Change" -> Unit
-                    "Add Camera Zoom" -> {
+                    "镜头移动", "镜头位置", "BPM 变化", "拍号变化", "连续 BPM 变化" -> Unit
+                    "添加镜头缩放" -> {
                         val amount = CodenameToPsychEvents.valueText(p.getOrNull(0) ?: 0.05)
-                        if (p.getOrNull(1) == "camHUD") add(event.time, "Add Camera Zoom", "0", amount) else add(event.time, "Add Camera Zoom", amount, "0")
+                        if (p.getOrNull(1) == "camHUD") add(event.time, "添加镜头缩放", "0", amount) else add(event.time, "添加镜头缩放", amount, "0")
                     }
-                    "Play Animation" -> {
+                    "播放动画" -> {
                         val target = roleName(p.getOrNull(0))
-                        if (target == null) unknown["Play Animation (extra strumline)"] = (unknown["Play Animation (extra strumline)"] ?: 0) + 1
-                        else add(event.time, "Play Animation", CodenameToPsychEvents.valueText(p.getOrNull(1)), target)
+                        if (target == null) unknown["播放动画（额外判定线）"] = (unknown["播放动画（额外判定线）"] ?: 0) + 1
+                        else add(event.time, "播放动画", CodenameToPsychEvents.valueText(p.getOrNull(1)), target)
                     }
-                    "Scroll Speed Change" -> {
+                    "滚动速度变化" -> {
                         val value = CodenameTimeline.number(p.getOrNull(1)) ?: 1.0
                         val target = if (p.getOrNull(5) == true) speed * value else value
                         val tween = p.getOrNull(0) != false
@@ -275,28 +275,28 @@ object CodenameToPsychChart {
                         val ease = p.getOrNull(3)?.toString() ?: "linear"
                         if (tween && ease != "linear") easedScroll++
                         speed = target
-                        add(event.time, "Change Scroll Speed", CodenameToPsychEvents.number(target / baseSpeed), CodenameToPsychEvents.number(seconds))
+                        add(event.time, "改变滚动速度", CodenameToPsychEvents.number(target / baseSpeed), CodenameToPsychEvents.number(seconds))
                     }
-                    "Alt Animation Toggle" -> {
+                    "替换动画开关" -> {
                         val strum = CodenameTimeline.number(p.getOrNull(2))?.toInt() ?: 0
                         val idle = p.getOrNull(1) != false
                         if (idleAlt[strum] != idle) {
                             val target = roleName(strum)
-                            if (target != null && (idle || idleAlt.containsKey(strum))) add(event.time, "Alt Idle Animation", target, if (idle) "-alt" else "")
+                            if (target != null && (idle || idleAlt.containsKey(strum))) add(event.time, "替换待机动画", target, if (idle) "-alt" else "")
                             idleAlt[strum] = idle
                         }
                     }
-                    "Camera Zoom" -> {
+                    "镜头缩放" -> {
                         val tween = p.getOrNull(0) != false
                         val classic = p.getOrNull(4)?.toString() == "CLASSIC"
                         val direct = (p.getOrNull(6)?.toString() ?: "direct") == "direct"
                         val hud = p.getOrNull(2) == "camHUD"
                         val multiplicative = p.getOrNull(7) == true
                         if (!hud && direct && !multiplicative && (!tween || classic)) {
-                            add(event.time, "Set Property", "defaultCamZoom", CodenameToPsychEvents.valueText(p.getOrNull(1) ?: 1))
-                        } else custom(event.time, "Camera Zoom", p, 8)
+                            add(event.time, "设置属性", "defaultCamZoom", CodenameToPsychEvents.valueText(p.getOrNull(1) ?: 1))
+                        } else custom(event.time, "镜头缩放", p, 8)
                     }
-                    "Camera Bop", "Camera Modulo Change", "Camera Flash", "HScript Call" -> custom(event.time, event.name, p, CodenameToPsychEvents.paramCounts.getValue(event.name))
+                    "镜头跳动", "镜头循环变化", "镜头闪光", "HScript 调用" -> custom(event.time, event.name, p, CodenameToPsychEvents.paramCounts.getValue(event.name))
                     else -> {
                         val definition = options.eventDefinitions[event.name]
                         val count = maxOf(definition?.params?.size ?: 0, p.size)
@@ -424,7 +424,7 @@ object CodenameToPsychChart {
 
     private fun altTimeline(events: List<CodenameEvent>): AltTimeline {
         val map = HashMap<Int, MutableList<Pair<Double, Boolean>>>()
-        events.filter { it.name == "Alt Animation Toggle" }.forEach { e ->
+        events.filter { it.name == "替换动画开关" }.forEach { e ->
             val strum = CodenameTimeline.number(e.params.getOrNull(2))?.toInt() ?: 0
             map.getOrPut(strum) { mutableListOf() } += e.time to (e.params.getOrNull(0) == true || e.params.getOrNull(0)?.toString() == "true")
         }

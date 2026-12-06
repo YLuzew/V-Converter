@@ -130,7 +130,7 @@ private object Colors {
     )
 }
 
-private val sorts = listOf("new" to "最新", "downloads" to "Most Downloaded", "title" to "A to Z")
+private val sorts = listOf("new" to "最新", "downloads" to "下载最多", "title" to "按字母")
 private val roomKinds = listOf<Pair<String?, String>>(null to "全部", "chart" to "谱面编辑器", "character" to "人物编辑器", "stage" to "背景编辑器", "week" to "周目编辑器")
 private val roomIcons = mapOf("chart" to "bf", "character" to "pico", "stage" to "spooky", "week" to "dad")
 private const val NO_SERVER = "No V-Converter server answered. Check your internet connection and choose Retry, or type a server address in Options, then Preferences, then Online Server."
@@ -159,8 +159,8 @@ private fun hubItems(state: OnlineState, go: (OnlinePage) -> Unit): List<OnlineI
         else -> NO_SERVER
     }
     return listOf(
-        OnlineItem("模组画廊", "bf", Colors.mods, listOf("MOD GALLERY", "Find mods people shared on the server and download them.", server), accept = { go(OnlinePage.MODS) }),
-        OnlineItem("公开房间", "gf", Colors.rooms, listOf("PUBLIC ROOMS", "加入别人公开列出的多人编辑房间，一起编辑。", server), accept = { go(OnlinePage.ROOMS) }),
+        OnlineItem("模组画廊", "bf", Colors.mods, listOf("模组画廊", "看看别人分享到服务器上的模组，直接下载。", server), accept = { go(OnlinePage.MODS) }),
+        OnlineItem("公开房间", "gf", Colors.rooms, listOf("公开房间", "加入别人公开列出的多人编辑房间，一起编辑。", server), accept = { go(OnlinePage.ROOMS) }),
         OnlineItem("分享模组", "pico", Colors.share, listOf("分享模组", "上传模组 .zip 到画廊，其他人就能下载。", server), accept = { go(OnlinePage.SHARE) }),
         OnlineItem("新闻", "dad", Colors.news, listOf("NEWS", "V-Converter 的新版本和服务器公告。", server), accept = { go(OnlinePage.NEWS) })
     )
@@ -171,7 +171,7 @@ private fun modItems(state: OnlineState, actions: OnlineActions): List<OnlineIte
     list += OnlineItem(
         "搜索： " + state.query.ifBlank { "全部内容" }, "face", Colors.mods,
         listOf("SEARCH", "按 ENTER 输入你要找的东西。"),
-        edit = OnlineEdit("搜索模组", state.query, "Title, author or tag") {
+        edit = OnlineEdit("搜索模组", state.query, "标题、作者或标签") {
             state.query = it
             state.search()
         }
@@ -293,8 +293,8 @@ private fun shareItems(state: OnlineState, actions: OnlineActions): List<OnlineI
     val list = ArrayList<OnlineItem>()
     val file = state.file
     list += OnlineItem(
-        "File: " + (file?.first ?: "无"), "pico", Colors.share,
-        listOfNotNull("MOD FILE", file?.let { "${it.first} · ${bytes(it.second.size.toLong())}" } ?: "No file picked.", "ENTER: PICK THE .ZIP", "只接受 .zip 文件。请分享你自己做的、或获得授权分享的模组。"),
+        "文件： " + (file?.first ?: "无"), "pico", Colors.share,
+        listOfNotNull("模组文件", file?.let { "${it.first} · ${bytes(it.second.size.toLong())}" } ?: "还没选文件。", "ENTER：选择 .zip", "只接受 .zip 文件。请分享你自己做的、或获得授权分享的模组。"),
         accept = actions.pickFile
     )
     fun field(name: String, value: String, hint: String, set: (String) -> Unit) {
@@ -304,9 +304,9 @@ private fun shareItems(state: OnlineState, actions: OnlineActions): List<OnlineI
             edit = OnlineEdit(name, value, hint, set)
         )
     }
-    field("标题", state.title, "The mod's name") { state.title = it }
-    field("描述", state.description, "What is in the mod") { state.description = it }
-    field("作者", state.author, "Who made it") { state.author = it }
+    field("标题", state.title, "模组的名字") { state.title = it }
+    field("描述", state.description, "模组里有什么") { state.description = it }
+    field("作者", state.author, "谁做的") { state.author = it }
     field("标签", state.tags, "用逗号分隔") { state.tags = it }
     list += OnlineItem(
         "引擎： " + state.uploadEngine.label, "face", Colors.share,
@@ -321,7 +321,7 @@ private fun shareItems(state: OnlineState, actions: OnlineActions): List<OnlineI
     state.uploaded?.let { done ->
         list += OnlineItem(
             "移除", "face", Colors.warning,
-            listOf("\"${done.mod.title}\" IS IN THE GALLERY", "MOD ID: ${done.mod.id}", "DELETE KEY: ${done.deleteToken}", done.mod.downloadUrl, "保管好删除密钥：以后只能靠它才能删掉这个模组。", "ENTER: REMOVE IT"),
+            listOf("\"${done.mod.title}\" IS IN THE GALLERY", "MOD ID: ${done.mod.id}", "DELETE KEY: ${done.deleteToken}", done.mod.downloadUrl, "保管好删除密钥：以后只能靠它才能删掉这个模组。", "ENTER：移除"),
             accept = { state.deleteUploaded() }
         )
     }
@@ -528,7 +528,7 @@ fun FunkinOnlineMenu(
             }
         }
         Text(
-            if (page == OnlinePage.HUB) "ONLINE" else "ONLINE / ${page.title.uppercase()}",
+            if (page == OnlinePage.HUB) "在线" else "ONLINE / ${page.title.uppercase()}",
             color = Color.White,
             fontSize = 14.sp,
             fontWeight = FontWeight.Bold,

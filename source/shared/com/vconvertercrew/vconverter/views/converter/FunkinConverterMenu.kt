@@ -155,17 +155,17 @@ object ConverterMenus {
             add(MenuOption.TextEntry(label, hint, { get(tweaks()).ifEmpty { placeholder.orEmpty() } }, { value -> update { set(it, value.trim()) } }, placeholder.orEmpty()))
         }
         if (ChartField.SONG_NAME in fields) text("歌曲名", "留空就沿用谱面自己的名字。", null, { it.songName }) { t, v -> t.copy(songName = v) }
-        if (ChartField.ARTIST in fields) text("作曲", "Shown in Freeplay.", null, { it.artist }) { t, v -> t.copy(artist = v) }
-        if (ChartField.ARTIST in fields) text("谱师", "Who made the chart.", null, { it.charter }) { t, v -> t.copy(charter = v) }
+        if (ChartField.ARTIST in fields) text("作曲", "在选歌界面显示。", null, { it.artist }) { t, v -> t.copy(artist = v) }
+        if (ChartField.ARTIST in fields) text("谱师", "谁做的谱面。", null, { it.charter }) { t, v -> t.copy(charter = v) }
         if (ChartField.CHARACTERS in fields) {
-            text("玩家", "Empty keeps the chart's player.", sample?.player, { it.player }) { t, v -> t.copy(player = v) }
-            text("对手", "Empty keeps the chart's opponent.", sample?.opponent, { it.opponent }) { t, v -> t.copy(opponent = v) }
-            text("女友", "Empty keeps the chart's girlfriend.", sample?.girlfriend, { it.girlfriend }) { t, v -> t.copy(girlfriend = v) }
+            text("玩家", "留空就沿用谱面里的玩家角色。", sample?.player, { it.player }) { t, v -> t.copy(player = v) }
+            text("对手", "留空就沿用谱面里的对手角色。", sample?.opponent, { it.opponent }) { t, v -> t.copy(opponent = v) }
+            text("女友", "留空就沿用谱面里的女友角色。", sample?.girlfriend, { it.girlfriend }) { t, v -> t.copy(girlfriend = v) }
         }
-        if (ChartField.STAGE in fields) text("背景", "Empty keeps the chart's stage.", sample?.stage, { it.stage }) { t, v -> t.copy(stage = v) }
+        if (ChartField.STAGE in fields) text("背景", "留空就沿用谱面里的舞台。", sample?.stage, { it.stage }) { t, v -> t.copy(stage = v) }
         if (ChartField.NOTE_STYLE in fields) {
             val styles = listOf("" to "自动", "funkin" to "Funkin", "pixel" to "像素")
-            add(MenuOption.Stepper("Note Style", "Auto keeps what the chart uses.", { styles.firstOrNull { it.first == tweaks().noteStyle }?.second ?: "自动" }) { by ->
+            add(MenuOption.Stepper("音符样式", "自动会沿用谱面用的那套。", { styles.firstOrNull { it.first == tweaks().noteStyle }?.second ?: "自动" }) { by ->
                 val index = styles.indexOfFirst { it.first == tweaks().noteStyle }.coerceAtLeast(0)
                 val next = styles[((index + by) % styles.size + styles.size) % styles.size].first
                 update { it.copy(noteStyle = next) }
@@ -261,7 +261,7 @@ fun FunkinConverterMenu(spec: ConverterMenuSpec, art: ConverterArt, stripColors:
         add(ConverterItem(if (ready) spec.convertAgainLabel else spec.convertLabel, spec.convertHint ?: "Converts ${spec.direction}.", "bf", spec.canConvert && !spec.busy, run = spec.onConvert))
         spec.onSaveFolder?.let { save -> add(ConverterItem(spec.folderLabel, "需要转换就先转，然后写进模组文件夹。", "pico", spec.canConvert && !spec.busy, run = { whenReady(save) })) }
         add(ConverterItem(spec.zipLabel, "需要转换就先转，然后存成一个 .zip。", "pico", spec.canConvert && !spec.busy, run = { whenReady(spec.onSaveZip) }))
-        spec.onPlayTest?.let { play -> add(ConverterItem("试玩", "Plays the converted result.", "bf", ready && !spec.busy, run = play)) }
+        spec.onPlayTest?.let { play -> add(ConverterItem("试玩", "播放转换后的结果。", "bf", ready && !spec.busy, run = play)) }
         spec.onTestGame?.let { test -> add(ConverterItem(spec.testGameLabel, spec.testGameNote, "bf", !spec.busy, run = test)) }
         if (spec.rows.isNotEmpty()) add(ConverterItem("全部清除", "清空所有文件。", "face", !spec.busy, run = spec.onClear))
         add(ConverterItem("返回", spec.backHint, null, true, run = { leaving = true }))

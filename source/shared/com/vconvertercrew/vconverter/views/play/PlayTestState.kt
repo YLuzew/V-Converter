@@ -152,7 +152,7 @@ class PlayTestState(private val scope: CoroutineScope, private val platform: Pla
                 source = "$label · ${opened.engine}"
                 song = null
                 selected = null
-                if (opened.songs.isEmpty()) error = "No songs found in $label." else load(opened, opened.songs.first())
+                if (opened.songs.isEmpty()) error = "$label 里没找到歌曲。" else load(opened, opened.songs.first())
             } catch (e: Exception) {
                 error = e.message ?: "打不开这些文件。"
             } finally {

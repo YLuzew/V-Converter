@@ -96,7 +96,7 @@ class XmlNode(val name: String, val attributes: Map<String, String>, val childre
             val attributes = LinkedHashMap<String, String>()
             while (true) {
                 skipSpace()
-                if (i >= s.length) throw XmlException("Unclosed <$name>.")
+                if (i >= s.length) throw XmlException("<$name> 没有闭合。")
                 if (s.startsWith("/>", i)) {
                     i += 2
                     return XmlNode(name, attributes, emptyList(), "")

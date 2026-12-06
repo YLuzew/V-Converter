@@ -115,7 +115,7 @@ fun nmvDescription(direction: Direction, tab: Tab): String {
         Tab.NOTESTYLES -> com.vconvertercrew.vconverter.ui.noteStyleDescription(direction)
     }
     if (direction.from == Engine.LUASLICE) return when (tab) {
-        Tab.MOD -> "A full LuaSlice mod into a Psych mod: songs, characters, stages, levels, .hxc scripts, and .luap scripts back to Psych Lua."
+        Tab.MOD -> "把整个 LuaSlice 模组转成 Psych 模组：歌曲、角色、舞台、关卡、.hxc 脚本，以及转回 Psych Lua 的 .luap 脚本。"
         Tab.CHARTS -> "把 LuaSlice 歌曲转成 Psych 谱面，保留 Psych 事件和 Change Character。"
         Tab.CHARACTERS -> "把 LuaSlice 角色精确转回 Psych（含 XML）。"
         Tab.STAGES -> "把 LuaSlice 舞台转成 Psych 的舞台文件。"
@@ -232,13 +232,13 @@ fun NmvTabScreen(models: NmvModels, direction: Direction, tab: Tab, folderName: 
             )
             Direction.CODENAME_TO_LUASLICE -> CodenameModScreen(
                 models.codenameToLuaSlice, folderName, save,
-                intro = "Convert a whole Codename Engine mod to LuaSlice: songs, characters, stages, weeks, HScript as .hxc, events, images and audio.",
+                intro = "把整个 Codename Engine 模组转成 LuaSlice：歌曲、角色、舞台、周目、写成 .hxc 的 HScript、事件、图片和音频。",
                 infoNote = "写进 _polymod_meta.json（从 data/config/modpack.ini 读出来）。",
-                convertNote = "Download the converted mod as a .zip (unzip it into LuaSlice's mods folder), or write it straight into an empty mod folder."
+                convertNote = "把转换好的模组下成 .zip（解压到 LuaSlice 的 mods 文件夹），或者直接写进一个空的模组文件夹。"
             )
             Direction.LUASLICE_TO_PSYCH -> ReverseModScreen(
                 models.luaSliceToPsych, folderName, save,
-                intro = "Convert a whole LuaSlice mod to Psych Engine: songs, characters, stages, levels, .hxc scripts, .luap/.luapg scripts back to Lua, images and audio.",
+                intro = "把整个 LuaSlice 模组转成 Psych Engine：歌曲、角色、舞台、关卡、.hxc 脚本、转回 Lua 的 .luap/.luapg 脚本、图片和音频。",
                 convertNote = "把转换好的模组下载成 .zip（解压到 Psych 的 mods 文件夹），或者直接写进一个空的模组文件夹。"
             )
             Direction.VSLICE_TO_NMV -> ReverseModScreen(

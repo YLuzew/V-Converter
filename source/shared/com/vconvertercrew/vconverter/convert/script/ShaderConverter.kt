@@ -12,7 +12,7 @@ data class ShaderResult(val source: String, val changed: Boolean, val fixes: Lis
     fun lines(): List<String> = buildList {
         if (uniforms.isNotEmpty()) add("Uniforms: ${uniforms.joinToString()}")
         fixes.forEach { add("Fixed" + (if (it.line > 0) " line ${it.line}" else "") + ": " + it.message) }
-        problems.forEach { add("Check: " + it.message) }
+        problems.forEach { add("检查： " + it.message) }
     }
 }
 
@@ -47,14 +47,14 @@ object ShaderConverter {
     }
 
     fun pick(file: ImportedFile, text: String): PickedText =
-        PickedText(file.path, file.name, file.path, text, "shader", if (isVertex(file.name)) "Vertex shader" else "Fragment shader")
+        PickedText(file.path, file.name, file.path, text, "shader", if (isVertex(file.name)) "顶点着色器" else "片段着色器")
 
     fun build(items: List<PickedText>, from: String, to: String): Pair<List<OutputFile>, Report> {
         val report = ReportBuilder()
         val outputs = items.map { item ->
             val result = convert(item.text, item.name.substringBeforeLast('.'), from, to, isVertex(item.name))
             val path = targetPath(item.path, to)
-            report.section("${item.name} → $path", result.lines().ifEmpty { listOf("Already works as a FlxRuntimeShader; copied as it is.") })
+            report.section("${item.name} → $path", result.lines().ifEmpty { listOf("本来就是 FlxRuntimeShader，原样复制。") })
             OutputFile.of(path, result.source, null)
         }
         if (items.isNotEmpty()) report.stat("Shaders", items.size)
@@ -66,7 +66,7 @@ object ShaderConverter {
         val rest = items.filter { it.kind != "shader" }
         val (shaderFiles, shaderReport) = build(shaders, from, to)
         if (rest.isEmpty()) {
-            require(shaderFiles.isNotEmpty()) { "Nothing to convert." }
+            require(shaderFiles.isNotEmpty()) { "没有可转换的内容。" }
             return ConvertedOutput(shaderFiles, shaderReport, shaderFiles.singleOrNull()?.content)
         }
         val main = convert(rest)

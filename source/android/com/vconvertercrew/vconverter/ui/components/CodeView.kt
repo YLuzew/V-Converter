@@ -231,8 +231,8 @@ fun CodeView(code: String, title: String = "预览", accent: Color = Funkin.Down
             ) {
                 Text(
                     when {
-                        !expanded && total > EXPANDED_LINES -> "SHOW FIRST $EXPANDED_LINES LINES"
-                        !expanded -> "SHOW ALL $total LINES"
+                        !expanded && total > EXPANDED_LINES -> "先显示前 $EXPANDED_LINES 行"
+                        !expanded -> "显示全部 $total 行"
                         else -> "收起"
                     },
                     style = MaterialTheme.typography.labelSmall,

@@ -32,7 +32,7 @@ class WebSocketClient(private val url: String, private val listener: WebSocketLi
 
     private fun run() {
         var code = 1006
-        var reason = "Connection lost"
+        var reason = "连接断开"
         try {
             val uri = URI(url)
             val secure = uri.scheme.equals("wss", true)
@@ -66,7 +66,7 @@ class WebSocketClient(private val url: String, private val listener: WebSocketLi
                     length = 0
                     repeat(8) { length = (length shl 8) or readByte(input).toLong() }
                 }
-                if (length > maxMessage) throw IllegalStateException("Message too large")
+                if (length > maxMessage) throw IllegalStateException("消息太大")
                 val mask = if (masked) ByteArray(4).also { readFully(input, it) } else null
                 val payload = ByteArray(length.toInt())
                 readFully(input, payload)
@@ -77,7 +77,7 @@ class WebSocketClient(private val url: String, private val listener: WebSocketLi
                             message.reset()
                             messageOpcode = opcode
                         }
-                        if (message.size() + payload.size > maxMessage) throw IllegalStateException("Message too large")
+                        if (message.size() + payload.size > maxMessage) throw IllegalStateException("消息太大")
                         message.write(payload)
                         if (fin) {
                             if (messageOpcode == 0x1) listener.onText(message.toString("UTF-8"))
@@ -129,7 +129,7 @@ class WebSocketClient(private val url: String, private val listener: WebSocketLi
                 when (status) {
                     404 -> "这个房间不存在（或者已经过期）。"
                     409 -> "房间满了。"
-                    else -> "The server refused the live session ($status)."
+                    else -> "服务器拒绝了这次实时会话（$status）。"
                 },
                 status
             )

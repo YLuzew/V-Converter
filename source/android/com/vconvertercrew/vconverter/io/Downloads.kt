@@ -26,7 +26,7 @@ object Downloads {
             val entries = open(context, picked).use(block)
             return DownloadedFile(picked, DocumentIO.displayName(context, picked), "你选的文件夹", entries)
         }
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) throw IllegalStateException("Pick where to save the file.")
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) throw IllegalStateException("选择文件保存的位置。")
         return writeToDownloads(context, fileName, block)
     }
 
@@ -40,7 +40,7 @@ object Downloads {
             put(MediaStore.MediaColumns.IS_PENDING, 1)
         }
         val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values)
-            ?: throw IOException("Could not create $fileName in Downloads.")
+            ?: throw IOException("无法在下载目录创建 $fileName。")
         try {
             val entries = open(context, uri).use(block)
             resolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
@@ -53,7 +53,7 @@ object Downloads {
     }
 
     private fun open(context: Context, uri: Uri): OutputStream =
-        context.contentResolver.openOutputStream(uri, "wt") ?: throw IOException("Could not open the file for writing.")
+        context.contentResolver.openOutputStream(uri, "wt") ?: throw IOException("无法打开文件进行写入。")
 
     fun share(context: Context, file: DownloadedFile) {
         val send = Intent(Intent.ACTION_SEND).apply {

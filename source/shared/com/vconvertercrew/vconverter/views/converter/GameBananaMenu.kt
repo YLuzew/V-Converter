@@ -470,7 +470,7 @@ fun GameBananaMenu(state: GameBananaState, art: ConverterArt, modifier: Modifier
             }
             state.error?.let { Text(it, color = Color(0xFFFF6B6B), fontFamily = mono, fontSize = 13.sp, fontWeight = FontWeight.Bold) }
             Text(
-                "ENTER / TAP TWICE: DOWNLOAD AND OPEN  ·  I / LONG PRESS: FILES  ·  LEFT / RIGHT: FEED  ·  Q / E: CATEGORY  ·  /: SEARCH  ·  ESC: CLOSE",
+                "ENTER / 连点两下：下载并打开  ·  I / 长按：文件  ·  左 / 右：切换列表  ·  Q / E：分类  ·  /：搜索  ·  ESC：关闭",
                 color = Color.White.copy(alpha = 0.55f),
                 fontFamily = mono,
                 fontSize = 11.sp

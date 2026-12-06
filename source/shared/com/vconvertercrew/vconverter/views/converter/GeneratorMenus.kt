@@ -108,13 +108,13 @@ object GeneratorMenus {
         title.replace(Regex("[\\\\/:*?\"<>|\\p{Cntrl}]"), "").trim().trim('.').ifEmpty { "V-Slice 模组" }
 
     fun modOptions(spec: () -> ModSpec, update: ((ModSpec) -> ModSpec) -> Unit): List<MenuOption> = listOf(
-        MenuOption.TextEntry("标题", "The mod's name in the game.", { spec().title }, { value -> update { it.copy(title = value) } }),
-        MenuOption.TextEntry("描述", "One line about the mod.", { spec().description }, { value -> update { it.copy(description = value) } }),
+        MenuOption.TextEntry("标题", "模组在游戏里显示的名字。", { spec().title }, { value -> update { it.copy(title = value) } }),
+        MenuOption.TextEntry("描述", "一句话介绍这个模组。", { spec().description }, { value -> update { it.copy(description = value) } }),
         MenuOption.TextEntry("作者", "用逗号分隔的名字。", { spec().author }, { value -> update { it.copy(author = value) } }),
         MenuOption.TextEntry("版本", "例如 1.0.0。", { spec().version }, { value -> update { it.copy(version = value.trim()) } }, "1.0.0"),
         MenuOption.TextEntry("主页", "链接，可不填。", { spec().homepage }, { value -> update { it.copy(homepage = value) } }),
         MenuOption.TextEntry("许可证", "许可证名称，可不填。", { spec().license }, { value -> update { it.copy(license = value) } }),
-        MenuOption.Toggle("Starter Module", "会加上 scripts/modules/<Name>Module.hxc，可以直接编辑。", { spec().starterModule }) { value -> update { it.copy(starterModule = value) } }
+        MenuOption.Toggle("起始模块", "会加上 scripts/modules/<Name>Module.hxc，可以直接编辑。", { spec().starterModule }) { value -> update { it.copy(starterModule = value) } }
     )
 
     fun scriptOptions(form: () -> ScriptForm, update: ((ScriptForm) -> ScriptForm) -> Unit): List<MenuOption> {
@@ -128,15 +128,15 @@ object GeneratorMenus {
             add(MenuOption.TextEntry(current.kind.targetLabel, "脚本挂到的 id。", { form().targetId }, { value -> update { it.copy(targetId = value) } }))
             add(MenuOption.TextEntry("类名", "留空就用 id 生成一个。", { form().className }, { value -> update { it.copy(className = value) } }))
             when (current.kind) {
-                ScriptKind.MODULE -> add(MenuOption.TextEntry("优先级", "Lower runs first.", { form().priority }, { value -> update { it.copy(priority = value) } }, "1000"))
+                ScriptKind.MODULE -> add(MenuOption.TextEntry("优先级", "数字越小越先跑。", { form().priority }, { value -> update { it.copy(priority = value) } }, "1000"))
                 ScriptKind.CHARACTER -> add(MenuOption.Stepper("渲染", "角色的贴图怎么画。", { form().render.label }) { by ->
                     update { it.copy(render = renders[((renders.indexOf(it.render) + by) % renders.size + renders.size) % renders.size]) }
                 })
                 ScriptKind.EVENT -> {
-                    add(MenuOption.TextEntry("标题", "Shown in the Chart Editor.", { form().title }, { value -> update { it.copy(title = value) } }))
+                    add(MenuOption.TextEntry("标题", "在谱面编辑器里显示。", { form().title }, { value -> update { it.copy(title = value) } }))
                     add(MenuOption.TextEntry("数值", "例如 intensity:float, label, flash:bool。", { form().fields }, { value -> update { it.copy(fields = value) } }))
                 }
-                ScriptKind.NOTE_KIND -> add(MenuOption.TextEntry("描述", "Shown in the Chart Editor.", { form().title }, { value -> update { it.copy(title = value) } }))
+                ScriptKind.NOTE_KIND -> add(MenuOption.TextEntry("描述", "在谱面编辑器里显示。", { form().title }, { value -> update { it.copy(title = value) } }))
                 else -> Unit
             }
             val available = ScriptGenerator.callbacksFor(current.kind)

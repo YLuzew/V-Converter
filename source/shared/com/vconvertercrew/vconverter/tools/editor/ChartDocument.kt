@@ -119,7 +119,7 @@ data class ChartDocument(
     }
 
     fun removeDifficulty(name: String): ChartDocument {
-        require(difficulties.size > 1) { "A song needs at least one difficulty." }
+        require(difficulties.size > 1) { "一首歌至少要有一个难度。" }
         val updated = LinkedHashMap(difficulties)
         updated.remove(name)
         return copy(difficulties = updated)

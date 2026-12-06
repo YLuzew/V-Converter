@@ -76,7 +76,7 @@ object EventTemplates {
         EventTemplate(
             "FocusCamera", "对准摄像机",
             listOf(
-                EventField("char", "Focus on", FieldType.CHOICE, 0, listOf(0 to "玩家", 1 to "对手", 2 to "女友", -1 to "Position")),
+                EventField("char", "聚焦到", FieldType.CHOICE, 0, listOf(0 to "玩家", 1 to "对手", 2 to "女友", -1 to "Position")),
                 EventField("x", "X 偏移", FieldType.NUMBER, 0.0),
                 EventField("y", "Y 偏移", FieldType.NUMBER, 0.0),
                 EventField("duration", "时长（步数）", FieldType.NUMBER, 4.0),

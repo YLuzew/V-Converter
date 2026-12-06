@@ -41,7 +41,7 @@ object DocumentIO {
 
     fun writeFiles(context: Context, treeUri: Uri, files: List<OutputFile>, vslice: Boolean = false): List<String> {
         if (DocumentFile.fromTreeUri(context, treeUri)?.canWrite() != true) {
-            throw IOException("The mod folder is read-only or missing. Pick it again to grant access.")
+            throw IOException("模组文件夹是只读的，或者已经不存在了。重新选一次以授予访问权限。")
         }
         val tree = TreeModWriter(context, treeUri)
         val written = ArrayList<String>()

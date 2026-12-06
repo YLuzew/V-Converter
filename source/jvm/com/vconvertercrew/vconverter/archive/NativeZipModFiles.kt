@@ -33,7 +33,7 @@ class NativeZipModFiles private constructor(val archive: File, handle: Long) : M
         paths = index.keys.sorted()
     }
 
-    val handle: Long get() = synchronized(lock) { if (open == 0L) throw IOException("The archive is closed.") else open }
+    val handle: Long get() = synchronized(lock) { if (open == 0L) throw IOException("压缩包已关闭。") else open }
 
     fun indexOf(path: String): Int =
         index[path] ?: SafePaths.normalize(path)?.let { index[it] } ?: throw FileNotFoundException(path)
@@ -44,7 +44,7 @@ class NativeZipModFiles private constructor(val archive: File, handle: Long) : M
 
     fun extract(path: String, target: File) {
         target.parentFile?.mkdirs()
-        if (!ArchiveNative.nativeExtract(handle, indexOf(path), ArchiveNative.path(target))) throw IOException("Could not extract $path.")
+        if (!ArchiveNative.nativeExtract(handle, indexOf(path), ArchiveNative.path(target))) throw IOException("解不开 $path。")
     }
 
     override fun close() {
@@ -59,7 +59,7 @@ class NativeZipModFiles private constructor(val archive: File, handle: Long) : M
         override fun read(): Int = if (read(single, 0, 1) <= 0) -1 else single[0].toInt() and 0xFF
 
         override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
-            if (stream == 0L) throw IOException("The entry is closed.")
+            if (stream == 0L) throw IOException("条目已关闭。")
             if (length == 0) return 0
             return ArchiveNative.nativeStreamRead(stream, buffer, offset, length)
         }

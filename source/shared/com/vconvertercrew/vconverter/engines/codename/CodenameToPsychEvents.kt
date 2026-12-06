@@ -8,18 +8,18 @@ import com.vconvertercrew.vconverter.core.roundLong
 data class PsychEventScript(val name: String, val script: String, val description: String)
 
 object CodenameToPsychEvents {
-    val needsCompat = setOf("Camera Modulo Change", "Camera Bop")
+    val needsCompat = setOf("镜头循环变化", "镜头跳动")
 
-    val scripted = linkedSetOf("Camera Movement", "Camera Position", "Camera Bop", "Camera Zoom", "Camera Modulo Change", "Camera Flash", "HScript Call")
+    val scripted = linkedSetOf("镜头移动", "镜头位置", "镜头跳动", "镜头缩放", "镜头循环变化", "镜头闪光", "HScript 调用")
 
     val paramCounts = mapOf(
-        "Camera Movement" to 2,
-        "Camera Position" to 7,
-        "Camera Bop" to 1,
-        "Camera Zoom" to 8,
-        "Camera Modulo Change" to 4,
-        "Camera Flash" to 4,
-        "HScript Call" to 2
+        "镜头移动" to 2,
+        "镜头位置" to 7,
+        "镜头跳动" to 1,
+        "镜头缩放" to 8,
+        "镜头循环变化" to 4,
+        "镜头闪光" to 4,
+        "HScript 调用" to 2
     )
 
     fun valueText(value: Any?): String = when (value) {
@@ -71,7 +71,7 @@ function easeFor(name:String, type:String):Dynamic
 
     fun script(name: String): PsychEventScript? {
         val body = when (name) {
-            "Camera Movement" -> """
+            "镜头移动" -> """
 function onEvent(name:String, value1:String, value2:String, strumTime:Float)
 {
 ${header(name)}
@@ -90,7 +90,7 @@ ${header(name)}
   if (StringTools.trim(value2) == "snap") FlxG.camera.snapToTarget();
 }
 """
-            "Camera Position" -> """
+            "镜头位置" -> """
 function onEvent(name:String, value1:String, value2:String, strumTime:Float)
 {
 ${header(name)}
@@ -113,7 +113,7 @@ ${header(name)}
   if (p[2] == "false") FlxG.camera.snapToTarget();
 }
 """
-            "Camera Bop" -> """
+            "镜头跳动" -> """
 function onEvent(name:String, value1:String, value2:String, strumTime:Float)
 {
 ${header(name)}
@@ -126,7 +126,7 @@ ${header(name)}
   game.camHUD.zoom += amount * strength;
 }
 """
-            "Camera Zoom" -> """
+            "镜头缩放" -> """
 var stageZoom:Float = 1;
 var hudZoom:Float = 1;
 var hudBefore:Float = 1;
@@ -195,7 +195,7 @@ ${header(name)}
   else zoomTween = tween;
 }
 """
-            "Camera Modulo Change" -> """
+            "镜头循环变化" -> """
 function onEvent(name:String, value1:String, value2:String, strumTime:Float)
 {
 ${header(name)}
@@ -210,7 +210,7 @@ ${header(name)}
   c.camZoomingOffset = Math.isNaN(offset) ? 0 : offset;
 }
 """
-            "Camera Flash" -> """
+            "镜头闪光" -> """
 function onEvent(name:String, value1:String, value2:String, strumTime:Float)
 {
 ${header(name)}
@@ -224,7 +224,7 @@ ${header(name)}
   else cam.flash(color, duration, null, true);
 }
 """
-            "HScript Call" -> """
+            "HScript 调用" -> """
 function onEvent(name:String, value1:String, value2:String, strumTime:Float)
 {
 ${header(name)}
@@ -273,13 +273,13 @@ function opponentNoteHitPre(note:Note)
     }
 
     fun description(name: String, params: List<String> = emptyList()): String = when (name) {
-        "Camera Movement" -> "在 section 中途把摄像机移到某个人物上。\n值 1：dad、bf 或 gf\n值 2：snap 表示瞬间跳过去"
-        "Camera Position" -> "Codename 的摄像机位置。\n值 1：X、Y、是否缓动？、缓动步数\n值 2：缓动曲线、缓动类型、是否为偏移？"
-        "Camera Bop" -> "额外的摄像机律动。\n值 1：幅度（1 = 一次正常律动）"
-        "Camera Zoom" -> "Codename 的摄像机缩放。\n值 1：是否缓动？、缩放、摄像机（camGame/camHUD）、步数\n值 2：缓动曲线、缓动类型、模式（direct/stage）、是否叠加？"
-        "Camera Modulo Change" -> "改变摄像机律动的频率。\n值 1：间隔、强度\n值 2：BEAT/MEASURE/STEP、偏移"
-        "Camera Flash" -> "闪一下摄像机。\n值 1：是否反向？、颜色\n值 2：步数、摄像机（camGame/camHUD）"
-        "HScript Call" -> "Calls a function in every script.\nValue 1: function name\nValue 2: arguments, split with commas"
+        "镜头移动" -> "在 section 中途把摄像机移到某个人物上。\n值 1：dad、bf 或 gf\n值 2：snap 表示瞬间跳过去"
+        "镜头位置" -> "Codename 的摄像机位置。\n值 1：X、Y、是否缓动？、缓动步数\n值 2：缓动曲线、缓动类型、是否为偏移？"
+        "镜头跳动" -> "额外的摄像机律动。\n值 1：幅度（1 = 一次正常律动）"
+        "镜头缩放" -> "Codename 的摄像机缩放。\n值 1：是否缓动？、缩放、摄像机（camGame/camHUD）、步数\n值 2：缓动曲线、缓动类型、模式（direct/stage）、是否叠加？"
+        "镜头循环变化" -> "改变摄像机律动的频率。\n值 1：间隔、强度\n值 2：BEAT/MEASURE/STEP、偏移"
+        "镜头闪光" -> "闪一下摄像机。\n值 1：是否反向？、颜色\n值 2：步数、摄像机（camGame/camHUD）"
+        "HScript 调用" -> "Calls a function in every script.\nValue 1: function name\nValue 2: arguments, split with commas"
         else -> {
             val (v1, v2) = if (params.size <= 2) listOf(params.getOrNull(0)).filterNotNull() to listOf(params.getOrNull(1)).filterNotNull()
             else params.take((params.size + 1) / 2) to params.drop((params.size + 1) / 2)

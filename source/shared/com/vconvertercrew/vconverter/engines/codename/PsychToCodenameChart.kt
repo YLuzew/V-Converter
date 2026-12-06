@@ -52,15 +52,15 @@ object PsychToCodenameChart {
     val characterIds = CodenameToPsychChart.characterIds.entries.associate { (k, v) -> v to k }
 
     val noteTypes = mapOf(
-        "alt animation" to "Alt Anim Note",
-        "no animation" to "No Anim Note"
+        "alt animation" to "替换动画音符",
+        "no animation" to "无动画音符"
     )
 
-    val scriptedEvents = linkedSetOf("Hey!", "Set GF Speed", "Screen Shake", "Change Character", "Set Property", "Play Sound", "Alt Idle Animation")
+    val scriptedEvents = linkedSetOf("Hey!", "设置女友速度", "屏幕震动", "切换角色", "设置属性", "播放音效", "替换待机动画")
 
-    val stageEvents = setOf("Dadbattle Spotlight", "Philly Glow", "Kill Henchmen", "BG Freaks Expression", "Trigger BG Ghouls")
+    val stageEvents = setOf("Dadbattle 聚光灯", "Philly 辉光", "干掉喽啰", "背景怪表情", "触发背景食尸鬼")
 
-    val scriptedNoteTypes = setOf("Hey!", "Hurt Note", "GF Sing")
+    val scriptedNoteTypes = setOf("Hey!", "伤害音符", "女友跟唱")
 
     private val difficultyOrder = listOf("easy", "normal", "hard", "erect", "nightmare")
 
@@ -103,7 +103,7 @@ object PsychToCodenameChart {
             song.sections.forEachIndexed { index, section ->
                 section.notes.forEach { note ->
                     var type = note.type.trim()
-                    val gfNote = (section.gfSection && note.isPlayer == section.mustHit) || type.equals("GF Sing", true)
+                    val gfNote = (section.gfSection && note.isPlayer == section.mustHit) || type.equals("女友跟唱", true)
                     if (section.altAnim && !note.isPlayer && type.isEmpty()) type = "替换动画"
                     if (!seen.add(Triple(note.lane, (note.time * 10).roundToLong(), type))) {
                         duplicates++
@@ -111,13 +111,13 @@ object PsychToCodenameChart {
                     }
                     val mapped = noteTypeFor(type)
                     when {
-                        gfNote && !note.isPlayer && hasGf -> gfNotes += Out(note.time, note.direction, note.length, if (type.equals("GF Sing", true)) "" else mapped)
+                        gfNote && !note.isPlayer && hasGf -> gfNotes += Out(note.time, note.direction, note.length, if (type.equals("女友跟唱", true)) "" else mapped)
                         gfNote && note.isPlayer -> {
                             gfPlayer++
-                            playerNotes += Out(note.time, note.direction, note.length, if (type.isEmpty() || type.equals("GF Sing", true)) "GF Sing" else mapped)
+                            playerNotes += Out(note.time, note.direction, note.length, if (type.isEmpty() || type.equals("女友跟唱", true)) "女友跟唱" else mapped)
                         }
-                        note.isPlayer -> playerNotes += Out(note.time, note.direction, note.length, if (type.equals("GF Sing", true)) "" else mapped)
-                        else -> opponentNotes += Out(note.time, note.direction, note.length, if (type.equals("GF Sing", true)) "" else mapped)
+                        note.isPlayer -> playerNotes += Out(note.time, note.direction, note.length, if (type.equals("女友跟唱", true)) "" else mapped)
+                        else -> opponentNotes += Out(note.time, note.direction, note.length, if (type.equals("女友跟唱", true)) "" else mapped)
                     }
                 }
             }
@@ -136,7 +136,7 @@ object PsychToCodenameChart {
             val events = mutableListOf<CodenameEvent>()
             val psychEvents = (song.events + extraEvents).sortedBy { it.time }
             val forcedIntervals = forcedCamera(psychEvents)
-            val forcedPoints = psychEvents.filter { it.name == "Camera Follow Pos" }.mapNotNull { e ->
+            val forcedPoints = psychEvents.filter { it.name == "镜头跟随位置" }.mapNotNull { e ->
                 val x = e.value1.trim().toDoubleOrNull()
                 val y = e.value2.trim().toDoubleOrNull()
                 if (x == null && y == null) null else Triple(e.time, x ?: 0.0, y ?: 0.0)
@@ -148,11 +148,11 @@ object PsychToCodenameChart {
                 val start = timing.sectionStarts.getOrElse(index) { 0.0 }
                 if (index > 0 && section.changeBpm && section.bpm > 0 && section.bpm != bpm) {
                     bpm = section.bpm
-                    events += CodenameEvent("BPM Change", start, listOf(bpm))
+                    events += CodenameEvent("BPM 变化", start, listOf(bpm))
                 } else if (index == 0 && section.changeBpm && section.bpm > 0) bpm = section.bpm
                 if (section.beats != beats) {
                     beats = section.beats
-                    events += CodenameEvent("Time Signature Change", start, listOf(beats, 4.0))
+                    events += CodenameEvent("拍号变化", start, listOf(beats, 4.0))
                 }
                 val focus = when {
                     section.gfSection && hasGf -> gfIndex
@@ -160,11 +160,11 @@ object PsychToCodenameChart {
                     else -> 0
                 }
                 if (focus != lastFocus) {
-                    events += CodenameEvent("Camera Movement", start, listOf(focus))
+                    events += CodenameEvent("镜头移动", start, listOf(focus))
                     lastFocus = focus
                     if (forcedIntervals.any { start >= it.first - 0.5 && start < it.second - 0.5 }) {
                         forcedPoints.lastOrNull { it.first <= start + 0.5 }?.let { point ->
-                            events += CodenameEvent("Camera Position", start + 0.01, listOf(point.second, point.third, false, 4.0, "CLASSIC", "缓入", false))
+                            events += CodenameEvent("镜头位置", start + 0.01, listOf(point.second, point.third, false, 4.0, "CLASSIC", "缓入", false))
                         }
                     }
                 }
@@ -203,26 +203,26 @@ object PsychToCodenameChart {
                 val f1 = v1.trim().toDoubleOrNull()
                 val f2 = v2.trim().toDoubleOrNull()
                 when (e.name) {
-                    "Add Camera Zoom" -> {
+                    "添加镜头缩放" -> {
                         val game = f1 ?: 0.015
                         val hud = f2 ?: 0.03
-                        if (game != 0.0) events += CodenameEvent("Add Camera Zoom", e.time, listOf(game, "camGame"))
-                        if (hud != 0.0) events += CodenameEvent("Add Camera Zoom", e.time, listOf(hud, "camHUD"))
+                        if (game != 0.0) events += CodenameEvent("添加镜头缩放", e.time, listOf(game, "camGame"))
+                        if (hud != 0.0) events += CodenameEvent("添加镜头缩放", e.time, listOf(hud, "camHUD"))
                     }
-                    "Play Animation" -> events += CodenameEvent("Play Animation", e.time, listOf(strumFor(v2, f2), v1.trim(), true, "NONE"))
-                    "Camera Follow Pos" -> {
-                        if (f1 == null && f2 == null) events += CodenameEvent("Camera Movement", e.time, listOf(focusAt(e.time)))
-                        else events += CodenameEvent("Camera Position", e.time, listOf(f1 ?: 0.0, f2 ?: 0.0, true, 4.0, "CLASSIC", "缓入", false))
+                    "播放动画" -> events += CodenameEvent("播放动画", e.time, listOf(strumFor(v2, f2), v1.trim(), true, "NONE"))
+                    "镜头跟随位置" -> {
+                        if (f1 == null && f2 == null) events += CodenameEvent("镜头移动", e.time, listOf(focusAt(e.time)))
+                        else events += CodenameEvent("镜头位置", e.time, listOf(f1 ?: 0.0, f2 ?: 0.0, true, 4.0, "CLASSIC", "缓入", false))
                     }
-                    "Change Scroll Speed" -> {
+                    "改变滚动速度" -> {
                         val mult = f1 ?: 1.0
                         val seconds = f2 ?: 0.0
                         val steps = if (seconds > 0) seconds * 1000.0 / timing.stepMsAt(e.time) else 4.0
-                        events += CodenameEvent("Scroll Speed Change", e.time, listOf(seconds > 0, song.speed * mult, round(steps), "linear", "缓入", false))
+                        events += CodenameEvent("滚动速度变化", e.time, listOf(seconds > 0, song.speed * mult, round(steps), "linear", "缓入", false))
                     }
-                    "Alt Idle Animation" -> {
+                    "替换待机动画" -> {
                         val suffix = v2.trim()
-                        if (suffix.isEmpty() || suffix == "-alt") events += CodenameEvent("Alt Animation Toggle", e.time, listOf(false, suffix.isNotEmpty(), strumFor(v1, f1)))
+                        if (suffix.isEmpty() || suffix == "-alt") events += CodenameEvent("替换动画开关", e.time, listOf(false, suffix.isNotEmpty(), strumFor(v1, f1)))
                         else {
                             events += CodenameEvent(e.name, e.time, listOf(v1, v2))
                             used(e.name)
@@ -275,7 +275,7 @@ object PsychToCodenameChart {
     private fun forcedCamera(events: List<PsychEvent>): List<Pair<Double, Double>> {
         val result = mutableListOf<Pair<Double, Double>>()
         var start: Double? = null
-        events.filter { it.name == "Camera Follow Pos" }.forEach { e ->
+        events.filter { it.name == "镜头跟随位置" }.forEach { e ->
             val forced = e.value1.trim().toDoubleOrNull() != null || e.value2.trim().toDoubleOrNull() != null
             if (forced && start == null) start = e.time
             if (!forced && start != null) {

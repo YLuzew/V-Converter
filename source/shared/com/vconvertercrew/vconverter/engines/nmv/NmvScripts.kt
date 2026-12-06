@@ -82,7 +82,7 @@ object NmvScripts {
             if (Regex("(?<![\\w.])$name\\s*\\(").containsMatchIn(text)) issues += ScriptIssue(0, "$name() is Psych-only and does nothing in NightmareVision.")
         }
         listOf("onUpdateScore", "onGameOverStart", "onGameOverConfirm", "onNextDialogue", "onSkipDialogue", "onCustomSubstateCreate").forEach { name ->
-            if (defines(text, name)) issues += ScriptIssue(0, "Callback $name has no NightmareVision event, so it never runs.")
+            if (defines(text, name)) issues += ScriptIssue(0, "回调 $name 在 NightmareVision 里没有对应事件，不会执行。")
         }
         return NmvHxResult(text, issues)
     }

@@ -147,7 +147,7 @@ class PsychToFpsWriter(private val target: ModWriter, private val info: ModInfo?
                 val source = bytes ?: return
                 val converted = FpsIcon.threeFrames(source)
                 putBytes("images/ui/healthIcons/$icon.png", converted ?: source)
-                if (converted == null && FpsIcon.size(source)?.let { (w, h) -> w < h * 3 - 2 } == true) report.warn("Icon $icon could not be split into the 3 frames FPS Plus uses (neutral, losing, winning); add a third frame by hand.")
+                if (converted == null && FpsIcon.size(source)?.let { (w, h) -> w < h * 3 - 2 } == true) report.warn("图标 $icon 切不成 FPS Plus 要的 3 帧（普通、失败、胜利），需要手动补第三帧。")
                 if (icon.endsWith("-pixel")) put("images/ui/healthIcons/$icon.json", "{\n  \"antialiasing\": false\n}")
             }
             else -> if (bytes != null) putBytes(clean, bytes) else put(clean, text)
@@ -217,7 +217,7 @@ class PsychToFpsWriter(private val target: ModWriter, private val info: ModInfo?
             put("data/characters/$cls.hxc", out.text)
             out.warnings.forEach { report.warn(it) }
         }
-        if (builtinUsed.isNotEmpty()) report.section("Characters FPS Plus already has", listOf("These ids use FPS Plus's own character classes instead of a converted copy: " + builtinUsed.joinToString(", ") + "."))
+        if (builtinUsed.isNotEmpty()) report.section("FPS Plus 自带的角色", listOf("这些 id 用的是 FPS Plus 自带的角色类，没有另做转换副本： " + builtinUsed.joinToString(", ") + "."))
 
         val stageClasses = HashMap<String, String>()
         val stageIds = (stages.keys + stageScripts.keys + charts.values.flatMap { it.values }.mapNotNull { runCatching { val r = JSONObject(it); (r.optJSONObject("song") ?: r).optString("stage") }.getOrNull() }.filter { it.isNotBlank() }).distinct()
@@ -226,7 +226,7 @@ class PsychToFpsWriter(private val target: ModWriter, private val info: ModInfo?
             val builtin = FpsNames.psychStages[id]
             if (builtin != null) {
                 stageClasses[id] = builtin
-                if (text != null || stageScripts.containsKey(id)) report.warn("Stage $id is a base game stage, so FPS Plus's own $builtin stage is used and the mod's copy was not converted.")
+                if (text != null || stageScripts.containsKey(id)) report.warn("舞台 $id 是本体自带的舞台，所以直接用 FPS Plus 自己的 $builtin 舞台，模组里那份没转换。")
                 return@forEach
             }
             if (text == null && !stageScripts.containsKey(id)) {
@@ -354,7 +354,7 @@ class PsychToFpsWriter(private val target: ModWriter, private val info: ModInfo?
             val png = menuImages["$image.png"]
             val xml = menuImages["$image.xml"]
             if (png == null || xml == null) {
-                report.warn("Menu character $id: images/menucharacters/$image.png and .xml are needed for FPS Plus's story menu.")
+                report.warn("菜单角色 $id：FPS Plus 的故事菜单需要 images/menucharacters/$image.png 和 .xml。")
                 return@forEach
             }
             putBytes("images/menu/story/characters/$id.png", png)
@@ -375,7 +375,7 @@ class PsychToFpsWriter(private val target: ModWriter, private val info: ModInfo?
         val sb = StringBuilder()
         sb.append("class PsychEvents extends Events\n{\n\n\toverride function defineEvents() {\n\t\thideFromDropdown = false;\n\n")
         names.forEach { n ->
-            val desc = (eventDescriptions[n] ?: "Psych event $n").lines().firstOrNull { it.isNotBlank() }?.replace("\"", "'") ?: "Psych event $n"
+            val desc = (eventDescriptions[n] ?: "Psych 事件 $n").lines().firstOrNull { it.isNotBlank() }?.replace("\"", "'") ?: "Psych 事件 $n"
             sb.append("\t\tregisterEvent({prefix: \"").append(n.replace("\"", "'")).append("\", eventFunction: psychEvent, editor: {description: \"").append(desc)
                 .append("\", arguments: [{name: \"Value 1\", type: \"string\", value: \"\"}, {name: \"Value 2\", type: \"string\", value: \"\"}]}});\n")
         }
@@ -394,11 +394,11 @@ class PsychToFpsWriter(private val target: ModWriter, private val info: ModInfo?
         sb.append("class PsychNotes extends NoteType\n{\n\n\toverride function defineTypes():Void{\n")
         types.forEach { t ->
             val p = t.replace("\"", "'")
-            sb.append(if (t == "Hurt Note") "\t\tregisterNoteType({prefix: \"$p\", noteHit: hurtHit, sustainHit: hurtHit, noteMiss: hurtMiss, sustainMiss: hurtMiss, editor: {description: \"Psych hurt note: hitting it costs health, missing it is fine.\"}});\n"
+            sb.append(if (t == "伤害音符") "\t\tregisterNoteType({prefix: \"$p\", noteHit: hurtHit, sustainHit: hurtHit, noteMiss: hurtMiss, sustainMiss: hurtMiss, editor: {description: \"Psych hurt note: hitting it costs health, missing it is fine.\"}});\n"
             else "\t\tregisterNoteType({prefix: \"$p\", editor: {description: \"Psych note type $p.\"}});\n")
         }
         sb.append("\t}\n")
-        if ("Hurt Note" in types) {
+        if ("伤害音符" in types) {
             sb.append("\n\tfunction hurtHit(note:Note, character:Character){\n\t\tif (character == boyfriend) {\n\t\t\thealthAdjust = -0.3;\n\t\t\tif (character.canAutoAnim) character.playAnim(\"hurt\", true);\n\t\t}\n\t}\n")
             sb.append("\n\tfunction hurtMiss(note:Note, character:Character){\n\t\thealthAdjust = 0;\n\t}\n")
         }
@@ -412,14 +412,14 @@ object ToFpsMod {
         val finished = fps.finish()
         val report = ReportBuilder()
         stats.forEach { (label, value) -> report.stat(label, value) }
-        report.stat("Scripts as FPS Plus classes", fps.scripts)
+        report.stat("写成 FPS Plus 类的脚本", fps.scripts)
         report.section(
             "FPS Plus",
             listOf(
                 "Charts are in data/songs/<song>/chart-<difficulty>.json (fpsplus_1) with events.json and meta.json; section focus became camFocusBf/camFocusDad events and Psych events became FPS Plus event tags.",
                 "Characters and stages are .hxc classes in data/characters and data/stages; Psych positions are kept, so converted characters stand where Psych put them.",
                 "Lua and HScript became Script classes in data/scripts, listed in each song's scripts.json or in append/data/scripts/globalScripts.txt; the Psych functions they use are written into each class.",
-                "Songs are added to Freeplay with merge/data/freeplay/songList-bf.json, and meta.json carries the uid and api_version FPS Plus needs."
+                "歌曲通过 merge/data/freeplay/songList-bf.json 加进选歌界面，meta.json 里带着 FPS Plus 需要的 uid 和 api_version。"
             )
         )
         val built = report.build()
@@ -436,7 +436,7 @@ object ToFpsMod {
             val rel = PsychLayout.normalize(path.removePrefix(root))
             if (rel.isNotEmpty()) fps.copyFrom(rel, files, path)
         }
-        progress(ModProgress(inside.size, inside.size, "Writing FPS Plus classes"))
+        progress(ModProgress(inside.size, inside.size, "正在写 FPS Plus 类"))
         return result(fps, null, listOf("歌曲" to scan.songs.size, "人物" to scan.characters.size, "背景" to scan.stages.size, "周目" to scan.weeks.size))
     }
 

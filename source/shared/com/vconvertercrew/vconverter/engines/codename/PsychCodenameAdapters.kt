@@ -25,10 +25,10 @@ class PsychCodenameAdapters(
         )
 
         val unsupported = mapOf(
-            "onKeyPress" to "Codename has no key press hook; check controls in update().",
-            "onKeyPressPre" to "Codename has no key press hook; check controls in update().",
-            "onKeyRelease" to "Codename has no key release hook; check controls in update().",
-            "onKeyReleasePre" to "Codename has no key release hook; check controls in update().",
+            "onKeyPress" to "Codename 没有按键按下的钩子；请在 update() 里检查按键。",
+            "onKeyPressPre" to "Codename 没有按键按下的钩子；请在 update() 里检查按键。",
+            "onKeyRelease" to "Codename 没有按键松开的钩子；请在 update() 里检查按键。",
+            "onKeyReleasePre" to "Codename 没有按键松开的钩子；请在 update() 里检查按键。",
             "onGhostTap" to "Codename 通过 onPlayerMiss（event.ghostMiss）报告空按，noteMissPress 已经在用这个了。",
             "onUpdateScore" to "Codename 没有分数文本钩子。",
             "preUpdateScore" to "Codename 没有分数文本钩子。",

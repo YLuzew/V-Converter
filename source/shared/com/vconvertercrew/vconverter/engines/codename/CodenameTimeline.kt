@@ -43,7 +43,7 @@ class CodenameTimeline(
         val list = mutableListOf(Change(0.0, 0.0, 0.0, 0.0, bpm, beatsPerMeasure.takeIf { it > 0 } ?: 4.0, stepsPerBeat.coerceAtLeast(1)))
         val skipped = mutableListOf<CodenameEvent>()
         val relevant = events.filter { it.name in TIMING_EVENTS && it.params.isNotEmpty() }
-            .sortedWith(compareBy<CodenameEvent> { it.time }.thenBy { if (it.name == "Time Signature Change") 0 else 1 })
+            .sortedWith(compareBy<CodenameEvent> { it.time }.thenBy { if (it.name == "拍号变化") 0 else 1 })
         relevant.forEach { e ->
             val current = list.last()
             if (current.continuous && e.time < current.endSongTime - 1e-9) {
@@ -51,11 +51,11 @@ class CodenameTimeline(
                 return@forEach
             }
             when (e.name) {
-                "BPM Change" -> {
+                "BPM 变化" -> {
                     val target = number(e.params.getOrNull(0)) ?: return@forEach
                     if (target > 0 && target != current.bpm) list += map(current, e.time, target)
                 }
-                "Time Signature Change" -> {
+                "拍号变化" -> {
                     val numerator = number(e.params.getOrNull(0)) ?: return@forEach
                     val denominator = number(e.params.getOrNull(1)) ?: 4.0
                     val asSteps = e.params.getOrNull(2) == true || e.params.getOrNull(2)?.toString() == "true"
@@ -70,7 +70,7 @@ class CodenameTimeline(
                     change.beatTime = floor(change.beatTime + .99998)
                     change.measureTime = floor(change.measureTime + .99998)
                 }
-                "Continuous BPM Change" -> {
+                "连续 BPM 变化" -> {
                     val target = number(e.params.getOrNull(0)) ?: return@forEach
                     val steps = number(e.params.getOrNull(1)) ?: 4.0
                     if (target <= 0 || target == current.bpm) {
@@ -200,7 +200,7 @@ class CodenameTimeline(
     }
 
     companion object {
-        val TIMING_EVENTS = setOf("BPM Change", "Time Signature Change", "Continuous BPM Change")
+        val TIMING_EVENTS = setOf("BPM 变化", "拍号变化", "连续 BPM 变化")
 
         fun number(value: Any?): Double? = when (value) {
             is Number -> value.toDouble()

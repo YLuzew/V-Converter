@@ -25,7 +25,7 @@ object SongLoader {
         if (vslice != null) return LoadedSong(vslice, pickAudio(audio, vslice.variation), "V-Slice")
         val converted = convert(PsychChartsConverter(), texts)?.let { it to "Psych Engine" }
             ?: convert(CodenameChartsConverter(), texts)?.let { it to "Codename Engine" }
-            ?: throw IllegalArgumentException("No chart found. Pick a V-Slice <song>-metadata.json + <song>-chart.json, Psych charts or a Codename song.")
+            ?: throw IllegalArgumentException("没找到谱面。请选 V-Slice 的 <song>-metadata.json + <song>-chart.json、Psych 谱面，或者一首 Codename 的歌。")
         return LoadedSong(converted.first, pickAudio(audio, converted.first.variation), converted.second)
     }
 

@@ -63,7 +63,7 @@ object LuaSlice {
     val notes = listOf(
         "Lua scripts stay in Lua as LuaSlice Psych scripts (.luap): scripts/, data/songs/<song>/, stages/<stage>.luap, characters/<character>.luap, custom_events/ and custom_notetypes/ keep their scope.",
         "Chart events keep their Psych names and value1/value2, so onEvent and custom_events/<name>.luap see the same names as in Psych; Change Character uses LuaSlice's ChangeCharacter event.",
-        "Custom note types keep their Psych names as note kinds, so custom_notetypes/<type>.luap and noteType checks still match.",
-        "HScript (.hx) became V-Slice .hxc scripts, which LuaSlice runs like V-Slice does."
+        "自定义音符类型保留了 Psych 的名字作为音符种类，所以 custom_notetypes/<type>.luap 和 noteType 判断还能对上。",
+        "HScript（.hx）变成了 V-Slice 的 .hxc 脚本，LuaSlice 会像 V-Slice 那样运行它们。"
     )
 }

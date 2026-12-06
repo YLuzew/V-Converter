@@ -34,7 +34,7 @@ object ChartMenus {
             Action("撤销", "Ctrl+Z", state.canUndo) { state.undo() },
             Action("重做", "Ctrl+Y", state.canRedo) { state.redo() },
             Separator,
-            Action("Delete Selection", "删除") { state.deleteSelection() },
+            Action("删除所选", "删除") { state.deleteSelection() },
             Action("取消选择", "Esc") { state.clearSelection() },
             Separator,
             Action("缩短长条", "Q") { state.changeHold(-1) },

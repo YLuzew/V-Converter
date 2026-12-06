@@ -34,7 +34,7 @@ data class CodenameChartOptions(
     val opponentVocals: List<String>? = null,
     val instrumental: String = "",
     val songVariations: List<String> = emptyList(),
-    val generatedBy: String = "V-Converter (Codename Engine to V-Slice)"
+    val generatedBy: String = "V-转换器（Codename Engine → V-Slice）"
 )
 
 data class CodenameChartResult(
@@ -135,7 +135,7 @@ object CodenameToVSliceChart {
                         return@forEach
                     }
                     val typeName = chart.noteTypeName(note.type)
-                    val kind = if (typeName.isBlank() || typeName.equals("Default Note", ignoreCase = true)) "" else noteKindFor(typeName)
+                    val kind = if (typeName.isBlank() || typeName.equals("默认音符", ignoreCase = true)) "" else noteKindFor(typeName)
                     if (kind.isNotEmpty()) {
                         kinds += kind
                         kindNames.putIfMissing(kind, typeName)
@@ -162,7 +162,7 @@ object CodenameToVSliceChart {
         var converted = 0
         allEvents.forEach { event ->
             when (event.name) {
-                "BPM Change", "Time Signature Change", "Continuous BPM Change" -> converted++
+                "BPM 变化", "拍号变化", "连续 BPM 变化" -> converted++
                 else -> {
                     val native = nativeEvent(event, main, timing)
                     if (native != null) {
@@ -181,7 +181,7 @@ object CodenameToVSliceChart {
         report.section("音符", counts)
         report.section("事件", listOf("$converted Codename events converted to V-Slice events or time changes"))
         if (kept.isNotEmpty()) report.section("保留为 V-Slice 事件（由脚本处理）", kept.map { (name, count) -> "$name ×$count → ${CodenameEvents.eventId(name)}" })
-        if (kinds.isNotEmpty()) report.section("Note kinds", kinds.map { kind -> "${kindNames[kind]} → $kind" })
+        if (kinds.isNotEmpty()) report.section("音符种类", kinds.map { kind -> "${kindNames[kind]} → $kind" })
 
         val stage = when {
             main.stage in options.customStageIds -> main.stage
@@ -262,7 +262,7 @@ object CodenameToVSliceChart {
     private fun nativeEvent(event: CodenameEvent, chart: CodenameChartData, timing: Timing): VSliceEvent? {
         val p = event.params
         return when (event.name) {
-            "Camera Movement" -> {
+            "镜头移动" -> {
                 val target = p.getOrNull(0).asDouble(0.0).toInt()
                 val focus = focusFor(chart, target) ?: return null
                 val value = LinkedHashMap<String, Any>()
@@ -276,7 +276,7 @@ object CodenameToVSliceChart {
                 if (ease["ease"] != null && ease["ease"] != "INSTANT" && ease["ease"] != "CLASSIC") value["duration"] = p.getOrNull(2).asDouble(4.0)
                 VSliceEvent(event.time, "FocusCamera", value)
             }
-            "Camera Position" -> {
+            "镜头位置" -> {
                 if (p.getOrNull(6).asBool(false)) return null
                 val value = LinkedHashMap<String, Any>()
                 value["char"] = -1
@@ -287,12 +287,12 @@ object CodenameToVSliceChart {
                 if (ease["ease"] != null && ease["ease"] != "INSTANT" && ease["ease"] != "CLASSIC") value["duration"] = p.getOrNull(3).asDouble(4.0)
                 VSliceEvent(event.time, "FocusCamera", value)
             }
-            "Play Animation" -> {
+            "播放动画" -> {
                 val anim = p.getOrNull(1).asText()
                 if (anim.isBlank()) return null
                 VSliceEvent(event.time, "PlayAnimation", linkedMapOf("target" to characterTarget(chart, p.getOrNull(0).asDouble(0.0).toInt()), "anim" to anim, "force" to p.getOrNull(2).asBool(true)))
             }
-            "Scroll Speed Change" -> {
+            "滚动速度变化" -> {
                 val value = LinkedHashMap<String, Any>()
                 value["scroll"] = p.getOrNull(1).asDouble(1.0)
                 val tween = p.getOrNull(0).asBool(true)
@@ -307,7 +307,7 @@ object CodenameToVSliceChart {
                 value["absolute"] = !p.getOrNull(5).asBool(false)
                 VSliceEvent(event.time, "ScrollSpeed", value)
             }
-            "Camera Modulo Change" -> {
+            "镜头循环变化" -> {
                 val every = p.getOrNull(2).asText().uppercase()
                 val interval = p.getOrNull(0).asDouble(4.0)
                 val rate = when (every) {
@@ -320,7 +320,7 @@ object CodenameToVSliceChart {
                 if (offset != 0.0) value["offset"] = offset
                 VSliceEvent(event.time, "SetCameraBop", value)
             }
-            "Camera Zoom" -> {
+            "镜头缩放" -> {
                 if (p.getOrNull(2).asText() == "camHUD") return null
                 if (p.getOrNull(7).asBool(false)) return null
                 val value = LinkedHashMap<String, Any>()
@@ -350,18 +350,18 @@ object CodenameToVSliceChart {
         fun add(event: CodenameEvent, report: ReportBuilder) {
             val last = list.last()
             when (event.name) {
-                "BPM Change" -> {
+                "BPM 变化" -> {
                     val bpm = event.params.getOrNull(0).asDouble(last.bpm)
                     if (bpm > 0.0) push(Change(event.time, bpm, last.numerator, last.denominator))
                 }
-                "Continuous BPM Change" -> {
+                "连续 BPM 变化" -> {
                     val bpm = event.params.getOrNull(0).asDouble(last.bpm)
                     if (bpm > 0.0) {
                         push(Change(event.time, bpm, last.numerator, last.denominator))
                         report.warn("\"Continuous BPM Change\" at ${event.time.toLong()} ms became an instant BPM change; V-Slice has no gradual BPM changes.")
                     }
                 }
-                "Time Signature Change" -> {
+                "拍号变化" -> {
                     val numerator = event.params.getOrNull(0).asDouble(4.0).toInt().coerceAtLeast(1)
                     val stepsMode = event.params.getOrNull(2).asBool(false)
                     val denominator = if (stepsMode) 4 else event.params.getOrNull(1).asDouble(4.0).toInt().coerceAtLeast(1)

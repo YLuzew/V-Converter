@@ -21,14 +21,14 @@ data class ChartTweaks(
     val isEmpty: Boolean get() = this == ChartTweaks(keepUnknownEvents = keepUnknownEvents)
 
     fun summary(): List<String> = buildList {
-        if (songName.isNotBlank()) add("Song name → $songName")
-        if (artist.isNotBlank()) add("Artist → $artist")
-        if (charter.isNotBlank()) add("Charter → $charter")
-        if (player.isNotBlank()) add("Player → $player")
-        if (opponent.isNotBlank()) add("Opponent → $opponent")
-        if (girlfriend.isNotBlank()) add("Girlfriend → $girlfriend")
-        if (stage.isNotBlank()) add("Stage → $stage")
-        if (noteStyle.isNotBlank()) add("Note style → $noteStyle")
+        if (songName.isNotBlank()) add("歌曲名 → $songName")
+        if (artist.isNotBlank()) add("作者 → $artist")
+        if (charter.isNotBlank()) add("谱师 → $charter")
+        if (player.isNotBlank()) add("玩家 → $player")
+        if (opponent.isNotBlank()) add("对手 → $opponent")
+        if (girlfriend.isNotBlank()) add("女友 → $girlfriend")
+        if (stage.isNotBlank()) add("舞台 → $stage")
+        if (noteStyle.isNotBlank()) add("音符样式 → $noteStyle")
         speeds.forEach { (difficulty, speed) -> add("Scroll speed ($difficulty) → ${speed.toJsonNumber()}") }
     }
 }

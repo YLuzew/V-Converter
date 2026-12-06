@@ -52,7 +52,7 @@ class FunkinModWriter(private val target: ModWriter, private val prefix: String,
         fun metadata(title: String): String =
             "{\n  \"title\": ${quote(title)},\n  \"description\": \"Converted with V-Converter.\",\n  \"contributors\": [],\n  \"homepage\": \"\",\n  \"api_version\": \"${ModConverter.API_VERSION}\",\n  \"mod_version\": \"1.0.0\",\n  \"license\": \"\"\n}"
 
-        fun psychPack(title: String): String = com.vconvertercrew.vconverter.engines.psych.PsychWriters.pack(title.ifBlank { "已转换模组" }, "Converted with V-Converter.")
+        fun psychPack(title: String): String = com.vconvertercrew.vconverter.engines.psych.PsychWriters.pack(title.ifBlank { "已转换模组" }, "由 V-转换器转换。")
 
         fun prefix(name: String, insideMods: Boolean): String = if (insideMods) "$name/" else "mods/$name/"
     }

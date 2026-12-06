@@ -41,14 +41,14 @@ enum class LaunchGame(
         "_polymod_meta.json"
     );
 
-    val testLabel: String get() = "Test In $title"
+    val testLabel: String get() = "在 $title 里试玩"
 
-    val testNote: String get() = "Puts the mod in $title's mods folder and switches to the game."
+    val testNote: String get() = "把模组放进 $title 的 mods 文件夹并切到游戏。"
 
     val turnOn: String get() = when (this) {
-        FUNKIN -> "Turn the mod on in its Mods menu."
-        PSYCH -> "It's already turned on; open Mods in the main menu to change its order."
-        LUASLICE -> "Turn the mod on in LuaSlice's Mods menu so its scripts load."
+        FUNKIN -> "在它的 Mods 菜单里把这个模组打开。"
+        PSYCH -> "已经打开了；在主菜单进 Mods 可以调它的顺序。"
+        LUASLICE -> "在 LuaSlice 的 Mods 菜单里打开这个模组，脚本才会加载。"
     }
 
     fun downloadFor(device: LaunchDevice): String = when (device) {

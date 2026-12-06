@@ -173,7 +173,7 @@ class LuaLexer(private val source: String) {
         }
         val close = "]" + "=".repeat(level) + "]"
         val end = source.indexOf(close, pos)
-        if (end < 0) throw LuaSyntaxException("Unfinished long string or comment", line)
+        if (end < 0) throw LuaSyntaxException("长字符串或注释没有结束", line)
         val text = source.substring(pos, end)
         line += text.count { it == '\n' }
         pos = end + close.length

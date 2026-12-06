@@ -57,7 +57,7 @@ open class ModViewModel(application: Application) : BaseConverterViewModel(appli
             _progress.value = ModProgress(0, 0, "正在读取文件夹…")
             try {
                 val files = withContext(Dispatchers.IO) {
-                    TreeModFiles(context, treeUri) { found -> _progress.value = ModProgress(0, 0, "Reading folder… $found files") }
+                    TreeModFiles(context, treeUri) { found -> _progress.value = ModProgress(0, 0, "正在读取文件夹…已找到 $found 个文件") }
                 }
                 accept(DocumentIO.folderName(context, treeUri), files, null)
             } catch (e: Exception) {
@@ -77,7 +77,7 @@ open class ModViewModel(application: Application) : BaseConverterViewModel(appli
                     val kind = Importer.archiveKind(context, uri, name)
                         ?: throw IllegalArgumentException("$name is not a ZIP, RAR or 7z archive. To convert a folder, use \"Open mod folder\".")
                     Importer.open(context, uri, name, kind) { done, total ->
-                        _progress.value = ModProgress(done, total, "Extracting $name")
+                        _progress.value = ModProgress(done, total, "正在解压 $name")
                     }
                 }
                 accept("${extracted.name} (${extracted.kind.label})", extracted.files, extracted)
@@ -95,7 +95,7 @@ open class ModViewModel(application: Application) : BaseConverterViewModel(appli
         if (scan.isEmpty) {
             extracted?.delete()
             mod = null
-            status = StatusMessage.Error("No Psych Engine mod content was found in $name. Expected folders like data, songs, characters, stages, weeks or images.")
+            status = StatusMessage.Error("在 $name 里没找到 Psych Engine 模组内容。应该有 data、songs、characters、stages、weeks 或 images 这类文件夹。")
             return
         }
         archive = extracted
@@ -105,7 +105,7 @@ open class ModViewModel(application: Application) : BaseConverterViewModel(appli
         val pack = withContext(Dispatchers.IO) { ModConverter.readPack(files, scan) }
         title = pack?.title?.takeIf { it.isNotBlank() } ?: scan.root.trimEnd('/').substringAfterLast('/').ifBlank { name.substringBeforeLast('.') }
         description = pack?.description ?: ""
-        status = StatusMessage.Info("Found a mod in $name.")
+        status = StatusMessage.Info("在 $name 里找到模组。")
     }
 
     override val canDownload: Boolean get() = mod != null

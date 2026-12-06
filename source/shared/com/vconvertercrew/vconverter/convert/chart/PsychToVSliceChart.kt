@@ -28,7 +28,7 @@ data class ConversionOptions(
     val splitVariations: Boolean = true,
     val noteStyle: String? = null,
     val pixelStages: Set<String> = emptySet(),
-    val generatedBy: String = "V-Converter (Psych Engine to V-Slice)",
+    val generatedBy: String = "V-转换器（Psych Engine → V-Slice）",
     val luaSlice: Boolean = false,
     val idEvents: Set<String> = emptySet()
 )
@@ -318,7 +318,7 @@ object PsychToVSliceChart {
         val result = mutableListOf<VSliceEvent>()
         events.distinct().sortedBy { it.time }.forEach { event ->
             val scripted = PsychEventIds.scriptedName(event.name)
-            if (luaSlice && scripted == "Change Character") {
+            if (luaSlice && scripted == "切换角色") {
                 if (count) report.convertedEvents++
                 result += VSliceEvent(event.time, "ChangeCharacter", linkedMapOf("char" to psychCharacterSlot(event.value1), "id" to event.value2.trim(), "preload" to true))
                 return@forEach

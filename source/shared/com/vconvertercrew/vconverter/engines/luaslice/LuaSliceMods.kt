@@ -46,7 +46,7 @@ object ToLuaSliceMod {
         withNotes(ModConverter(files, scan, writer, progress, luaSlice = true).convert(info), LuaSlice.notes)
 
     fun fromCodename(files: ModFiles, scan: CodenameModScan, writer: ModWriter, info: ModInfo, progress: (ModProgress) -> Unit = {}): ModConversionResult =
-        withNotes(CodenameModConverter(files, scan, writer, progress).convert(info), listOf("LuaSlice runs V-Slice mods as they are, so this is the V-Slice conversion; HScript became .hxc scripts."))
+        withNotes(CodenameModConverter(files, scan, writer, progress).convert(info), listOf("LuaSlice 直接跑 V-Slice 模组，所以走的是 V-Slice 那套转换；HScript 变成了 .hxc 脚本。"))
 }
 
 object LuaSliceToPsych {
@@ -67,15 +67,15 @@ object LuaSliceToPsych {
             }
         }
         if (lines.isNotEmpty()) {
-            report.stat("Lua scripts kept", lines.size)
-            report.section("Psych Lua scripts", if (lines.size <= 40) lines else lines.take(40) + "…and ${lines.size - 40} more")
+            report.stat("保留的 Lua 脚本", lines.size)
+            report.section("Psych Lua 脚本", if (lines.size <= 40) lines else lines.take(40) + "…and ${lines.size - 40} more")
         }
         if (scan.nativeScripts.isNotEmpty()) {
             report.warn("${scan.nativeScripts.size} LuaSlice .lua/.luag scripts use LuaSlice's own Lua API and were not converted: ${scan.nativeScripts.take(8).joinToString { scan.base.relative(it) }}${if (scan.nativeScripts.size > 8) "…" else ""}")
         }
         report.section(LuaSlice.TITLE, listOf(
             ".luap and .luapg scripts became Psych .lua scripts: mod-root .luapg files went to scripts/, and data/songs/<song>/ scripts went to data/<song>/.",
-            "Charts keep LuaSlice's Psych event names and values, and ChangeCharacter events became Change Character."
+            "谱面保留了 LuaSlice 的 Psych 事件名和值，ChangeCharacter 事件变成了 Change Character。"
         ))
         return ModConversionResult(base.filesWritten + written, base.report + report.build())
     }

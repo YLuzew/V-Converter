@@ -198,7 +198,7 @@ class ReverseWeeksConverter : FileConverter() {
     override fun accept(file: ImportedFile) = file.extension == "json" && (file.isUnder("levels") || file.name.contains("-metadata"))
 
     override fun classify(file: ImportedFile, text: String): PickedText = when {
-        VSliceParser.isMetadata(text) -> PickedText(file.path, file.name, file.path, text, "metadata", "Song info")
+        VSliceParser.isMetadata(text) -> PickedText(file.path, file.name, file.path, text, "metadata", "歌曲信息")
         else -> {
             val level = VSliceParser.level(text)
             PickedText(file.path, file.name, file.path, text, "level", "${level.songs.size} songs")

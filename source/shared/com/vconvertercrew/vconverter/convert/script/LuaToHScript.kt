@@ -12,7 +12,7 @@ enum class ScriptScope(val label: String) {
     SONG("歌曲"),
     STAGE("背景"),
     EVENT("事件"),
-    NOTE_TYPE("Note type")
+    NOTE_TYPE("音符类型")
 }
 
 data class ScriptTarget(val scope: ScriptScope, val key: String = "")
@@ -935,7 +935,7 @@ abstract class LuaTranspiler(protected val skipLines: Set<Int> = emptySet()) {
                 }
             }
             "setmetatable" -> {
-                issue(line, "Metatables are not supported; setmetatable() returns the table unchanged.")
+                issue(line, "不支持元表；setmetatable() 会原样返回那个表。")
                 arg(0)
             }
             "getmetatable", "rawget", "rawset", "rawequal", "next", "require", "dofile", "loadstring", "load", "collectgarbage", "module" -> {

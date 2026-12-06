@@ -73,7 +73,7 @@ object CharacterGenerator {
         val id = Ids.of(spec.id)
         require(id.isNotEmpty()) { "输入人物 ID。" }
         val animations = spec.animations.filter { it.name.isNotBlank() && it.prefix.isNotBlank() }
-        require(animations.isNotEmpty()) { "Give at least one animation a name (for example idle)." }
+        require(animations.isNotEmpty()) { "至少给一个动画填名字（比如 idle）。" }
         val duplicate = animations.groupBy { it.name }.entries.firstOrNull { it.value.size > 1 }?.key
         require(duplicate == null) { "The animation \"$duplicate\" is used more than once." }
 
@@ -113,7 +113,7 @@ object CharacterGenerator {
 
         val files = mutableListOf(GenFile("data/characters/$id.json", root.toString(2)))
         spec.image?.let {
-            require(it.extension == "png") { "The spritesheet image must be a .png file." }
+            require(it.extension == "png") { "图集图片必须是 .png 文件。" }
             files += GenFile("images/$assetPath.png", bytes = it.bytes)
         }
         spec.xml?.let { files += GenFile("images/$assetPath.xml", bytes = it.bytes) }
@@ -124,7 +124,7 @@ object CharacterGenerator {
         val required = listOf("idle", "singLEFT", "singDOWN", "singUP", "singRIGHT")
         val missing = required.filter { it !in names && !(it == "idle" && dances) }
         if (missing.isNotEmpty()) report.warn("Missing common animations: ${missing.joinToString()}.")
-        if (spec.image == null) report.section("Spritesheet to add", listOf("images/$assetPath.png", "images/$assetPath.xml"))
+        if (spec.image == null) report.section("要添加的图集", listOf("images/$assetPath.png", "images/$assetPath.xml"))
         report.section("血条头像", listOf("images/icons/icon-${spec.healthIcon.trim().ifEmpty { id }}.png (300×150, two frames)"))
         return Generated(files, report.build())
     }

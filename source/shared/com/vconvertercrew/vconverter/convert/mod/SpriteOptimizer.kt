@@ -6,7 +6,7 @@ import com.vconvertercrew.vconverter.platform.InputStream
 import com.vconvertercrew.vconverter.platform.PlatformLock
 
 object SpriteOptimizer {
-    const val LABEL = "Optimize Sprites"
+    const val LABEL = "优化贴图"
     const val DESCRIPTION = "Recompresses every PNG of the converted mod without losing quality (palette, grayscale and stronger compression). Takes longer; images that can't get smaller stay the same."
     const val LEVEL = 6
 

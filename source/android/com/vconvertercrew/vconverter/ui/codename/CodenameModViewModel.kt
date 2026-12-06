@@ -57,7 +57,7 @@ open class CodenameModViewModel(application: Application) : BaseConverterViewMod
             _progress.value = ModProgress(0, 0, "正在读取文件夹…")
             try {
                 val files = withContext(Dispatchers.IO) {
-                    TreeModFiles(context, treeUri) { found -> _progress.value = ModProgress(0, 0, "Reading folder… $found files") }
+                    TreeModFiles(context, treeUri) { found -> _progress.value = ModProgress(0, 0, "正在读取文件夹…已找到 $found 个文件") }
                 }
                 accept(DocumentIO.folderName(context, treeUri), files, null)
             } catch (e: Exception) {
@@ -77,7 +77,7 @@ open class CodenameModViewModel(application: Application) : BaseConverterViewMod
                     val kind = Importer.archiveKind(context, uri, name)
                         ?: throw IllegalArgumentException("$name is not a ZIP, RAR or 7z archive. To convert a folder, use \"Open mod folder\".")
                     Importer.open(context, uri, name, kind) { done, total ->
-                        _progress.value = ModProgress(done, total, "Extracting $name")
+                        _progress.value = ModProgress(done, total, "正在解压 $name")
                     }
                 }
                 accept("${extracted.name} (${extracted.kind.label})", extracted.files, extracted)
@@ -106,7 +106,7 @@ open class CodenameModViewModel(application: Application) : BaseConverterViewMod
         title = pack?.title?.takeIf { it.isNotBlank() } ?: scan.root.trimEnd('/').substringAfterLast('/').ifBlank { name.substringBeforeLast('.') }
         description = pack?.description ?: ""
         author = pack?.author ?: ""
-        status = StatusMessage.Info("Found a mod in $name.")
+        status = StatusMessage.Info("在 $name 里找到模组。")
     }
 
     override val canDownload: Boolean get() = mod != null

@@ -54,7 +54,7 @@ object ModGenerator {
             listOf(
                 "解压或者保存到 V-Slice 的 mods 文件夹里。",
                 "歌曲用 Song 生成器加，人物用 Character，背景用 Stage，周目用 Level。",
-                "Images go in images/, audio in songs/<song>/, data in data/, scripts in scripts/."
+                "图片放 images/，音频放 songs/<song>/，数据放 data/，脚本放 scripts/。"
             )
         )
         return Generated(files, report.build())

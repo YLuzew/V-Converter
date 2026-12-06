@@ -174,11 +174,11 @@ object ChartPreviews {
             val notes = chart.strumLines.flatMapIndexed { index, line ->
                 line.notes.map { note -> PreviewNote(note.time, sides[index], note.id.mod(line.keyCount.coerceAtLeast(1)).mod(4), note.length, chart.noteTypeName(note.type)) }
             }.sortedBy { it.time }
-            val focus = chart.events.filter { it.name == "Camera Movement" }.mapNotNull { event ->
+            val focus = chart.events.filter { it.name == "镜头移动" }.mapNotNull { event ->
                 val index = (event.params.getOrNull(0) as? Number)?.toInt() ?: event.params.getOrNull(0)?.toString()?.toDoubleOrNull()?.toInt() ?: return@mapNotNull null
                 sides.getOrNull(index)?.let { PreviewFocus(event.time, it) }
             }
-            val skip = setOf("Camera Movement", "BPM Change", "Time Signature Change", "Continuous BPM Change")
+            val skip = setOf("镜头移动", "BPM 变化", "拍号变化", "连续 BPM 变化")
             fun first(predicate: (CodenameStrumLine) -> Boolean) = chart.strumLines.firstOrNull(predicate)?.characters?.firstOrNull().orEmpty()
             ChartPreview(
                 song = song,

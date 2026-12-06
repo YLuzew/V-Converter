@@ -211,7 +211,7 @@ object VSliceToPsychCharacter {
             exact = basis.exact
             mainJson = psychJson(id, character, slot, images.joinToString(","), placeSparrow(character, slot, kept, basis.fw0, basis.fh0, basis))
             report.stat("渲染", if (images.size > 1) "多 Sparrow" else if (character.renderType == "packer") "Packer" else "Sparrow")
-            if (!exact) report.warn(if (character.renderType == "packer") "Add the Packer spritesheet TXT for an exact position and camera; without it they are approximate." else "加上 spritesheet XML 才能得到精确的位置和摄像机；没有的话是近似值。")
+            if (!exact) report.warn(if (character.renderType == "packer") "加上 Packer 图集的 TXT，位置和镜头才准；不加只能近似。" else "加上 spritesheet XML 才能得到精确的位置和摄像机；没有的话是近似值。")
             if (isAtlasRender) report.warn("Render type \"${character.renderType}\": add Animation.json + spritemap for this texture atlas to convert its symbols exactly.")
             else if (character.renderType !in setOf("sparrow", "multisparrow", "packer")) report.warn("Render type \"${character.renderType}\" is not a Sparrow sheet; check the animations in Psych's Character Editor.")
             if (images.size > 1) notes += "Several spritesheets: Psych merges the images listed in \"image\" (${images.joinToString()})."
@@ -556,7 +556,7 @@ object VSliceToPsychLevel {
             .put("difficulties", if (custom) diffs.joinToString(",") { it.replaceFirstChar { c -> c.titlecase() } } else "")
         report.stat("歌曲", level.songs.size)
         report.stat("菜单人物", characters.count { it.isNotEmpty() })
-        report.section("Title image", listOf("V-Slice: images/${level.titleAsset}.png", "Psych: images/storymenu/$id.png"))
+        report.section("标题图", listOf("V-Slice: images/${level.titleAsset}.png", "Psych：images/storymenu/$id.png"))
         if (copies.isNotEmpty()) report.section("要复制的菜单人物图片", copies.filter { it.first.endsWith(".png") }.map { "${it.first} → ${it.second}" })
         copies += "images/${level.titleAsset}.png" to "images/storymenu/$id.png"
         if (!level.background.equals("#F9CF51", ignoreCase = true)) report.warn("Psych week backgrounds are images (images/menubackgrounds/menu_<name>.png); the color ${level.background} was not carried over.")

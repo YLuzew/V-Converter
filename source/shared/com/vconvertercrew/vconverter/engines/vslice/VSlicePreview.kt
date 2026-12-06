@@ -11,7 +11,7 @@ import com.vconvertercrew.vconverter.platform.ByteArrayInputStream
 import com.vconvertercrew.vconverter.platform.InputStream
 
 object VSlicePreview {
-    const val LABEL = "Preview (Public PlayTest)"
+    const val LABEL = "预览（公开测试版）"
     const val API_VERSION = "0.8.7"
 
     var enabled: Boolean = false
@@ -290,9 +290,9 @@ class PreviewModWriter(private val target: ModWriter) : ModWriter {
                 destinations[path] = (merge ?: "") + mapped.first
                 if (merge == null) mapped.second?.let { owners[path] = it }
                 when {
-                    merge != null -> count("Merge patches")
-                    inner.startsWith("data/songs/") -> count("Song data")
-                    inner.startsWith("songs/") -> count("Song audio")
+                    merge != null -> count("合并补丁")
+                    inner.startsWith("data/songs/") -> count("歌曲数据")
+                    inner.startsWith("songs/") -> count("歌曲音频")
                     else -> count(inner.removePrefix("data/").substringBefore('/').replaceFirstChar { it.uppercase() })
                 }
                 return@forEach
@@ -338,7 +338,7 @@ class PreviewModWriter(private val target: ModWriter) : ModWriter {
         counts.forEach { (label, value) -> notes += "$label: $value file(s) moved." }
         if (assetMoves.isNotEmpty()) notes += "${assetMoves.size} image file(s) moved next to the data that uses them, and their assetPath values were updated."
         if (kept.isNotEmpty()) notes += "${kept.size} of them are also used by scripts, so a copy stays at the old images/ path."
-        notes += "Everything else (images, sounds, music, modules and events) keeps its old path; the PlayTest build still finds it through its compatibility layer."
+        notes += "其余内容（图片、音效、音乐、模块和事件）保持原路径；测试版通过兼容层照样能找到。"
         return notes
     }
 }

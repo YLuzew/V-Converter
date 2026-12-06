@@ -76,21 +76,21 @@ object DiscordAccount {
     fun login(open: (String) -> Unit) {
         if (busy) {
             cancel()
-            status = "Login cancelled."
+            status = "登录已取消。"
             return
         }
         if (!Online.isConfigured) {
-            status = "Set the Online Server in Preferences first."
+            status = "先在偏好设置里填好在线服务器地址。"
             return
         }
         busy = true
-        status = "Opening Discord..."
+        status = "正在打开 Discord…"
         val attempt = ++attempts
         job = scope.launch {
             try {
                 val api = Online.api()
                 val ticket = withContext(Dispatchers.Default) { api.discordLogin() }
-                status = if (runCatching { open(ticket.url) }.isSuccess) "Finish the login in your browser, then come back here."
+                status = if (runCatching { open(ticket.url) }.isSuccess) "在浏览器里完成登录，然后回到这里。"
                 else "Open this link in your browser: ${ticket.url}"
                 val found = waitFor(api, ticket.id)
                 profile = found
@@ -101,7 +101,7 @@ object DiscordAccount {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                status = e.message ?: "The Discord login failed."
+                status = e.message ?: "Discord 登录失败。"
             } finally {
                 if (attempt == attempts) {
                     busy = false
@@ -117,7 +117,7 @@ object DiscordAccount {
             delay(2000)
             withContext(Dispatchers.Default) { api.discordLoginStatus(id) }?.let { return it }
         }
-        throw OnlineException("The Discord login timed out. Try again.")
+        throw OnlineException("Discord 登录超时，再试一次。")
     }
 
     fun logout() {
@@ -125,7 +125,7 @@ object DiscordAccount {
         profile = null
         avatar = null
         runCatching { store("") }
-        status = "Logged out of Discord."
+        status = "已退出 Discord。"
         notifyListeners()
     }
 
@@ -190,11 +190,11 @@ fun discordOption(open: (String) -> Unit): MenuOption {
     val hint = when {
         DiscordAccount.busy -> "${DiscordAccount.status} Enter cancels."
         profile != null -> "Logged in as ${profile.name} (@${profile.username}). Enter logs out."
-        else -> DiscordAccount.status.ifBlank { "Log in with Discord to show your name and avatar in V-Converter and in your Discord status. The Online Server does the login." }
+        else -> DiscordAccount.status.ifBlank { "用 Discord 登录后，你的名字和头像会显示在 V-转换器里，也会出现在 Discord 状态中。登录是由在线服务器完成的。" }
     }
     return when {
-        DiscordAccount.busy -> MenuOption.Action("Waiting For Discord", hint) { DiscordAccount.login(open) }
-        profile != null -> MenuOption.Action("Logout Of Discord", hint) { DiscordAccount.logout() }
-        else -> MenuOption.Action("Login To Discord", hint) { DiscordAccount.login(open) }
+        DiscordAccount.busy -> MenuOption.Action("等待 Discord", hint) { DiscordAccount.login(open) }
+        profile != null -> MenuOption.Action("退出 Discord", hint) { DiscordAccount.logout() }
+        else -> MenuOption.Action("登录 Discord", hint) { DiscordAccount.login(open) }
     }
 }

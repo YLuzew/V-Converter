@@ -78,8 +78,8 @@ object StageExport {
     private fun imagePath(raw: String) = raw.trim().replace('\\', '/').substringAfter(':').removePrefix("images/").removeSuffix(".png")
 
     fun build(document: StageDocument, target: ExportTarget, assets: Map<String, StageAsset>): ConvertedOutput {
-        require(document.id.isNotBlank()) { "Enter a stage id." }
-        require(document.cameraZoom > 0) { "Camera zoom must be above 0." }
+        require(document.id.isNotBlank()) { "填写舞台 id。" }
+        require(document.cameraZoom > 0) { "镜头缩放必须大于 0。" }
         val duplicate = document.props.groupBy { it.name }.entries.firstOrNull { it.value.size > 1 }?.key
         require(duplicate == null) { "Two props are called \"$duplicate\"." }
         val report = ReportBuilder()

@@ -51,7 +51,7 @@ class ConversionReport {
         }
         if (noteKinds.isNotEmpty()) {
             appendLine()
-            appendLine("Note kinds used")
+            appendLine("用到的音符种类")
             appendLine("  ${noteKinds.joinToString(", ")}")
             appendLine("  V-Slice only reacts to a note kind when a NoteKind script with that id exists in your mod.")
         }
@@ -74,7 +74,7 @@ class ConversionReport {
             )
         )
         builder.section(
-            "Events run by generated scripts (scripts/events)",
+            "由生成的脚本运行的事件（scripts/events）",
             scriptedEvents.map { (name, count) -> "$name ×$count → ${PsychEventIds.className(name)}.hxc" }
         )
         builder.section(
@@ -93,7 +93,7 @@ class ConversionReport {
         }
         if (noteKinds.isNotEmpty()) {
             builder.section(
-                "Note kinds",
+                "音符种类",
                 listOf(
                     noteKinds.joinToString(", "),
                     "只有模组里存在对应 id 的 NoteKind 脚本时，V-Slice 才会响应这种音符类型。"

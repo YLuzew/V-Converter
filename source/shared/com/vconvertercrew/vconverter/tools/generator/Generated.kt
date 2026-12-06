@@ -4,7 +4,7 @@ import com.vconvertercrew.vconverter.core.Report
 
 class GenFile(val path: String, val text: String? = null, val bytes: ByteArray? = null) {
     init {
-        require(text != null || bytes != null) { "A generated file needs content." }
+        require(text != null || bytes != null) { "生成的文件需要有内容。" }
     }
 }
 

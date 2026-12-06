@@ -132,7 +132,7 @@ fun NmvModScreen(
                 accent = accent,
                 modFolderName = modFolderName,
                 onSave = onConvert,
-                saveLabel = if (modFolderName != null) "Convert into $modFolderName" else "转换到模组文件夹"
+                saveLabel = if (modFolderName != null) "转换到 $modFolderName" else "转换到模组文件夹"
             )
             progress?.let { current ->
                 ModScannerPanel(

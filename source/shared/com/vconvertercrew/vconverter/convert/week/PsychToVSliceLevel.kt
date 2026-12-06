@@ -99,7 +99,7 @@ object PsychToVSliceLevel {
             )
         )
         report.section(
-            "Freeplay icons & colors (V-Slice shows the opponent's images/freeplay/icons/<character>pixel.png and has no per-song color)",
+            "选歌图标与颜色（V-Slice 显示对手的 images/freeplay/icons/<character>pixel.png，而且没有单曲配色）",
             week.songs.map { song ->
                 fmt("%s → icon %s, #%02X%02X%02X", SongPath.format(song.name), song.icon.ifBlank { "face" }, song.color[0], song.color[1], song.color[2])
             }

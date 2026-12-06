@@ -195,7 +195,7 @@ class CodenameModConverter(
             report.warn("Song ${song.id}: its charts are neither Codename nor Psych/legacy charts.")
             return
         }
-        val conversion = PsychToVSliceChart.convert(sources, ConversionOptions(songName = song.folder, splitVariations = false, generatedBy = "V-Converter (Codename Engine to V-Slice)"))
+        val conversion = PsychToVSliceChart.convert(sources, ConversionOptions(songName = song.folder, splitVariations = false, generatedBy = "V-转换器（Codename Engine → V-Slice）"))
         val suffix = if (variant.isEmpty()) "" else "-$variant"
         writer.writeText("data/songs/${song.id}/${song.id}-metadata$suffix.json", VSliceWriter.metadataJson(conversion.metadata))
         writer.writeText("data/songs/${song.id}/${song.id}-chart$suffix.json", VSliceWriter.chartJson(conversion.chart))
@@ -221,7 +221,7 @@ class CodenameModConverter(
 
     private fun convertCharacters(characters: Map<String, CodenameCharacter>) {
         characters.forEach { (id, character) ->
-            step("Character $id")
+            step("角色 $id")
             try {
                 val slot = usage[id]?.maxByOrNull { it.value }?.key ?: CodenameToVSliceCharacter.defaultSlot(character)
                 val gameOver = if (slot == CharacterSlot.PLAYER && character.animations.none { it.name == "firstDeath" }) {
@@ -242,10 +242,10 @@ class CodenameModConverter(
                     .filterNot { it.startsWith("没有提供图集 XML") }
                     .filterNot { id.endsWith("-dead") && it.startsWith("没有 \"idle\"") }
                     .filterNot { animate && it.startsWith("centercam") }
-                    .forEach { report.warn("Character $id: $it") }
+                    .forEach { report.warn("角色 $id：$it") }
                 if (animate) report.warn("Character $id uses an Animate atlas (renderType \"animateatlas\"); its offsets are approximate, so check it in the V-Slice character editor.")
-                else if (atlasMissing) report.warn("Character $id: spritesheet XML missing, so its position is approximate.")
-                result.report.sections.filter { it.title == "Game over" }.forEach { report.section("Character $id · game over", it.lines) }
+                else if (atlasMissing) report.warn("角色 $id：缺少图集 XML，位置只是近似值。")
+                result.report.sections.filter { it.title == "游戏结束" }.forEach { report.section("角色 $id · 游戏结束", it.lines) }
             } catch (e: Exception) {
                 report.warn("Character \"$id\" was not converted: ${e.message}")
             }
@@ -254,13 +254,13 @@ class CodenameModConverter(
 
     private fun convertStages(stages: Map<String, CodenameStage>) {
         stages.forEach { (id, stage) ->
-            step("Stage $id")
+            step("舞台 $id")
             try {
                 val result = CodenameToVSliceStage.convert(stage)
                 writer.writeText("data/stages/$id.json", result.json)
                 written++
                 val zoom = result.report.warnings.filter { it.contains("zoomfactor") }
-                result.report.warnings.filterNot { it.contains("zoomfactor") }.forEach { report.warn("Stage $id: $it") }
+                result.report.warnings.filterNot { it.contains("zoomfactor") }.forEach { report.warn("舞台 $id：$it") }
                 if (zoom.isNotEmpty()) report.warn("Stage $id: ${zoom.size} sprite(s) use zoomfactor (${zoom.map { it.substringAfter('"').substringBefore('"') }.joinToString()}); V-Slice has no zoom factor, so they now zoom with the camera.")
             } catch (e: Exception) {
                 report.warn("Stage \"$id\" was not converted: ${e.message}")
@@ -275,13 +275,13 @@ class CodenameModConverter(
         }
         val folders = scan.songs.associate { it.folder.lowercase() to it.id }
         scan.weeks.forEach { (id, path) ->
-            step("Week $id")
+            step("周目 $id")
             try {
                 val week = CodenameWeekParser.parseWeek(id, files.readText(path))
                 val result = CodenameToVSliceLevel.convert(week, menu) { name -> folders[name.lowercase()] ?: SongPath.format(name) }
                 writer.writeText("data/levels/$id.json", result.json)
                 written++
-                result.report.warnings.forEach { report.warn("Week $id: $it") }
+                result.report.warnings.forEach { report.warn("周目 $id：$it") }
                 val missing = result.songIds.filter { it !in songIds }
                 if (missing.isNotEmpty()) report.warn("Week $id lists songs with no chart in this mod: ${missing.joinToString()}.")
             } catch (e: Exception) {
@@ -306,7 +306,7 @@ class CodenameModConverter(
         stages.forEach { (id, stage) ->
             stage.extensions.forEach { ext ->
                 val path = scan.libraryScripts[ext] ?: scan.libraryScripts.entries.firstOrNull { it.key.equals(ext, ignoreCase = true) }?.value
-                if (path == null) report.warn("Stage $id loads $ext.hx, which is not in the mod.")
+                if (path == null) report.warn("舞台 $id 会加载 $ext.hx，但模组里没有这个文件。")
                 else jobs += Job(path, ext.substringAfterLast('/'), CodenameScriptTarget(CodenameScope.STAGE, id), stage.spriteNames.toSet())
             }
         }
@@ -351,7 +351,7 @@ class CodenameModConverter(
         if (kept.isNotEmpty()) report.section("脚本保留为模块", kept)
         val eventFiles = eventDefs.filter { def ->
             def.name !in CodenameEvents.nativeConversions && (def.name in CodenameEvents.implemented || definitions.containsKey(def.name)) &&
-                !(def.name == "Camera Zoom" && def.name !in keptEvents)
+                !(def.name == "镜头缩放" && def.name !in keptEvents)
         }
         eventFiles.forEach { def ->
             val file = CodenameEvents.songEventFile(def, moduleIds)

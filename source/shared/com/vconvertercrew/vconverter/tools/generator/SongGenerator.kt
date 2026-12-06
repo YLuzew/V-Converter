@@ -39,14 +39,14 @@ object SongGenerator {
     val variationDifficulties = listOf("erect", "nightmare")
     val allDifficulties = defaultDifficulties + variationDifficulties
     val noteStyles = listOf("funkin", "pixel")
-    const val GENERATED_BY = "V-Converter Generator"
+    const val GENERATED_BY = "V-转换器 生成器"
 
     fun generate(spec: SongSpec): Generated {
         val id = Ids.of(spec.id)
-        require(id.isNotEmpty()) { "Enter a song id." }
-        require(spec.bpm > 0 && spec.bpm < 1000) { "BPM must be between 1 and 999." }
-        require(spec.scrollSpeed > 0) { "Scroll speed must be above 0." }
-        require(spec.numerator in 1..32 && spec.denominator in listOf(1, 2, 4, 8, 16)) { "Invalid time signature." }
+        require(id.isNotEmpty()) { "填写歌曲 id。" }
+        require(spec.bpm > 0 && spec.bpm < 1000) { "BPM 必须在 1 到 999 之间。" }
+        require(spec.scrollSpeed > 0) { "滚动速度必须大于 0。" }
+        require(spec.numerator in 1..32 && spec.denominator in listOf(1, 2, 4, 8, 16)) { "拍号无效。" }
         val main = spec.difficulties.filter { it in defaultDifficulties }
         val variation = spec.difficulties.filter { it in variationDifficulties }
         require(main.isNotEmpty() || variation.isNotEmpty()) { "至少选一个难度。" }
@@ -117,15 +117,15 @@ object SongGenerator {
         val missing = mutableListOf<String>()
         if (spec.instrumental == null) missing += "songs/$id/Inst.ogg"
         if (!split && spec.voices == null) missing += "songs/$id/Voices.ogg (optional, or Voices-${characters.player}.ogg + Voices-${characters.opponent}.ogg)"
-        if (missing.isNotEmpty()) report.section("Audio to add", missing)
+        if (missing.isNotEmpty()) report.section("要添加的音频", missing)
         report.section(
             "下一步",
             listOf(
-                "The charts are empty: open the song in V-Slice's Chart Editor to place notes.",
-                "Add the song to a week with the Level generator."
+                "谱面是空的：在 V-Slice 的谱面编辑器里打开这首歌来摆音符。",
+                "用关卡生成器把这首歌加进一个周目。"
             )
         )
-        if (audio.isNotEmpty()) report.section("Audio included", audio)
+        if (audio.isNotEmpty()) report.section("包含音频", audio)
         return Generated(files, report.build())
     }
 }

@@ -81,7 +81,7 @@ class NmvToMod(
             "脚本",
             listOf(
                 "NightmareVision HScript became Psych HScript: onLoad became onCreate, funkin.* imports were mapped to Psych classes and ClientPrefs fields moved to ClientPrefs.data.",
-                "Psych runs .hx files from data/<song>/, scripts/, stages/, characters/, custom_events/ and custom_notetypes/."
+                "Psych 会跑 data/<song>/、scripts/、stages/、characters/、custom_events/ 和 custom_notetypes/ 里的 .hx 文件。"
             )
         )
         return ModConversionResult(written, report.build())
@@ -93,13 +93,13 @@ object ToNmvMod {
         nmv.finish()
         val report = ReportBuilder()
         extra.forEach { (label, value) -> report.stat(label, value) }
-        report.stat("Scripts as NightmareVision HScript", nmv.scripts)
+        report.stat("写成 NightmareVision HScript 的脚本", nmv.scripts)
         report.section(
             "NightmareVision",
             listOf(
-                "Charts are in songs/<song>/charts/<difficulty>.json (format nmv2) with meta.json, audio in songs/<song>/audio.",
-                "Characters went to data/characters, stages to data/stages/<stage>/data.json with script.hx, weeks to data/weeks and global scripts to data/scripts.",
-                "Lua scripts became HScript; the Psych functions they use are written into each script, so no extra library is needed."
+                "谱面在 songs/<song>/charts/<difficulty>.json（nmv2 格式），配 meta.json，音频在 songs/<song>/audio。",
+                "角色进了 data/characters，舞台进了 data/stages/<stage>/data.json（带 script.hx），周目进了 data/weeks，全局脚本进了 data/scripts。",
+                "Lua 脚本变成了 HScript；它们用到的 Psych 函数会写进每个脚本里，不需要额外的库。"
             )
         )
         val built = report.build()

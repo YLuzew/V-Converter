@@ -27,7 +27,7 @@ object PsychNativeLibrary {
 
     private fun load(name: String): String =
         Platform.resourceBytes("gameplay/scripts/$name")?.decodeToString()
-            ?: throw IllegalStateException("Missing bundled library $name")
+            ?: throw IllegalStateException("缺少内置库 $name")
 
     private fun parse(source: String): Library {
         val lines = source.lines()

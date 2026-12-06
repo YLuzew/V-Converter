@@ -201,7 +201,7 @@ internal class JsonParser(private val text: String) {
                 val start = i
                 while (i < text.length && !stops(text[i])) i++
                 val raw = text.substring(start, i).trim()
-                if (raw.isEmpty()) throw error("Missing value")
+                if (raw.isEmpty()) throw error("缺少值")
                 JsonText.stringToValue(raw)
             }
         }
@@ -283,7 +283,7 @@ internal class JsonParser(private val text: String) {
                     i++
                     if (i < text.length && text[i] == '>') i++
                 }
-                else -> throw error("Expected a ':' after a key")
+                else -> throw error("键后面应该是 ':'")
             }
             obj.map[key] = value()
             when (peek()) {
@@ -336,7 +336,7 @@ internal class JsonParser(private val text: String) {
                     i++
                     return arr
                 }
-                else -> throw error("Expected a ',' or ']'")
+                else -> throw error("应该是 ',' 或 ']'")
             }
         }
     }
@@ -379,8 +379,8 @@ class JSONObject() {
 
     fun put(key: String, value: Any?): JSONObject {
         if (value == null) map.remove(key) else {
-            if (value is Double && (value.isNaN() || value.isInfinite())) throw JSONException("JSON does not allow non-finite numbers.")
-            if (value is Float && (value.isNaN() || value.isInfinite())) throw JSONException("JSON does not allow non-finite numbers.")
+            if (value is Double && (value.isNaN() || value.isInfinite())) throw JSONException("JSON 不允许非有限数。")
+            if (value is Float && (value.isNaN() || value.isInfinite())) throw JSONException("JSON 不允许非有限数。")
             map[key] = JsonText.wrap(value)
         }
         return this
@@ -561,7 +561,7 @@ class JSONArray() : Iterable<Any?> {
     constructor(source: String) : this() {
         val parser = JsonParser(source)
         val value = parser.value()
-        if (value !is JSONArray) throw parser.error("A JSONArray text must start with '['")
+        if (value !is JSONArray) throw parser.error("JSONArray 的文本必须以 '[' 开头")
         parser.end()
         list.addAll(value.list)
     }
@@ -579,7 +579,7 @@ class JSONArray() : Iterable<Any?> {
     }
 
     constructor(capacity: Int) : this() {
-        if (capacity < 0) throw JSONException("JSONArray initial capacity cannot be negative.")
+        if (capacity < 0) throw JSONException("JSONArray 的初始容量不能是负数。")
     }
 
     override fun iterator(): Iterator<Any?> = list.iterator()
@@ -591,7 +591,7 @@ class JSONArray() : Iterable<Any?> {
     fun isNull(index: Int): Boolean = opt(index).let { it == null || it == JSONObject.NULL }
 
     fun put(value: Any?): JSONArray {
-        if (value is Double && (value.isNaN() || value.isInfinite())) throw JSONException("JSON does not allow non-finite numbers.")
+        if (value is Double && (value.isNaN() || value.isInfinite())) throw JSONException("JSON 不允许非有限数。")
         list.add(JsonText.wrap(value) ?: JSONObject.NULL)
         return this
     }
@@ -607,7 +607,7 @@ class JSONArray() : Iterable<Any?> {
     fun put(value: Float): JSONArray = put(value as Any?)
 
     fun put(index: Int, value: Any?): JSONArray {
-        if (index < 0) throw JSONException("JSONArray[$index] not found.")
+        if (index < 0) throw JSONException("找不到 JSONArray[$index]。")
         val wrapped = JsonText.wrap(value) ?: JSONObject.NULL
         if (index < list.size) list[index] = wrapped else {
             while (list.size < index) list.add(JSONObject.NULL)
@@ -642,9 +642,9 @@ class JSONArray() : Iterable<Any?> {
 
     fun opt(index: Int): Any? = list.getOrNull(index)
 
-    fun get(index: Int): Any = list.getOrNull(index) ?: throw JSONException("JSONArray[$index] not found.")
+    fun get(index: Int): Any = list.getOrNull(index) ?: throw JSONException("找不到 JSONArray[$index]。")
 
-    private fun wrong(index: Int, type: String): JSONException = JSONException("JSONArray[$index] is not a $type.")
+    private fun wrong(index: Int, type: String): JSONException = JSONException("JSONArray[$index] 不是 $type。")
 
     fun getString(index: Int): String {
         val v = get(index)

@@ -23,10 +23,10 @@ class NoteStyleConverter(private val from: String, private val to: String) : Fil
     override fun classify(file: ImportedFile, text: String): PickedText {
         val label = when (file.extension) {
             "png" -> "图片"
-            "xml" -> if (text.contains("<splashes", true)) "Splash config" else "图集"
+            "xml" -> if (text.contains("<splashes", true)) "打击图配置" else "图集"
             "json" -> when {
                 text.contains("\"assets\"") -> "音符样式"
-                text.contains("\"animations\"") -> "Splash config"
+                text.contains("\"animations\"") -> "打击图配置"
                 else -> "Noteskin"
             }
             else -> "Text"
@@ -69,7 +69,7 @@ class NoteStyleConverter(private val from: String, private val to: String) : Fil
         }
         lists.forEach { (path, names) -> outputs[path] = OutputFile.of(path, names.distinct().joinToString("\n") + "\n", null) }
         files.missing.forEach { report.warn("$it was not added, so the parts that use it were left out.") }
-        report.stat("Note styles", styles.size)
+        report.stat("音符样式", styles.size)
         report.stat("Images", outputs.keys.count { it.endsWith(".png") })
         val preview = outputs.values.firstOrNull { it.bytes == null && (it.name.endsWith(".json") || it.name.endsWith(".hxc")) }?.content
         return ConvertedOutput(outputs.values.toList(), report.build(), preview)

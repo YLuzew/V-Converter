@@ -233,7 +233,7 @@ object TitleDefaults {
         ),
         SkinSprite(
             "enter", "ui/title/titleEnter", 100f, 576f, 2f, 2f, layer = 2,
-            animations = listOf(SkinAnimation("idle", "Press Enter to Begin", 24.0, true), SkinAnimation("pressed", "ENTER PRESSED", 24.0, true)),
+            animations = listOf(SkinAnimation("idle", "按 Enter 开始", 24.0, true), SkinAnimation("pressed", "已按下 ENTER", 24.0, true)),
             play = "idle",
             pressed = "pressed"
         )

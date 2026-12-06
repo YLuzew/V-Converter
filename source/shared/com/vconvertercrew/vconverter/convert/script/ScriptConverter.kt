@@ -74,7 +74,7 @@ object ScriptConverter {
         names.mapNotNull { name -> if (name in PsychNativeLibrary.builtinEventNames) name else PsychEventIds.scriptedName(name) }
             .filter { name -> scripted.none { s -> eventId(s) == eventId(name) } }.distinct().sorted().map { name ->
                 val direct = if (NativeScripts.available) NativeScripts.builtinEvent(name, eventClass(name), eventId(name)) else null
-                val fallback = if (PsychEventIds.scriptedName(name) == "Change Character") ChangeCharacterEvent.source(eventClass(name), eventId(name), name) else null
+                val fallback = if (PsychEventIds.scriptedName(name) == "切换角色") ChangeCharacterEvent.source(eventClass(name), eventId(name), name) else null
                 ScriptFile("scripts/events/${eventClass(name)}.hxc", direct ?: fallback ?: HxImports.complete(eventSource(name)))
             }
 

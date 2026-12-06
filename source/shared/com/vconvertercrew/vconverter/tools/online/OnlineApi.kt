@@ -115,7 +115,7 @@ class OnlineApi(baseUrl: String, private val timeoutMs: Int = 20_000) {
         val root = JSONObject(request("/api/discord/login", "POST", JSONObject()))
         val id = root.optString("id")
         val url = root.optString("url")
-        if (id.isBlank() || !url.startsWith("https://")) throw OnlineException("The server did not start a Discord login.")
+        if (id.isBlank() || !url.startsWith("https://")) throw OnlineException("服务器没有发起 Discord 登录。")
         return DiscordLoginTicket(id, url)
     }
 

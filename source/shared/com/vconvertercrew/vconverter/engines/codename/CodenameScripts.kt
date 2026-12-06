@@ -177,11 +177,11 @@ class CodenameScriptConverter(
             val path = seg.head.filter { it.kind != Kind.SPACE }.drop(1).takeWhile { !(it.kind == Kind.PUNCT && it.text == ";") }.joinToString("") { it.text }
             when {
                 importMap.containsKey(path) -> importMap[path]?.let { imports += it }
-                droppedPackages.any { path.startsWith(it) } -> issue(seg.line, "Import '$path' is Codename-specific and was dropped.")
+                droppedPackages.any { path.startsWith(it) } -> issue(seg.line, "import '$path' 是 Codename 专有的，已丢弃。")
                 path.isNotEmpty() -> imports += path
             }
         }
-        functions.filter { it in unsupportedCallbacks }.forEach { issue(0, "Codename callback $it() has no V-Slice equivalent and never runs.") }
+        functions.filter { it in unsupportedCallbacks }.forEach { issue(0, "Codename 的回调 $it() 在 V-Slice 里没有对应物，不会执行。") }
 
         val boot = mutableListOf<String>()
         val fieldInit = mutableListOf<String>()

@@ -275,8 +275,8 @@ object CodenameToPsychWeek {
             flipX = menu.flipX,
             antialiasing = menu.antialiasing
         )
-        if (idle?.indices?.isNotEmpty() == true || confirm?.indices?.isNotEmpty() == true) report.warn("Menu character $id uses frame indices; Psych menu characters play whole prefixes.")
-        if (confirm != null && (confirm.x != idle?.x || confirm.y != idle?.y)) report.warn("Menu character $id moves its confirm animation; Psych uses one position for both animations.")
+        if (idle?.indices?.isNotEmpty() == true || confirm?.indices?.isNotEmpty() == true) report.warn("菜单角色 $id 用的是帧序号；Psych 的菜单角色是整段前缀播动画。")
+        if (confirm != null && (confirm.x != idle?.x || confirm.y != idle?.y)) report.warn("菜单角色 $id 的确认动画会移动位置；Psych 的两个动画用同一个位置。")
         val copies = listOf("png", "xml").map { ext -> PsychCopy("images/${menu.sprite}.$ext", "images/menucharacters/$id.$ext") }
         return CodenamePsychResult(id, listOf(PsychFile("images/menucharacters/$id.json", PsychWriters.menuCharacter(psych))), report.build(), copies)
     }

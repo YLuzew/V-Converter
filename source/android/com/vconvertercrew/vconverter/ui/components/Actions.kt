@@ -95,7 +95,7 @@ fun SaveActions(
     accent: Color,
     modFolderName: String?,
     onSave: () -> Unit,
-    saveLabel: String = if (modFolderName != null) "Save into $modFolderName" else "保存到模组文件夹"
+    saveLabel: String = if (modFolderName != null) "存进 $modFolderName" else "保存到模组文件夹"
 ) {
     val download = rememberDownloader(viewModel)
     val busy = viewModel.busy
@@ -203,7 +203,7 @@ fun rememberFunkinInstaller(viewModel: BaseConverterViewModel, onProblem: (Strin
                 } else {
                     picking = game
                     android.widget.Toast.makeText(context, "Pick the ${game.title} folder (or its mods folder) and tap \"Use this folder\".", android.widget.Toast.LENGTH_LONG).show()
-                    runCatching { picker.launch(FunkinFolder.initialUri(context, game)) }.onFailure { report("No app can pick a folder on this device.") }
+                    runCatching { picker.launch(FunkinFolder.initialUri(context, game)) }.onFailure { report("这台设备上没有能选文件夹的应用。") }
                 }
             }
         }

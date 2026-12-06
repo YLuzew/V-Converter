@@ -6,7 +6,7 @@ import com.vconvertercrew.vconverter.platform.InputStream
 import com.vconvertercrew.vconverter.platform.Platform
 import com.vconvertercrew.vconverter.platform.PlatformLock
 
-class ModCancelledException : RuntimeException("The conversion was cancelled.")
+class ModCancelledException : RuntimeException("转换已取消。")
 
 class ModAbortedException(message: String) : RuntimeException(message)
 
@@ -135,16 +135,16 @@ class ModRun(
         }
         val report = ReportBuilder()
         if (skippedLines.isNotEmpty()) {
-            report.stat("Files skipped", skippedLines.size)
+            report.stat("跳过的文件", skippedLines.size)
             val shown = if (skippedLines.size <= 40) skippedLines else skippedLines.take(40) + "…and ${skippedLines.size - 40} more"
-            report.section("Files skipped because of errors", shown)
+            report.section("因出错而跳过的文件", shown)
             report.warn("${skippedLines.size} file(s) could not be written and were skipped; the rest of the mod was converted.")
         }
         val breakdown = ModCategory.entries.mapNotNull { category -> byCategory[category]?.takeIf { it > 0 }?.let { "${category.label}: $it" } }
-        if (breakdown.isNotEmpty()) report.section("Files written", breakdown + "Time: ${formatSeconds(seconds)}")
+        if (breakdown.isNotEmpty()) report.section("写入的文件", breakdown + "Time: ${formatSeconds(seconds)}")
         sprites?.let { optimizer ->
-            report.stat("Sprites optimized", optimizer.optimized)
-            if (optimizer.saved > 0) report.stat("Sprite space saved", formatBytes(optimizer.saved))
+            report.stat("优化的贴图", optimizer.optimized)
+            if (optimizer.saved > 0) report.stat("贴图节省的空间", formatBytes(optimizer.saved))
         }
         return ModConversionResult(result.filesWritten, result.report + report.build())
     }

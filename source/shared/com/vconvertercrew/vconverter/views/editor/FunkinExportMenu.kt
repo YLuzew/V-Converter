@@ -117,12 +117,12 @@ fun FunkinExportMenu(spec: ExportMenuSpec, onClose: () -> Unit, modifier: Modifi
         add(ExportItem(spec.target.label, "Left and right pick the engine. ${spec.describe(spec.target)}", !spec.busy, selector = true) {
             spec.onTarget(targets[(targets.indexOf(spec.target) + 1) % targets.size])
         })
-        add(ExportItem(if (ready) "Export Again" else "导出", "Builds the ${spec.target.label} files from what is in the editor.", spec.canExport && !spec.busy) { spec.onExport() })
+        add(ExportItem(if (ready) "重新导出" else "导出", "Builds the ${spec.target.label} files from what is in the editor.", spec.canExport && !spec.busy) { spec.onExport() })
         spec.onSaveFolder?.let { save ->
             add(ExportItem(spec.folderLabel, "需要导出就先导出，然后写进你选的模组文件夹。", spec.canExport && !spec.busy) { whenReady(save) })
         }
         add(ExportItem(spec.zipLabel, "需要导出就先导出，然后全部打成一个 .zip。", spec.canExport && !spec.busy) { whenReady(spec.onSaveZip) })
-        spec.onPlayTest?.let { play -> add(ExportItem("试玩", "Plays what is in the editor right now.", !spec.busy) { play() }) }
+        spec.onPlayTest?.let { play -> add(ExportItem("试玩", "播放编辑器里现在的内容。", !spec.busy) { play() }) }
         add(ExportItem("返回", "返回编辑器。", true) { closing = true })
     }
     val liveItems by rememberUpdatedState(items)

@@ -179,7 +179,7 @@ class PsychHxToCodename(
                 path in droppedImports -> Unit
                 path.startsWith("shaders.") -> issue(seg.line, "Psych shader class import '$path' was dropped; Codename shaders use CustomShader('name').")
                 path.startsWith("psychlua.") || path.startsWith("backend.") || path.startsWith("states.") || path.startsWith("substates.") || path.startsWith("objects.") ->
-                    issue(seg.line, "Import '$path' is Psych-only and was dropped.")
+                    issue(seg.line, "import '$path' 是 Psych 专有的，已丢弃。")
                 path.isNotEmpty() -> imports += path
             }
         }
@@ -407,7 +407,7 @@ class PsychHxToCodename(
                         i = next(next(close)) + 1
                     } else {
                         val mapped = songFields[field]
-                        if (mapped == null) issue(t.line, "PlayState.SONG.$field is part of Psych's chart format.")
+                        if (mapped == null) issue(t.line, "PlayState.SONG.$field 是 Psych 谱面格式的一部分。")
                         if (field == "gfVersion") issue(t.line, "PlayState.SONG.gfVersion 改成了第三条扫弦线的人物（歌曲没有女友时是 null）。")
                         sb.append("PlayState.SONG.").append(mapped ?: field)
                         i = next(next(songIndex)) + 1
@@ -427,7 +427,7 @@ class PsychHxToCodename(
                     val dataIndex = next(next(i))
                     val field = member(dataIndex)
                     val mapped = field?.let { options[it] }
-                    if (field != null && mapped == null) issue(t.line, "ClientPrefs.data.$field has no Codename option and became null.")
+                    if (field != null && mapped == null) issue(t.line, "ClientPrefs.data.$field 在 Codename 里没有对应选项，已置空。")
                     sb.append(mapped ?: "null")
                     i = if (field != null) next(next(dataIndex)) + 1 else dataIndex + 1
                 }

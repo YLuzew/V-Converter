@@ -41,7 +41,7 @@ object FunkinGame {
     fun resolve(path: File, game: LaunchGame = LaunchGame.FUNKIN): FunkinInstall? {
         native()
         val executable = NativeLauncher.resolveGame(game.id, path.absolutePath) ?: return null
-        val mods = NativeLauncher.modsFolder(executable) ?: throw FunkinLaunchException("Could not open the mods folder of $executable.")
+        val mods = NativeLauncher.modsFolder(executable) ?: throw FunkinLaunchException("打不开 $executable 的 mods 文件夹。")
         return FunkinInstall(File(executable), File(mods), game)
     }
 

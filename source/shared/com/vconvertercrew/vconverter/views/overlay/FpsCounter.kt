@@ -36,9 +36,9 @@ import kotlin.math.min
 
 enum class FpsMode(val label: String) {
     OFF("Off"),
-    SIMPLE("FPS Only"),
-    DETAILED("FPS + Memory"),
-    GRAPH("FPS + Graph");
+    SIMPLE("只显示 FPS"),
+    DETAILED("FPS + 内存"),
+    GRAPH("FPS + 曲线");
 
     companion object {
         fun parse(text: String?): FpsMode? = entries.firstOrNull { it.name.equals(text?.trim(), true) }
@@ -46,10 +46,10 @@ enum class FpsMode(val label: String) {
 }
 
 enum class FpsCorner(val label: String, val alignment: Alignment) {
-    TOP_LEFT("Top Left", Alignment.TopStart),
-    TOP_RIGHT("Top Right", Alignment.TopEnd),
-    BOTTOM_LEFT("Bottom Left", Alignment.BottomStart),
-    BOTTOM_RIGHT("Bottom Right", Alignment.BottomEnd);
+    TOP_LEFT("左上", Alignment.TopStart),
+    TOP_RIGHT("右上", Alignment.TopEnd),
+    BOTTOM_LEFT("左下", Alignment.BottomStart),
+    BOTTOM_RIGHT("右下", Alignment.BottomEnd);
 
     companion object {
         fun parse(text: String?): FpsCorner? = entries.firstOrNull { it.name.equals(text?.trim(), true) }
@@ -80,23 +80,23 @@ object FpsDisplay {
 
     fun submenu(save: (String, String) -> Unit, onEnabled: (Boolean) -> Unit = {}): MenuOption.Submenu = MenuOption.Submenu(
         "FPS 计数",
-        "How the FPS counter looks: off, FPS only, FPS with frame times and memory, or with a frame time graph."
+        "FPS 计数器长什么样：关闭、只显示 FPS、显示帧时间和内存，或者带帧时间曲线。"
     ) {
         listOf(
-            MenuOption.Stepper("Display", "FPS Only shows the FPS like FNF. FPS + Memory adds frame times, the 1% low and the memory. FPS + Graph also draws the last frames.", { mode.label }) { by ->
+            MenuOption.Stepper("Display", "「只显示 FPS」和 FNF 一样只显示帧率。「FPS + 内存」多了帧时间、1% low 和内存占用。「FPS + 曲线」还会画出最近几帧的曲线。", { mode.label }) { by ->
                 mode = FpsMode.entries.step(mode, by)
                 save(MODE, mode.name)
                 onEnabled(enabled)
             },
-            MenuOption.Stepper("Position", "Which corner of the screen it sits in.", { corner.label }) { by ->
+            MenuOption.Stepper("Position", "它贴在屏幕的哪个角。", { corner.label }) { by ->
                 corner = FpsCorner.entries.step(corner, by)
                 save(CORNER, corner.name)
             },
-            MenuOption.Toggle("Color By Speed", "Turns yellow and red when the FPS drops, like Psych Engine.", { colors }) {
+            MenuOption.Toggle("按帧率变色", "帧率掉下来会变黄变红，和 Psych Engine 一样。", { colors }) {
                 colors = it
                 save(COLORS, it.toString())
             },
-            MenuOption.Toggle("Background", "Draws a dark box behind the text so it reads on bright screens.", { background }) {
+            MenuOption.Toggle("Background", "在文字后面画一个深色底，亮色画面上也看得清。", { background }) {
                 background = it
                 save(BACKGROUND, it.toString())
             }
@@ -151,7 +151,7 @@ fun FpsCounter(modifier: Modifier = Modifier, fontFamily: FontFamily = FontFamil
         Text("FPS: ${stats.fps}", style = big)
         if (mode != FpsMode.SIMPLE) {
             version
-            Text(fmt("Frame: %.1f ms (worst %.1f)", stats.averageMs, stats.worstMs), style = small)
+            Text(fmt("帧：%.1f ms（最差 %.1f）", stats.averageMs, stats.worstMs), style = small)
             Text("1% Low: ${stats.lowFps} FPS" + if (stats.refresh > 0) "  /  ${stats.refresh} Hz" else "", style = small)
             val used = memory
             if (used != null) {

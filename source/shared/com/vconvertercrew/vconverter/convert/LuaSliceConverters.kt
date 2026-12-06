@@ -55,8 +55,8 @@ class PsychToLuaSliceScriptsConverter : FileConverter() {
                 "${item.name} → $target"
             }
             val built = ReportBuilder()
-            built.stat("Lua scripts kept", lua.size)
-            built.section("LuaSlice Psych scripts", lines)
+            built.stat("保留的 Lua 脚本", lua.size)
+            built.section("LuaSlice 的 Psych 脚本", lines)
             built.section(LuaSlice.TITLE, LuaSlice.notes.take(1))
             report = built.build()
         }
@@ -103,8 +103,8 @@ class LuaSliceToPsychScriptsConverter : FileConverter() {
                 "${item.name} → $target"
             }
             val built = ReportBuilder()
-            built.stat("Lua scripts kept", lua.size)
-            built.section("Psych Lua scripts", lines)
+            built.stat("保留的 Lua 脚本", lua.size)
+            built.section("Psych Lua 脚本", lines)
             report = built.build()
         }
         if (others.isNotEmpty()) {

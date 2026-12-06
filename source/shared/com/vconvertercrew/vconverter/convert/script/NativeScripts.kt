@@ -70,6 +70,6 @@ object NativeScripts {
     fun generate(spec: JSONObject): Pair<String?, String?>? {
         val raw = VScriptNative.generate(spec.toString()) ?: return null
         val result = JSONObject(raw)
-        return if (result.optBoolean("ok")) result.optString("source") to null else null to result.optString("error", "The script could not be generated.")
+        return if (result.optBoolean("ok")) result.optString("source") to null else null to result.optString("error", "脚本生成失败。")
     }
 }

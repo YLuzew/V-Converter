@@ -86,7 +86,7 @@ class PsychChartsConverter(private val luaSlice: Boolean = false) : PsychToVSlic
             converted.sections.forEach { report.section(if (songs.size > 1) "$id · ${it.title}" else it.title, it.lines) }
             converted.warnings.forEach { report.warn(if (songs.size > 1) "$id: $it" else it) }
         }
-        require(outputs.isNotEmpty()) { "Nothing to convert: add a Psych chart (data/<song>/<song>-<difficulty>.json)." }
+        require(outputs.isNotEmpty()) { "没有可转换的内容：加一个 Psych 谱面（data/<song>/<song>-<difficulty>.json）。" }
         return ConvertedOutput(outputs.distinctBy { it.relativePath }, report.build())
     }
 }
@@ -169,7 +169,7 @@ class PsychStagesConverter : PsychToVSliceConverter() {
     override fun accept(file: ImportedFile) = file.extension == "json" || file.extension == "lua" || (file.extension == "xml" && file.isUnder("images"))
 
     override fun classify(file: ImportedFile, text: String): PickedText {
-        if (file.extension == "lua") return PickedText(file.path, file.name, file.path, text, "lua", "Stage Lua")
+        if (file.extension == "lua") return PickedText(file.path, file.name, file.path, text, "lua", "舞台 Lua")
         if (file.extension == "xml") {
             val atlas = SparrowAtlas.parse(text)
             require(atlas.frames.isNotEmpty()) { "不是 Sparrow 图集" }

@@ -23,46 +23,46 @@ object CodenameEvents {
     val easeNames = listOf("CLASSIC", "linear", "back", "bounce", "circ", "cube", "elastic", "expo", "quad", "quart", "quint", "sine", "smoothStep", "smootherStep")
 
     val nativeConversions = setOf(
-        "Camera Movement", "Camera Position", "Play Animation", "Scroll Speed Change", "Camera Modulo Change",
-        "BPM Change", "Time Signature Change", "Continuous BPM Change"
+        "镜头移动", "镜头位置", "播放动画", "滚动速度变化", "镜头循环变化",
+        "BPM 变化", "拍号变化", "连续 BPM 变化"
     )
 
-    val implemented = setOf("Camera Flash", "Add Camera Zoom", "Camera Bop", "HScript Call", "Camera Zoom")
+    val implemented = setOf("镜头闪光", "添加镜头缩放", "镜头跳动", "HScript 调用", "镜头缩放")
 
     val builtins: Map<String, EventDefinition> = listOf(
-        EventDefinition("HScript Call", listOf(
+        EventDefinition("HScript 调用", listOf(
             EventParam("function", "函数名", ParamType.STRING, "myFunc"),
             EventParam("parameters", "函数参数（用逗号分隔）", ParamType.STRING, "")
         )),
-        EventDefinition("Add Camera Zoom", listOf(
+        EventDefinition("添加镜头缩放", listOf(
             EventParam("amount", "Amount", ParamType.FLOAT, 0.05),
             EventParam("camera", "摄像机", ParamType.ENUM, "camGame", listOf("camGame", "camHUD"))
         )),
-        EventDefinition("Camera Bop", listOf(
+        EventDefinition("镜头跳动", listOf(
             EventParam("amount", "Amount", ParamType.FLOAT, 0.1)
         )),
-        EventDefinition("Camera Zoom", listOf(
+        EventDefinition("镜头缩放", listOf(
             EventParam("tween", "缓动缩放？", ParamType.BOOL, true),
             EventParam("zoom", "新缩放", ParamType.FLOAT, 1.0),
             EventParam("camera", "摄像机", ParamType.ENUM, "camGame", listOf("camGame", "camHUD")),
             EventParam("duration", "缓动时间（步数）", ParamType.FLOAT, 4.0),
-            EventParam("ease", "Tween Ease", ParamType.ENUM, "linear", easeNames),
-            EventParam("easeDir", "Tween Type", ParamType.ENUM, "缓入", listOf("缓入", "缓出", "缓入缓出")),
+            EventParam("ease", "补间缓动", ParamType.ENUM, "linear", easeNames),
+            EventParam("easeDir", "补间类型", ParamType.ENUM, "缓入", listOf("缓入", "缓出", "缓入缓出")),
             EventParam("mode", "Mode", ParamType.ENUM, "direct", listOf("direct", "stage")),
             EventParam("multiplicative", "叠加？", ParamType.BOOL, false)
         )),
-        EventDefinition("Camera Flash", listOf(
+        EventDefinition("镜头闪光", listOf(
             EventParam("reversed", "Reversed?", ParamType.BOOL, false),
             EventParam("color", "Color", ParamType.STRING, "#FFFFFF"),
             EventParam("duration", "时间（步数）", ParamType.FLOAT, 4.0),
             EventParam("camera", "摄像机", ParamType.ENUM, "camHUD", listOf("camGame", "camHUD"))
         )),
-        EventDefinition("Alt Animation Toggle", listOf(
+        EventDefinition("替换动画开关", listOf(
             EventParam("singAlt", "唱歌姿势时启用", ParamType.BOOL, true),
             EventParam("idleAlt", "待机时启用", ParamType.BOOL, true),
             EventParam("strumLine", "Strumline", ParamType.INTEGER, 0)
         )),
-        EventDefinition("Continuous BPM Change", listOf(
+        EventDefinition("连续 BPM 变化", listOf(
             EventParam("bpm", "目标 BPM", ParamType.FLOAT, 100.0),
             EventParam("duration", "时间（步数）", ParamType.FLOAT, 4.0)
         ))
@@ -140,14 +140,14 @@ object CodenameEvents {
 
     fun songEventFile(definition: EventDefinition, scriptRefs: List<String>): ScriptFile {
         val body = when (definition.name) {
-            "Camera Flash" -> CAMERA_FLASH
-            "Add Camera Zoom" -> ADD_CAMERA_ZOOM
-            "Camera Bop" -> CAMERA_BOP
-            "Camera Zoom" -> CAMERA_ZOOM
-            "HScript Call" -> HSCRIPT_CALL.replace("@@MODULES@@", scriptRefs.joinToString(", ") { LuaToHScript.hxString(it) })
+            "镜头闪光" -> CAMERA_FLASH
+            "添加镜头缩放" -> ADD_CAMERA_ZOOM
+            "镜头跳动" -> CAMERA_BOP
+            "镜头缩放" -> CAMERA_ZOOM
+            "HScript 调用" -> HSCRIPT_CALL.replace("@@MODULES@@", scriptRefs.joinToString(", ") { LuaToHScript.hxString(it) })
             else -> ""
         }
-        val helpers = if (definition.name == "Camera Zoom") EASE_HELPER else ""
+        val helpers = if (definition.name == "镜头缩放") EASE_HELPER else ""
         val schema = definition.params.joinToString(",\n") { "      " + schemaField(it) }
         val text = buildString {
             appendLine("import funkin.Conductor;")

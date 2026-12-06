@@ -168,7 +168,7 @@ class PsychToCodenameMod(
         val stageScripts = scriptsOf(Kind.STAGE).groupBy { it.stem }
         val names = HashSet<String>()
         (jsonStages.keys + stageScripts.keys).distinct().forEach { id ->
-            step("Stage $id")
+            step("舞台 $id")
             try {
                 var stage: PsychStage = jsonStages[id]?.let { PsychStageParser.parse(files.readText(it)) } ?: LuaStageExtractor.defaultStage()
                 val luaScript = stageScripts[id]?.firstOrNull { it.lua }
@@ -181,10 +181,10 @@ class PsychToCodenameMod(
                     if (!props.isEmpty) luaNotes += "${props.behind.size + props.front.size} sprite(s) created in stages/$id.lua were moved into the stage XML."
                     luaNotes += props.notes
                 }
-                if (jsonStages[id] == null) report.warn("Stage $id has no stages/$id.json; default character positions were used.")
+                if (jsonStages[id] == null) report.warn("舞台 $id 没有 stages/$id.json；用了角色默认位置。")
                 val result = PsychToCodenameStage.convert(id, stage, luaNotes)
                 result.files.forEach { write(it.path, it.text) }
-                result.report.warnings.forEach { report.warn("Stage $id: $it") }
+                result.report.warnings.forEach { report.warn("舞台 $id：$it") }
                 result.report.sections.forEach { report.section("Stage $id · ${it.title}", it.lines) }
                 val objects = stage.objects?.map { it.name }?.filter { it.isNotBlank() }?.toSet() ?: emptySet()
                 names += objects
@@ -265,7 +265,7 @@ class PsychToCodenameMod(
                     count(source.song.player2, CharacterSlot.OPPONENT)
                     count(source.song.girlfriend, CharacterSlot.GIRLFRIEND)
                     chars += listOf(source.song.player1, source.song.player2, source.song.girlfriend).filter { it.isNotBlank() }
-                    (source.song.events + song.extraEvents).filter { it.name == "Change Character" }.forEach { chars += it.value2.trim() }
+                    (source.song.events + song.extraEvents).filter { it.name == "切换角色" }.forEach { chars += it.value2.trim() }
                 }
                 mergeDifficulties(result.report.warnings, result.charts.keys).forEach { report.warn("Song ${song.id}: $it") }
                 result.report.sections.filter { it.title != "难度" }.forEach { report.section("Song ${song.id} · ${it.title}", it.lines) }
@@ -290,7 +290,7 @@ class PsychToCodenameMod(
 
     private fun convertCharacters(characters: Map<String, PsychCharacter>) {
         characters.forEach { (id, character) ->
-            step("Character $id")
+            step("角色 $id")
             try {
                 val slot = usage[id]?.maxByOrNull { it.value }?.key ?: PsychToCodenameCharacter.defaultSlot(id, character)
                 val images = character.atlasImages.ifEmpty { listOf(character.image) }
@@ -306,8 +306,8 @@ class PsychToCodenameMod(
                 val result = PsychToCodenameCharacter.convert(id, character, slot, atlas, atlasFiles = if (animationPath != null) atlasPaths.map { it.substringAfterLast('/') } else emptyList())
                 result.files.forEach { write(it.path, it.text) }
                 result.copies.forEach { copyRelative(it.from, it.to) }
-                result.report.warnings.forEach { report.warn("Character $id: $it") }
-                result.report.sections.filter { it.title == "图集" }.forEach { report.section("Character $id", it.lines) }
+                result.report.warnings.forEach { report.warn("角色 $id：$it") }
+                result.report.sections.filter { it.title == "图集" }.forEach { report.section("角色 $id", it.lines) }
             } catch (e: Exception) {
                 report.warn("Character \"$id\" was not converted: ${e.message}")
             }
@@ -328,7 +328,7 @@ class PsychToCodenameMod(
         val locked = mutableListOf<String>()
         order.forEach { id ->
             val week = weeks.getValue(id)
-            step("Week $id")
+            step("周目 $id")
             try {
                 val result = PsychToCodenameWeek.convert(id, week)
                 result.files.forEach { write(it.path, it.text) }
@@ -336,7 +336,7 @@ class PsychToCodenameMod(
                     storyWeeks += id
                     result.copies.forEach { copyRelative(it.from, it.to) }
                 }
-                result.report.warnings.forEach { if (it.startsWith("周目锁定")) locked += id else report.warn("Week $id: $it") }
+                result.report.warnings.forEach { if (it.startsWith("周目锁定")) locked += id else report.warn("周目 $id：$it") }
                 week.songs.forEach { s ->
                     val songId = SongPath.format(s.name)
                     if (week.hideFreeplay) hidden += songId else freeplay += songId
@@ -350,7 +350,7 @@ class PsychToCodenameMod(
         menu.forEach { (name, character) ->
             val result = PsychToCodenameWeek.menuCharacter(name, character)
             result.files.forEach { write(it.path, it.text) }
-            result.report.warnings.forEach { report.warn("Week character $name: $it") }
+            result.report.warnings.forEach { report.warn("周目角色 $name：$it") }
         }
         if (locked.isNotEmpty()) report.warn("Week locking (weekBefore/startUnlocked) has no Codename equivalent, so these weeks are always unlocked: ${locked.joinToString()}.")
         if (storyWeeks.isNotEmpty()) write("data/weeks/weeks.txt", storyWeeks.joinToString("\n") + "\n")
@@ -417,12 +417,12 @@ class PsychToCodenameMod(
             val builtin = PsychToCodenameEvents.noteTypeScript(name, hurt)
             if (builtin != null) {
                 write("data/notes/$name.hx", builtin)
-                notes += "\"$name\" is recreated by data/notes/$name.hx" + if (name == "Hurt Note" && hurt == null) "（染成深色，因为模组里没有 HURTNOTE_assets 图片）" else ""
-            } else if (name !in setOf("Alt Anim Note", "No Anim Note")) {
+                notes += "\"$name\" is recreated by data/notes/$name.hx" + if (name == "伤害音符" && hurt == null) "（染成深色，因为模组里没有 HURTNOTE_assets 图片）" else ""
+            } else if (name !in setOf("替换动画音符", "无动画音符")) {
                 missing += name
             }
         }
-        if (notes.isNotEmpty()) report.section("Note types", notes)
+        if (notes.isNotEmpty()) report.section("音符类型", notes)
         if (missing.isNotEmpty()) report.warn("Note types with no script in this mod only keep their name: ${missing.joinToString()}.")
     }
 

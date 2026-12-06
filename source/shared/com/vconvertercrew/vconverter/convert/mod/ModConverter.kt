@@ -151,24 +151,24 @@ class ModConverter(
         val jsonStages = scan.stages.associateBy { it.substringAfterLast('/').substringBeforeLast('.') }
         (jsonStages.keys + luaStages.keys).distinct().forEach { id ->
             val path = jsonStages[id]
-            step("Stage $id")
+            step("舞台 $id")
             try {
                 var stage = if (path != null) PsychStageParser.parse(files.readText(path)) else LuaStageExtractor.defaultStage()
                 luaStages[id]?.takeIf { !luaSlice }?.let { lua ->
                     val props = LuaStageExtractor.extract(files.readText(lua), stage.objectNames)
                     stage = LuaStageExtractor.merge(stage, props)
                     stageSkipLines[id] = props.removedLines
-                    if (props.notes.isNotEmpty()) report.section("Stage $id · stages/$id.lua", props.notes)
+                    if (props.notes.isNotEmpty()) report.section("舞台 $id · stages/$id.lua", props.notes)
                 }
-                if (path == null) report.warn("Stage $id has no stages/$id.json; default character positions were used.")
+                if (path == null) report.warn("舞台 $id 没有 stages/$id.json；用了角色默认位置。")
                 if (stage.isPixelStage) pixelStages += id
                 val result = PsychToVSliceStage.convert(StageSource(id, stage, atlas = ::stageAtlas))
                 writer.writeText("data/stages/$id.json", result.json)
                 written++
                 ids += id
-                result.report.warnings.forEach { report.warn("Stage $id: $it") }
+                result.report.warnings.forEach { report.warn("舞台 $id：$it") }
                 result.report.sections.filter { it.title == "音符" || it.title == "跳过的物件" }.forEach { section ->
-                    val lines = section.lines.filterNot { it.startsWith("人物位置用的是 ") || it.startsWith("Layers keep") }
+                    val lines = section.lines.filterNot { it.startsWith("人物位置用的是 ") || it.startsWith("图层保留") }
                     if (lines.isNotEmpty()) report.section("Stage $id · ${section.title}", lines)
                 }
             } catch (e: Exception) {
@@ -200,7 +200,7 @@ class ModConverter(
                 val id = if (strumline) it.id else it.id + "-notes"
                 writer.writeText("data/notestyles/$id.json", it.json)
                 written++
-                report.section("Note style $id", listOf("Made from images/$skin.") + it.notes)
+                report.section("音符样式 $id", listOf("由 images/$skin 生成。") + it.notes)
                 id
             }
         }
@@ -326,7 +326,7 @@ class ModConverter(
 
         var approximate = 0
         characters.forEach { (id, character) ->
-            step("Character $id")
+            step("角色 $id")
             try {
                 val slot = usage[id]?.maxByOrNull { it.value }?.key ?: PsychToVSliceCharacter.defaultSlot(id, character)
                 val atlases = character.atlasImages.ifEmpty { listOf(character.image) }.mapNotNull { image ->
@@ -343,7 +343,7 @@ class ModConverter(
                 if (result.report.stats.any { it.label == "准确度" && it.value != "Exact" }) approximate++
                 result.report.warnings
                     .filterNot { it.startsWith("没有提供图集 XML") }
-                    .forEach { report.warn("Character $id: $it") }
+                    .forEach { report.warn("角色 $id：$it") }
             } catch (e: Exception) {
                 report.warn("Character \"$id\" was not converted: ${e.message}")
             }
@@ -362,7 +362,7 @@ class ModConverter(
         }
         scan.weeks.forEach { path ->
             val id = path.substringAfterLast('/').substringBeforeLast('.')
-            step("Week $id")
+            step("周目 $id")
             try {
                 val result = PsychToVSliceLevel.convert(WeekSource(id, PsychWeekParser.parse(files.readText(path)), menu))
                 writer.writeText("data/levels/$id.json", result.json)
@@ -372,7 +372,7 @@ class ModConverter(
                     written++
                 }
                 result.report.sections.filter { it.title.startsWith("关卡脚本") }.forEach { report.section("Week $id · ${it.title}", it.lines) }
-                result.report.warnings.forEach { report.warn("Week $id: $it") }
+                result.report.warnings.forEach { report.warn("周目 $id：$it") }
                 val missing = result.songIds.filter { it !in songIds }
                 if (missing.isNotEmpty()) {
                     report.warn("Week $id lists songs with no chart in this mod: ${missing.joinToString()}.")
@@ -399,14 +399,14 @@ class ModConverter(
                 report.warn("Script $rel was not copied: ${e.message}")
             }
         }
-        report.stat("Lua scripts kept", lines.size)
-        report.section("LuaSlice Psych scripts", limited(lines))
+        report.stat("保留的 Lua 脚本", lines.size)
+        report.section("LuaSlice 的 Psych 脚本", limited(lines))
     }
 
     private fun convertScripts(info: ModInfo, charts: Map<String, Pair<List<ChartSource>, PsychSong>>) {
         if (luaSlice) {
             convertLuaSliceScripts()
-            keptEventNames.removeAll { PsychEventIds.scriptedName(it) == "Change Character" || (PsychEventIds.scriptedName(it) == null && it !in com.vconvertercrew.vconverter.convert.script.PsychNativeLibrary.builtinEventNames) }
+            keptEventNames.removeAll { PsychEventIds.scriptedName(it) == "切换角色" || (PsychEventIds.scriptedName(it) == null && it !in com.vconvertercrew.vconverter.convert.script.PsychNativeLibrary.builtinEventNames) }
         }
         val scriptFiles = scan.scripts.filter { it.substringAfterLast('.').lowercase() in (if (luaSlice) setOf("hx", "hxs", "hscript") else setOf("lua", "hx", "hxs", "hscript")) }
         val noteTypeNames = linkedSetOf<String>()
@@ -454,7 +454,7 @@ class ModConverter(
                 written++
                 path
             }
-            report.section("Note type $typeName", listOf("Its texture images/$texture became note style \"$style\", applied by $path."))
+            report.section("音符类型 $typeName", listOf("Its texture images/$texture became note style \"$style\", applied by $path."))
         }
         report.stat("脚本", bundle.converted)
         bundle.report.sections.forEach { report.section("Script · ${it.title}", it.lines) }

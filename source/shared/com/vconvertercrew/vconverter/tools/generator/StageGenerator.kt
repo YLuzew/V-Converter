@@ -38,8 +38,8 @@ object StageGenerator {
 
     fun generate(spec: StageSpec): Generated {
         val id = Ids.of(spec.id).ifEmpty { "" }
-        require(id.isNotEmpty()) { "Enter a stage id." }
-        require(spec.cameraZoom > 0) { "Camera zoom must be above 0." }
+        require(id.isNotEmpty()) { "填写舞台 id。" }
+        require(spec.cameraZoom > 0) { "镜头缩放必须大于 0。" }
         val files = mutableListOf<GenFile>()
         val props = JSONArray()
         val usedNames = HashSet<String>()
@@ -113,7 +113,7 @@ object StageGenerator {
             "下一步",
             listOf(
                 "Use this stage in a song with the id \"$id\".",
-                "Fine-tune positions in V-Slice's Stage Editor."
+                "到 V-Slice 的舞台编辑器里微调位置。"
             )
         )
         return Generated(files, report.build())

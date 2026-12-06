@@ -141,7 +141,7 @@ object NoteStyleReaders {
         }
         val template = allowRgb && isSplashTemplate(anims)
         val rgb = if (template) NoteDir.entries.map { dir -> colors?.getOrNull(dir.ordinal) ?: NoteColors.psych[dir.ordinal] } else null
-        if (template) info += "The splashes are a Psych RGB template, colored in game like the notes."
+        if (template) info += "打击图是 Psych 的 RGB 模板，进游戏后和音符一样上色。"
         return SplashSet(postfix(sheet.path), anims, scale, 0.6, rgb, info)
     }
 
@@ -308,8 +308,8 @@ object NoteStyleReaders {
         }
         val fallback = json.optString("fallback", "")
         if (notes.size < 4 && fallback.isNotBlank()) info += "Notes come from the \"$fallback\" note style, so they keep the target's default look."
-        if (assets.has("holdNoteCover")) info += "Hold covers have no equivalent outside V-Slice and were left out."
-        if (listOf("countdownThree", "judgementSick", "comboNumber0").any { assets.has(it) }) info += "Countdown, judgement and combo sprites are V-Slice only and were left out."
+        if (assets.has("holdNoteCover")) info += "长条盖块在 V-Slice 之外没有对应物，已略过。"
+        if (listOf("countdownThree", "judgementSick", "comboNumber0").any { assets.has(it) }) info += "倒计时、判定和连击贴图是 V-Slice 专有的，已略过。"
         NoteStyle(
             id = NoteStyleFiles.slug(id),
             name = json.optString("name").ifBlank { id },
@@ -372,7 +372,7 @@ object NoteStyleReaders {
         } ?: NoteColors.psych
         val template = coloring && NoteImages.isTemplate(notes)
         val splashTemplate = coloring && splashes.values.all { it.isNotEmpty() } && isSplashTemplate(splashes)
-        if (template) info += "The noteskin is an RGB template colored in game (inGameColoring)."
+        if (template) info += "这套音符皮肤是 RGB 模板，进游戏后上色（inGameColoring）。"
         NoteStyle(
             id = NoteStyleFiles.slug("nmv-$id"),
             name = id,

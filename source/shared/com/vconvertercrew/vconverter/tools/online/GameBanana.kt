@@ -112,11 +112,11 @@ object GameBanana {
     private val headers = mapOf("Accept" to "application/json", "User-Agent" to "V-Converter")
 
     val fallbackCategories = listOf(
-        GameBananaCategory(43771, "Mod Folders", 0),
+        GameBananaCategory(43771, "模组文件夹", 0),
         GameBananaCategory(3827, "Executables", 0),
         GameBananaCategory(3046, "Other/Misc", 0),
         GameBananaCategory(3828, "Translations", 0),
-        GameBananaCategory(43772, "Legacy Categories", 0, legacy = true)
+        GameBananaCategory(43772, "旧版分类", 0, legacy = true)
     )
 
     private val categoryUrl = Regex("/cats/(\\d+)")
@@ -183,7 +183,7 @@ object GameBanana {
             ?: 0
         return GameBananaMod(
             id = id,
-            name = record.optString("_sName").ifBlank { "Mod $id" },
+            name = record.optString("_sName").ifBlank { "模组 $id" },
             submitter = record.optJSONObject("_aSubmitter")?.optString("_sName").orEmpty(),
             category = category,
             likes = record.optInt("_nLikeCount"),
@@ -242,7 +242,7 @@ object GameBanana {
     private fun nativeResult(kind: String, text: String): JSONObject? {
         val raw = VBananaNative.parse(kind, text) ?: return null
         val json = JSONObject(raw)
-        if (!json.optBoolean("ok", true)) throw GameBananaException(json.optString("error").ifEmpty { "GameBanana sent something unexpected." })
+        if (!json.optBoolean("ok", true)) throw GameBananaException(json.optString("error").ifEmpty { "GameBanana 返回了意料之外的东西。" })
         return json
     }
 
@@ -308,7 +308,7 @@ object GameBanana {
         }
         val root = JSONObject(text)
         val game = root.optJSONObject("_aGame")?.optInt("_idRow") ?: GAME_ID
-        if (game != GAME_ID) throw GameBananaException("That GameBanana page isn't a Friday Night Funkin' mod.")
+        if (game != GAME_ID) throw GameBananaException("那个 GameBanana 页面不是 Friday Night Funkin' 模组。")
         val mod = parseMod(root) ?: throw GameBananaException("GameBanana didn't return a mod.")
         val files = values(root, "_aFiles").mapNotNull(::parseFile)
         val tags = root.optJSONArray("_aTags")?.let { array -> (0 until array.length()).joinToString(" ") { array.opt(it).toString() } }.orEmpty()
@@ -428,7 +428,7 @@ object GameBanana {
             if ((response.status == 429 || response.status >= 500) && ++attempt < 3) continue
             break
         }
-        if (response.status == 404) throw GameBananaException("GameBanana has no such mod.")
+        if (response.status == 404) throw GameBananaException("GameBanana 上没有这个模组。")
         if (response.status !in 200..299) throw GameBananaException("GameBanana answered ${response.status}.")
         return response.body.decodeToString()
     }

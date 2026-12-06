@@ -13,8 +13,8 @@ enum class HxcKind(val label: String) {
     SONG("歌曲"),
     STAGE("背景"),
     CHARACTER("人物"),
-    EVENT("Song event"),
-    NOTE_KIND("Note kind"),
+    EVENT("歌曲事件"),
+    NOTE_KIND("音符种类"),
     OTHER("Other")
 }
 
@@ -72,7 +72,7 @@ object HxcToPsych {
         val main = result.files.firstOrNull { it.path.endsWith(".hx") } ?: return result
         val lua = HaxeToLua.convert(source, "vslice", fileName, result.targetId) ?: return result
         val files = result.files.map { if (it === main) PsychScriptFile(HaxeToLua.luaPath(it.path), lua.source) else it }
-        val kept = result.notes.filter { it.startsWith("Modules run") || it.startsWith("Parent class") }
+        val kept = result.notes.filter { it.startsWith("运行的模块") || it.startsWith("父类") }
         return result.copy(files = files, notes = lua.notes() + kept)
     }
 
@@ -106,7 +106,7 @@ object HxcToPsych {
         val setters = properties.filter { it.third == "set" }.map { it.first }.toSet()
         properties.forEach { (name, get, set) ->
             lineOf(source, Regex("\\bvar\\s+${Regex.escape(name)}\\s*\\("))?.let { line ->
-                notes += "Line $line: property $name ($get, $set) became " + when {
+                notes += "第 $line 行：属性 $name（$get, $set）变成了 " + when {
                     get == "get" && set == "set" -> "calls to get_$name() and set_$name()."
                     get == "get" -> "calls to get_$name()."
                     set == "set" -> "a plain variable; assignments call set_$name()."
@@ -748,7 +748,7 @@ function hasBeatenLevel(level:String, ?difficulties:Array<String>):Bool
         return null
     }
 
-    private fun at(line: Int?): String = if (line != null) "Line $line: " else ""
+    private fun at(line: Int?): String = if (line != null) "第 $line 行： " else ""
 
     private fun emit(out: StringBuilder, name: String, params: String, body: String) {
         out.append("function ").append(name).append('(').append(params.trim()).append(")\n{\n")

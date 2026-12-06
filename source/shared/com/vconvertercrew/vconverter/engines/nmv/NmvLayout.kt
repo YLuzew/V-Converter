@@ -242,7 +242,7 @@ class NmvAsPsychFiles(private val files: ModFiles, private val scan: NmvScan) : 
 
     override fun open(path: String): InputStream {
         transformed(path)?.let { return ByteArrayInputStream(it) }
-        val source = sources[path]?.first ?: throw IllegalArgumentException("Missing $path")
+        val source = sources[path]?.first ?: throw IllegalArgumentException("缺少 $path")
         return files.open(source)
     }
 

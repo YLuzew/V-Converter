@@ -146,7 +146,7 @@ object WeekExport {
                     val className = PsychToVSliceLevel.levelClass(document.id)
                     files += OutputFile.of("scripts/levels/$className.hxc", PsychToVSliceLevel.levelScript(className, document.id, document.toPsychWeek(), document.isLocked), null)
                     report.section(
-                        "Level script (scripts/levels/$className.hxc)",
+                        "关卡脚本（scripts/levels/$className.hxc）",
                         listOfNotNull(
                             if (document.isLocked) "Unlocks after beating \"${document.weekBefore.trim()}\"" else null,
                             if (document.isLocked && document.hiddenUntilUnlocked) "解锁前在故事菜单里隐藏" else null,
@@ -198,7 +198,7 @@ object WeekExport {
     private fun psych(document: WeekDocument, vslice: String, report: ReportBuilder): PsychWeekFiles {
         val songs = document.songs.associate { it.id to LevelSongInfo(it.displayName, it.icon.ifBlank { "face" }, document.difficulties) }
         val result = VSliceToPsychLevel.convert(document.id, VSliceParser.level(vslice), songs)
-        result.report.warnings.filterNot { it.contains("背景是图片") || it.startsWith("No metadata") }.forEach(report::warn)
+        result.report.warnings.filterNot { it.contains("背景是图片") || it.startsWith("没有元数据") }.forEach(report::warn)
         val root = JSONObject(result.json)
         val songArray = JSONArray()
         document.songs.forEach { song -> songArray.put(JSONArray().put(song.displayName).put(song.icon.ifBlank { "face" }).put(JSONArray(WeekDocument.rgb(song.color)))) }

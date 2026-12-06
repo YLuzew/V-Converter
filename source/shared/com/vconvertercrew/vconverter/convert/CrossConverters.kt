@@ -150,8 +150,8 @@ class CodenameToPsychChartsConverter : CodenameToPsychConverter() {
         if (scripted.isNotEmpty()) report.section("事件", scripted.map { "$it → custom_events/$it.hx" })
         val unscripted = customEvents.keys.filter { it !in scripted && it !in CodenameToPsychEvents.scripted }
         if (unscripted.isNotEmpty()) report.warn("Mod events (${unscripted.joinToString()}) are kept in the charts; convert their data/events/*.hx in the Scripts tab so Psych can run them.")
-        report.section("音频", listOf("Copy songs/<song>/song/Inst.ogg and Voices.ogg to songs/<song>/ in the Psych mod (the whole-mod tab does this for you)."))
-        require(outputs.isNotEmpty()) { "Nothing to convert: add a Codename chart (songs/<song>/charts/<difficulty>.json)." }
+        report.section("音频", listOf("把 songs/<song>/song/Inst.ogg 和 Voices.ogg 复制到 Psych 模组的 songs/<song>/（整个模组那一页会自动做）。"))
+        require(outputs.isNotEmpty()) { "没有可转换的内容：加一个 Codename 谱面（songs/<song>/charts/<difficulty>.json）。" }
         return ConvertedOutput(outputs, report.build())
     }
 }
@@ -231,7 +231,7 @@ class CodenameToPsychStagesConverter : CodenameToPsychConverter() {
             result.report.sections.forEach { report.section("$id · ${it.title}", it.lines) }
             if (result.extensions.isNotEmpty()) report.warn("$id loads ${result.extensions.joinToString { "$it.hx" }}; convert those in the Scripts tab (they go to stages/extensions/).")
         }
-        report.section("背景脚本", listOf("If the stage has data/stages/<stage>.hx, convert it in the Scripts tab together with the stage XML; it is merged with the generated stages/<stage>.hx."))
+        report.section("背景脚本", listOf("如果舞台带了 data/stages/<stage>.hx，在「脚本」页连同舞台 XML 一起转换；它会和生成的 stages/<stage>.hx 合并。"))
         report.stat("背景", items.size)
         return ConvertedOutput(outputs.distinctBy { it.relativePath }, report.build())
     }
@@ -439,8 +439,8 @@ class PsychToCodenameChartsConverter : PsychToCodenameConverter() {
             }
         }
         types.forEach { name -> PsychToCodenameEvents.noteTypeScript(name)?.let { outputs += out("data/notes/$name.hx", it) } }
-        report.section("音频", listOf("Copy songs/<song>/Inst.ogg and the Voices files to songs/<song>/song/ in the Codename mod (the whole-mod tab does this for you)."))
-        require(outputs.isNotEmpty()) { "Nothing to convert: add a Psych chart (data/<song>/<song>-<difficulty>.json)." }
+        report.section("音频", listOf("把 songs/<song>/Inst.ogg 和各 Voices 文件复制到 Codename 模组的 songs/<song>/song/（整个模组那一页会自动做）。"))
+        require(outputs.isNotEmpty()) { "没有可转换的内容：加一个 Psych 谱面（data/<song>/<song>-<difficulty>.json）。" }
         return ConvertedOutput(outputs, report.build())
     }
 }
@@ -487,7 +487,7 @@ class PsychToCodenameStagesConverter : PsychToCodenameConverter() {
     override fun accept(file: ImportedFile) = file.extension == "json" || file.extension == "lua"
 
     override fun classify(file: ImportedFile, text: String): PickedText {
-        if (file.extension == "lua") return PickedText(file.path, file.name, file.path, text, "lua", "Stage Lua")
+        if (file.extension == "lua") return PickedText(file.path, file.name, file.path, text, "lua", "舞台 Lua")
         val stage = PsychStageParser.parse(text)
         return PickedText(file.path, file.name, file.path, text, "stage", "${stage.objects?.size ?: 0} objects")
     }

@@ -25,9 +25,9 @@ object VSliceToPsychChart {
     private val reverseKinds: Map<String, String> = mapOf(
         "alt" to "替换动画",
         "hey" to "Hey!",
-        "hurt" to "Hurt Note",
-        "noanim" to "No Animation",
-        "gf-sing" to "GF Sing"
+        "hurt" to "伤害音符",
+        "noanim" to "没有动画",
+        "gf-sing" to "女友跟唱"
     )
     private val psychNames: Map<String, String> by lazy {
         com.vconvertercrew.vconverter.convert.script.PsychNativeLibrary.builtinEventNames.associateBy { com.vconvertercrew.vconverter.convert.chart.PsychEventIds.idFor(it) }
@@ -272,14 +272,14 @@ object VSliceToPsychChart {
             when (event.kind) {
                 "FocusCamera" -> {
                     if (focusChar(event) == -1) {
-                        add(event.time, "Camera Follow Pos", field(v, "x").asText(), field(v, "y").asText())
+                        add(event.time, "镜头跟随位置", field(v, "x").asText(), field(v, "y").asText())
                     }
                 }
                 "PlayAnimation" -> {
                     val anim = field(v, "anim").asText()
                     val who = target(field(v, "target").asText())
                     if (anim.equals("hey", ignoreCase = true) || anim.equals("cheer", ignoreCase = true)) add(event.time, "Hey!", if (who == "GF") "GF" else "BF", "0.6")
-                    else if (anim.isNotEmpty()) add(event.time, "Play Animation", anim, who)
+                    else if (anim.isNotEmpty()) add(event.time, "播放动画", anim, who)
                 }
                 "ScrollSpeed" -> {
                     val scroll = field(v, "scroll").asDouble(1.0)
@@ -287,19 +287,19 @@ object VSliceToPsychChart {
                     val multiplier = if (absolute && speed > 0) scroll / speed else scroll
                     val instant = field(v, "ease").asText().equals("INSTANT", ignoreCase = true)
                     val seconds = if (instant) 0.0 else field(v, "duration").asDouble(4.0) * stepMs(meta, event.time) / 1000.0
-                    add(event.time, "Change Scroll Speed", (multiplier).toJsonNumber().toString(), seconds.toJsonNumber().toString())
+                    add(event.time, "改变滚动速度", (multiplier).toJsonNumber().toString(), seconds.toJsonNumber().toString())
                 }
                 "ZoomCamera" -> {
                     val zoom = field(v, "zoom").asDouble(1.0)
                     val mode = field(v, "mode").asText()
                     val value = if (mode == "direct") zoom else stageZoom?.let { zoom * it }
-                    if (value != null) add(event.time, "Set Property", "defaultCamZoom", value.toJsonNumber().toString()) else skip("ZoomCamera（背景模式）")
+                    if (value != null) add(event.time, "设置属性", "defaultCamZoom", value.toJsonNumber().toString()) else skip("ZoomCamera（背景模式）")
                 }
-                "SetCameraBop" -> add(event.time, "Set Property", "camZoomingMult", field(v, "intensity").asDouble(1.0).toJsonNumber().toString())
+                "SetCameraBop" -> add(event.time, "设置属性", "camZoomingMult", field(v, "intensity").asDouble(1.0).toJsonNumber().toString())
                 "PsychEvent" -> add(event.time, field(v, "name").asText(), field(v, "value1").asText(), field(v, "value2").asText())
                 "ChangeCharacter" -> if (field(v, "id").asText().isNotEmpty()) {
                     val slot = field(v, "char").asDouble(0.0)
-                    add(event.time, "Change Character", if (slot == 1.0) "dad" else if (slot == 2.0) "gf" else "bf", field(v, "id").asText())
+                    add(event.time, "切换角色", if (slot == 1.0) "dad" else if (slot == 2.0) "gf" else "bf", field(v, "id").asText())
                 } else skip(event.kind)
                 else -> {
                     val obj = v as? JSONObject

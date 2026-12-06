@@ -113,7 +113,7 @@ object NoteStyleWriters {
             if (style.hasHolds) {
                 png("images/$dir/NOTE_hold_assets.png", HoldStrip.build(style.holds, style.pixel, style.rgb))
                 assets.put("holdNote", JSONObject().put("assetPath", "$dir/NOTE_hold_assets").put("scale", round(style.holdScale)).put("isPixel", style.pixel).put("data", JSONObject()))
-                lines += "Hold notes were rebuilt as a V-Slice hold strip (images/$dir/NOTE_hold_assets.png) from the sheet's hold pieces and ends."
+                lines += "长条音符用图集里的中段和尾巴重建成 V-Slice 的长条条带（images/$dir/NOTE_hold_assets.png）。"
             }
             if (style.hasSplashes) {
                 val builder = SheetBuilder(1.0, smooth)
@@ -139,11 +139,11 @@ object NoteStyleWriters {
                 val oy = (52.0 + 0.3 * fh * s - fh / 2 - (c.second - fh / 2) * s) / s
                 assets.put("noteSplash", JSONObject().put("assetPath", "$dir/noteSplashes").put("scale", round(s)).put("alpha", round(style.splashAlpha))
                     .put("isPixel", style.pixel).put("offsets", JSONArray(listOf(round(ox), round(oy)))).put("data", data))
-                lines += "Splash offsets were worked out from where the splash art sits in its frames, so it lands centered on the strum."
+                lines += "打击图的偏移是按图在帧里的位置算的，所以能正好落在判定线上。"
             }
             val root = JSONObject().put("version", VSLICE_VERSION).put("name", style.name).put("author", style.author).put("fallback", "funkin").put("assets", assets)
             text("data/notestyles/${style.id}.json", root.toString(2))
-            if (style.rgb != null || style.splashRgb != null) lines += "V-Slice has no note color shader, so the colors were painted into the images."
+            if (style.rgb != null || style.splashRgb != null) lines += "V-Slice 没有音符上色着色器，所以颜色是直接画进图里的。"
             lines += "Use it in a song with \"noteStyle\": \"${style.id}\" in playData of the song's -metadata.json."
             return result("Note style ${style.id}")
         }
@@ -165,11 +165,11 @@ object NoteStyleWriters {
                 lines += "Use it in a song with \"arrowSkin\": \"noteSkins/$file\" in the chart (Psych's chart editor → Song → Note Texture)."
                 if (keepRgb) {
                     text("images/noteSkins/list.txt", style.id + "\n")
-                    lines += "It is an RGB note skin like Psych's own, so it was also added to images/noteSkins/list.txt and shows up in Options → Visuals → Note Skins."
+                    lines += "它是和 Psych 自带的一样的 RGB 音符皮肤，所以也写进了 images/noteSkins/list.txt，会在「选项 → 视觉 → 音符皮肤」里出现。"
                 } else {
                     lines += "The notes are already colored: turn on \"disableNoteRGB\" in the chart (Song → Disable Note RGB), or Psych tints them with the note colors."
                 }
-                if (!style.hasHolds) lines += "There were no hold notes to convert, so holds come from the same sheet's defaults and may be missing."
+                if (!style.hasHolds) lines += "没有可转换的长条音符，长条用的是同一套图集的默认值，可能会缺。"
             }
             if (style.hasSplashes) {
                 val splash = "noteSplashes-${style.id}"
@@ -237,7 +237,7 @@ object NoteStyleWriters {
             script.append("\t}\n}\n")
             if (style.hasStrums) script.append("\nfunction onStrumCreation(event)\n{\n\tevent.sprite = \"$path\";\n}\n")
             text("notestyle-scripts/${style.id}.hx", script.toString())
-            if (style.rgb != null || style.splashRgb != null) lines += "Codename has no note color shader, so the colors were painted into the images."
+            if (style.rgb != null || style.splashRgb != null) lines += "Codename 没有音符上色着色器，所以颜色是直接画进图里的。"
             lines += "Copy notestyle-scripts/${style.id}.hx into songs/<song>/scripts/ for each song that should use it (or data/scripts/ for every song)."
             return result("Codename note skin ${style.id}")
         }
@@ -284,13 +284,13 @@ object NoteStyleWriters {
                 }
                 sheet(builder, "noteSplashes/${style.id}")
                 json.put("splashTexture", "noteSplashes/${style.id}").put("noteSplashAnimations", splashes).put("splashesEnabled", true)
-                if (style.splashes.values.any { it.size > 1 }) lines += "NightmareVision plays one splash per direction, so only the first splash of each direction was kept."
+                if (style.splashes.values.any { it.size > 1 }) lines += "NightmareVision 每个方向只播一个打击图，所以每个方向只保留了第一个。"
             }
             json.put("noteScale", round(style.noteScale)).put("receptorScale", round(style.strumScale)).put("splashScale", round(style.splashScale)).put("splashAlpha", round(style.splashAlpha))
                 .put("antialiasing", !style.pixel).put("inGameColoring", style.rgb != null)
             style.rgb?.let { colors ->
                 json.put("arrowRGB", JSONArray(colors.map { c -> JSONObject().put("r", unsigned(c.r)).put("g", unsigned(c.g)).put("b", unsigned(c.b)) }))
-                lines += "The notes are an RGB template, so inGameColoring stays on with the same colors."
+                lines += "音符是 RGB 模板，inGameColoring 保持开启，颜色不变。"
             }
             text("data/noteskins/${style.id}.json", json.toString(2))
             lines += "Use it in a song with \"arrowSkins\": [\"${style.id}\", \"${style.id}\"] in the chart (one entry per lane)."
@@ -364,9 +364,9 @@ object NoteStyleWriters {
                 text("data/uiSkins/noteSplash/$cls.json", splash.toString(2))
             }
             text("data/uiSkins/$cls.json", skin.toString(2))
-            if (style.rgb != null || style.splashRgb != null) lines += "FPS Plus has no note color shader, so the colors were painted into the images."
+            if (style.rgb != null || style.splashRgb != null) lines += "FPS Plus 没有音符上色着色器，所以颜色是直接画进图里的。"
             lines += "Use it with uiSkin = \"$cls\" in the stage class (or in a song script before the HUD is made)."
-            return result("FPS Plus UI skin $cls")
+            return result("FPS Plus 界面皮肤 $cls")
         }
     }
 }

@@ -6,24 +6,24 @@ import com.vconvertercrew.vconverter.convert.script.hx.HxSource
 object PsychToCodenameEvents {
     private val descriptions = mapOf(
         "Hey!" to listOf("目标（BF、GF，留空表示两边都算）", "时长（秒）"),
-        "Set GF Speed" to listOf("速度（1 = 每拍一次）", "Unused"),
-        "Screen Shake" to listOf("游戏摄像机（时长，强度）", "HUD 摄像机（时长，强度）"),
-        "Change Character" to listOf("目标（BF、Dad 或 GF）", "新人物"),
-        "Set Property" to listOf("属性（例如 boyfriend.alpha）", "Value"),
-        "Play Sound" to listOf("音效（来自 sounds/）", "音量（0 到 1）"),
-        "Alt Idle Animation" to listOf("目标（BF、Dad 或 GF）", "待机后缀（例如 -alt）")
+        "设置女友速度" to listOf("速度（1 = 每拍一次）", "Unused"),
+        "屏幕震动" to listOf("游戏摄像机（时长，强度）", "HUD 摄像机（时长，强度）"),
+        "切换角色" to listOf("目标（BF、Dad 或 GF）", "新人物"),
+        "设置属性" to listOf("属性（例如 boyfriend.alpha）", "Value"),
+        "播放音效" to listOf("音效（来自 sounds/）", "音量（0 到 1）"),
+        "替换待机动画" to listOf("目标（BF、Dad 或 GF）", "待机后缀（例如 -alt）")
     )
 
     fun definition(name: String, titles: List<String> = emptyList()): String {
-        val names = descriptions[name] ?: titles.ifEmpty { listOf("Value 1", "Value 2") }
-        val params = listOf(names.getOrElse(0) { "Value 1" }, names.getOrElse(1) { "Value 2" })
+        val names = descriptions[name] ?: titles.ifEmpty { listOf("值 1", "值 2") }
+        val params = listOf(names.getOrElse(0) { "值 1" }, names.getOrElse(1) { "值 2" })
         return CodenameWriters.eventDefinition(params.map { Triple(it, "String", "") })
     }
 
     fun titles(description: String): List<String> {
         val lines = description.lines().map { it.trim() }
         fun find(prefix: String) = lines.firstOrNull { it.startsWith(prefix, ignoreCase = true) }?.substringAfter(':')?.trim()?.takeIf { it.isNotEmpty() }
-        return listOfNotNull(find("Value 1"), find("Value 2")).takeIf { it.size == 2 } ?: emptyList()
+        return listOfNotNull(find("值 1"), find("值 2")).takeIf { it.size == 2 } ?: emptyList()
     }
 
     private const val TARGET = """
@@ -91,12 +91,12 @@ if (who != 0)
 }
 if (who != 1) psychHey(boyfriend, "hey", time);
 """, HEY, listOf("flixel.util.FlxTimer"))
-        "Set GF Speed" -> event(name, """
+        "设置女友速度" -> event(name, """
 var speed:Null<Int> = Std.parseInt(StringTools.trim(value1));
 if (speed == null || speed < 1) speed = 1;
 gfSpeed = speed;
 """)
-        "Screen Shake" -> event(name, """
+        "屏幕震动" -> event(name, """
 var targets:Array<Dynamic> = [camGame, camHUD];
 var values:Array<String> = [value1, value2];
 for (i in 0...2)
@@ -109,7 +109,7 @@ for (i in 0...2)
   if (duration > 0 && intensity != 0) targets[i].shake(intensity, duration);
 }
 """)
-        "Change Character" -> event(name, """
+        "切换角色" -> event(name, """
 var kind:Int = psychTarget(value1, -1);
 if (kind < 0)
 {
@@ -137,7 +137,7 @@ var right:Int = boyfriend != null && boyfriend.iconColor != null ? boyfriend.ico
 healthBar.createFilledBar(left, right);
 healthBar.updateBar();
 """, TARGET, listOf("funkin.game.Character"))
-        "Set Property" -> {
+        "设置属性" -> {
             val helpers = StringBuilder()
             PsychCodenameHelpers.emit(setOf("property")) { helpers.append(it).append('\n') }
             event(name, """
@@ -153,12 +153,12 @@ else
 setProperty(StringTools.trim(value1), value);
 """, helpers.toString(), PsychCodenameHelpers.imports(setOf("property")))
         }
-        "Play Sound" -> event(name, """
+        "播放音效" -> event(name, """
 var volume:Float = Std.parseFloat(value2);
 if (Math.isNaN(volume)) volume = 1;
 FlxG.sound.play(Paths.sound(StringTools.trim(value1)), volume);
 """)
-        "Alt Idle Animation" -> event(name, """
+        "替换待机动画" -> event(name, """
 for (c in psychTargetChars(psychTarget(value1, 0)))
 {
   if (c == null) continue;
@@ -170,7 +170,7 @@ for (c in psychTargetChars(psychTarget(value1, 0)))
     }
 
     fun noteTypeScript(name: String, hurtTexture: String? = null): String? = when (name) {
-        "GF Sing" -> """
+        "女友跟唱" -> """
 function onPlayerHit(event) if (event.noteType == "GF Sing" && gf != null) event.characters = [gf];
 
 function onDadHit(event) if (event.noteType == "GF Sing" && gf != null) event.characters = [gf];
@@ -195,7 +195,7 @@ function psychHeyNote(event)
   }
 }
 """.trimStart() + HEY
-        "Hurt Note" -> buildString {
+        "伤害音符" -> buildString {
             append("function onNoteCreation(event)\n{\n  if (event.noteType != \"Hurt Note\") return;\n")
             if (hurtTexture != null) append("  event.noteSprite = ").append(com.vconvertercrew.vconverter.convert.script.hx.HxSource.hxString(hurtTexture)).append(";\n")
             append("}\n\n")

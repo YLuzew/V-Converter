@@ -43,13 +43,13 @@ class NativeZipModWriter private constructor(
     }
 
     private fun check(ok: Boolean) {
-        if (!ok) throw IOException(ArchiveNative.nativeWriterError(handle).ifBlank { "Could not write the ZIP entry." })
+        if (!ok) throw IOException(ArchiveNative.nativeWriterError(handle).ifBlank { "写不了 ZIP 条目。" })
     }
 
     private inline fun entry(path: String, body: (String) -> Unit) {
         val name = prefix + path.replace('\\', '/').trimStart('/')
         synchronized(this) {
-            if (handle == 0L) throw IOException("The ZIP is already closed.")
+            if (handle == 0L) throw IOException("ZIP 已经关闭了。")
             if (!written.add(name.lowercase())) return
             body(name)
         }
@@ -59,7 +59,7 @@ class NativeZipModWriter private constructor(
         val closing = synchronized(this) { handle.also { handle = 0L } }
         if (closing == 0L) return
         try {
-            if (!ArchiveNative.nativeWriterClose(closing)) throw IOException("Could not finish the ZIP.")
+            if (!ArchiveNative.nativeWriterClose(closing)) throw IOException("ZIP 收不了尾。")
             output?.let { stream -> target.inputStream().use { it.copyTo(stream, 256 * 1024) } }
         } finally {
             if (output != null) target.delete()

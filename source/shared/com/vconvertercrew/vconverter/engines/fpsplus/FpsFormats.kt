@@ -67,24 +67,24 @@ object FpsEvents {
                 "gf", "girlfriend", "1" -> listOf("playAnim;gf;cheer;true")
                 else -> listOf("playAnim;bf;hey;true", "playAnim;gf;cheer;true")
             }
-            "Play Animation" -> listOf("playAnim;${when (b.lowercase()) { "bf", "boyfriend", "1" -> "bf"; "gf", "girlfriend", "2" -> "gf"; else -> "dad" }};$a;true")
-            "Set GF Speed" -> listOf("setBopFreq;gf;${a.toIntOrNull()?.coerceAtLeast(1) ?: 1};0")
-            "Add Camera Zoom" -> {
+            "播放动画" -> listOf("playAnim;${when (b.lowercase()) { "bf", "boyfriend", "1" -> "bf"; "gf", "girlfriend", "2" -> "gf"; else -> "dad" }};$a;true")
+            "设置女友速度" -> listOf("setBopFreq;gf;${a.toIntOrNull()?.coerceAtLeast(1) ?: 1};0")
+            "添加镜头缩放" -> {
                 val game = a.toDoubleOrNull() ?: 0.015
                 listOf("camBop;${fmt("%.2f", game / 0.015)}")
             }
-            "Camera Follow Pos" -> if (a.isEmpty() && b.isEmpty()) emptyList() else listOf("camMove;${a.ifEmpty { "0" }};${b.ifEmpty { "0" }}")
-            "Screen Shake" -> {
+            "镜头跟随位置" -> if (a.isEmpty() && b.isEmpty()) emptyList() else listOf("camMove;${a.ifEmpty { "0" }};${b.ifEmpty { "0" }}")
+            "屏幕震动" -> {
                 val game = a.split(',').map { it.trim() }
                 val intensity = game.getOrNull(1)?.toDoubleOrNull() ?: 0.0
                 val duration = game.getOrNull(0)?.toDoubleOrNull() ?: 0.0
                 if (intensity <= 0 || duration <= 0) emptyList() else listOf("camShake;$intensity;0.042;$duration")
             }
-            "Change Character" -> listOf("changeCharacter;${who(a, "bf")};${character(b)};true")
-            "Change Scroll Speed" -> listOf("scrollSpeedMultiplier;${a.ifEmpty { "1" }};${b.ifEmpty { "0" }}")
-            "Play Sound" -> listOf("playSound;$a;${b.ifEmpty { "1" }}")
-            "Alt Idle Animation" -> listOf("setAnimSet;${who(a, "dad")};${b.removePrefix("-").ifEmpty { "" }}")
-            "Set Property", "Call Method", "Set Camera Bopping", "Set Camera Target", "Philly Glow", "Kill Henchmen", "Trigger BG Ghouls", "BG Freaks Expression", "Dadbattle Spotlight" -> null
+            "切换角色" -> listOf("changeCharacter;${who(a, "bf")};${character(b)};true")
+            "改变滚动速度" -> listOf("scrollSpeedMultiplier;${a.ifEmpty { "1" }};${b.ifEmpty { "0" }}")
+            "播放音效" -> listOf("playSound;$a;${b.ifEmpty { "1" }}")
+            "替换待机动画" -> listOf("setAnimSet;${who(a, "dad")};${b.removePrefix("-").ifEmpty { "" }}")
+            "设置属性", "调用方法", "设置镜头跳动", "设置镜头目标", "Philly 辉光", "干掉喽啰", "触发背景食尸鬼", "背景怪表情", "Dadbattle 聚光灯" -> null
             else -> listOf("$name;$a;$b")
         }
     }
@@ -97,7 +97,7 @@ object FpsFormats {
 
     private fun songOf(root: JSONObject): JSONObject = root.optJSONObject("song")?.takeIf { it.opt("notes") is JSONArray } ?: root
 
-    private val noteTypes = mapOf("替换动画" to "alt", "Hey!" to "hey", "No Animation" to "noAnim")
+    private val noteTypes = mapOf("替换动画" to "alt", "Hey!" to "hey", "没有动画" to "noAnim")
 
     fun noteTag(type: String): String = noteTypes[type] ?: type
 
@@ -153,9 +153,9 @@ object FpsFormats {
                 val type = (note.opt(3) as? String) ?: ""
                 var tag = noteTag(type)
                 if (tag.isEmpty() && section.optBoolean("altAnim", false) && !player) tag = "alt"
-                if (type == "GF Sing" || (gfSection && !player)) gfNotes++
+                if (type == "女友跟唱" || (gfSection && !player)) gfNotes++
                 if (type.isNotEmpty() && type !in noteTypes) types += type
-                notes.put(JSONObject().put("time", t).put("direction", data % 4).put("length", (note.optDouble(2, 0.0) / step).roundToInt()).put("tag", if (type == "GF Sing") "" else tag).put("player", player))
+                notes.put(JSONObject().put("time", t).put("direction", data % 4).put("length", (note.optDouble(2, 0.0) / step).roundToInt()).put("tag", if (type == "女友跟唱") "" else tag).put("player", player))
             }
             val beats = when {
                 section.has("sectionBeats") -> section.optDouble("sectionBeats", 4.0)

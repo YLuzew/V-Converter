@@ -115,14 +115,14 @@ object ModMenus {
         "v-slice" -> "写进 _polymod_meta.json。图标会变成 _polymod_icon.png。"
         "nightmarevision" -> "写进 meta.json。图标会变成 images/pack.png。"
         "fps plus" -> "写进 meta.json，带上 FPS Plus 需要的 uid 和 api_version。图标会变成 icon.png。"
-        "luaslice" -> "Written to _polymod_meta.json. The icon becomes _polymod_icon.png. Enable the mod in LuaSlice's Mods menu so its scripts load."
+        "luaslice" -> "写进 _polymod_meta.json。图标会变成 _polymod_icon.png。记得在 LuaSlice 的 Mods 菜单里打开这个模组，脚本才会加载。"
         else -> "写进模组的元数据文件。"
     }
 
     fun options(info: ModMenuInfo): List<MenuOption> = listOf(
         MenuOption.TextEntry("标题", "The mod's name. It also names the mod folder. ${info.note}", { info.title }, { info.onTitle(it) }, "已转换模组"),
-        MenuOption.TextEntry("描述", "Shown in the game's mod list.", { info.description }, { info.onDescription(it) }),
-        MenuOption.TextEntry("作者", "Who made the mod.", { info.author }, { info.onAuthor(it) })
+        MenuOption.TextEntry("描述", "在游戏的模组列表里显示。", { info.description }, { info.onDescription(it) }),
+        MenuOption.TextEntry("作者", "谁做的这个模组。", { info.author }, { info.onAuthor(it) })
     )
 }
 
@@ -179,7 +179,7 @@ fun FunkinModMenu(spec: ModMenuSpec, art: ConverterArt, modifier: Modifier = Mod
         if (loaded) add(ModItem("模组信息", "Title, description and author. ${spec.info.note}", "gf", !spec.busy, run = { infoOpen = true }))
         spec.onInstall?.let { add(ModItem(spec.installLabel, "Converts the mod and writes its folder into the ${spec.target} mods folder you pick.", "bf", canWrite, run = it)) }
         spec.onSaveZip?.let { add(ModItem(spec.zipLabel, "把模组连同它的文件夹打成一个 .zip。", "pico", canWrite, run = it)) }
-        if (spec.busy && spec.onCancel != null) add(ModItem(if (spec.cancelling) "Cancelling..." else "取消", "Stops the conversion.", "face", !spec.cancelling, run = spec.onCancel))
+        if (spec.busy && spec.onCancel != null) add(ModItem(if (spec.cancelling) "Cancelling..." else "取消", "中止转换。", "face", !spec.cancelling, run = spec.onCancel))
         if (report != null && !spec.busy) {
             val current = sections.getOrNull(section.coerceIn(0, max(0, sections.size - 1)))
             add(ModItem(
@@ -191,7 +191,7 @@ fun FunkinModMenu(spec: ModMenuSpec, art: ConverterArt, modifier: Modifier = Mod
                 kind = KIND_REPORT
             ))
         }
-        spec.onPlayTest?.let { add(ModItem("试玩", "Plays the converted mod with botplay and reports what's broken.", "bf", !spec.busy, run = it)) }
+        spec.onPlayTest?.let { add(ModItem("试玩", "用 botplay 跑转换后的模组，并报告哪里坏了。", "bf", !spec.busy, run = it)) }
         spec.onTestGame?.let { add(ModItem(spec.testGameLabel, spec.testGameNote, "bf", !spec.busy, run = it)) }
         if (loaded) add(ModItem("清除", "关闭这个模组。", "face", !spec.busy, run = spec.onClear))
         add(ModItem("返回", "返回转换器菜单。", null, true, run = { leaving = true }))

@@ -216,7 +216,7 @@ class CodenameToPsychMod(
 
     private fun convertCharacters(characters: Map<String, CodenameCharacter>, eventCounts: Map<String, Int>) {
         characters.forEach { (sourceId, sourceCharacter) ->
-            step("Character $sourceId")
+            step("角色 $sourceId")
             val id = CodenameToPsychChart.psychCharacter(sourceId).takeIf { it == sourceId || it !in characters } ?: sourceId
             val character = if (id == sourceId) sourceCharacter else sourceCharacter.copy(id = id)
             try {
@@ -227,10 +227,10 @@ class CodenameToPsychMod(
                     runCatching { AnimateAtlas.parse(files.readText(animation), spritemaps.map { files.readText(it) }) }.getOrNull()
                 }
                 val result = CodenameToPsychCharacter.convert(character, slot, atlasesFor(character.images), atlas)
-                if (id != sourceId) report.section("Character $sourceId", listOf("Renamed to \"$id\": Psych has the speaker shooting built into that character (it reads data/<song>/picospeaker.json), so the Codename character script was not needed."))
+                if (id != sourceId) report.section("角色 $sourceId", listOf("Renamed to \"$id\": Psych has the speaker shooting built into that character (it reads data/<song>/picospeaker.json), so the Codename character script was not needed."))
                 result.files.forEach { write(it.path, it.text) }
-                result.report.warnings.filterNot { it.startsWith("没有提供图集 XML") && !character.animations.any { a -> a.x != 0.0 } }.forEach { report.warn("Character $id: $it") }
-                result.report.sections.filter { it.title == "音符" }.forEach { report.section("Character $id", it.lines) }
+                result.report.warnings.filterNot { it.startsWith("没有提供图集 XML") && !character.animations.any { a -> a.x != 0.0 } }.forEach { report.warn("角色 $id：$it") }
+                result.report.sections.filter { it.title == "音符" }.forEach { report.section("角色 $id", it.lines) }
                 val script = scan.characterScripts[sourceId]?.takeIf { id == sourceId }
                 if (script != null || !result.hooks.isEmpty) {
                     convertScript(script, "characters/$id.hx", CodenameScriptTarget(CodenameScope.CHARACTER, id),
@@ -244,11 +244,11 @@ class CodenameToPsychMod(
 
     private fun convertStages(stages: Map<String, CodenameStage>, eventCounts: Map<String, Int>) {
         stages.forEach { (id, stage) ->
-            step("Stage $id")
+            step("舞台 $id")
             try {
                 val result = CodenameToPsychStage.convert(stage)
                 result.files.forEach { write(it.path, it.text) }
-                result.report.warnings.forEach { report.warn("Stage $id: $it") }
+                result.report.warnings.forEach { report.warn("舞台 $id：$it") }
                 result.report.sections.forEach { report.section("Stage $id · ${it.title}", it.lines) }
                 val script = scan.stageScripts[id]
                 val sprites = stage.spriteNames.toSet()
@@ -258,7 +258,7 @@ class CodenameToPsychMod(
                 }
                 result.extensions.forEach { ext ->
                     val path = scan.libraryScripts[ext] ?: scan.libraryScripts.entries.firstOrNull { it.key.equals(ext, ignoreCase = true) }?.value
-                    if (path == null) report.warn("Stage $id loads $ext.hx, which is not in the mod.")
+                    if (path == null) report.warn("舞台 $id 会加载 $ext.hx，但模组里没有这个文件。")
                     else convertScript(path, "stages/extensions/${ext.substringAfterLast('/')}.hx", CodenameScriptTarget(CodenameScope.STAGE, id),
                         CodenamePsychScriptContext(stageSprites = sprites, eventParamCounts = eventCounts))
                 }
@@ -302,13 +302,13 @@ class CodenameToPsychMod(
         val inWeeks = HashSet<String>()
         val order = mutableListOf<String>()
         scan.weeks.forEach { (id, path) ->
-            step("Week $id")
+            step("周目 $id")
             try {
                 val week = CodenameWeekParser.parseWeek(id, files.readText(path))
                 val result = CodenameToPsychWeek.convert(week, { name -> songInfo[name.lowercase()] }, { name -> songNames[name.lowercase()] ?: name })
                 result.files.forEach { write(it.path, it.text) }
                 result.copies.forEach { copyRelative(it.from, it.to) }
-                result.report.warnings.forEach { report.warn("Week $id: $it") }
+                result.report.warnings.forEach { report.warn("周目 $id：$it") }
                 week.songs.forEach { inWeeks += it.name.lowercase() }
                 order += id
                 val missing = week.songs.filter { s -> scan.songs.none { it.folder.equals(s.name, true) || it.id == SongPath.format(s.name) } }
@@ -321,7 +321,7 @@ class CodenameToPsychMod(
             val result = CodenameToPsychWeek.menuCharacter(character, name)
             result.files.forEach { write(it.path, it.text) }
             result.copies.forEach { copyRelative(it.from, it.to) }
-            result.report.warnings.forEach { report.warn("Week character $name: $it") }
+            result.report.warnings.forEach { report.warn("周目角色 $name：$it") }
         }
         val list = scan.weekList?.let { p -> runCatching { files.readText(p).lines().map { it.trim() }.filter { it.isNotEmpty() && !it.startsWith("#") } }.getOrNull() } ?: emptyList()
         val loose = scan.songs.filter { s -> s.folder.lowercase() !in inWeeks && s.id !in inWeeks }
@@ -366,7 +366,7 @@ class CodenameToPsychMod(
         scan.noteScripts.forEach { (name, path) ->
             val psychName = CodenameToPsychChart.noteTypeFor(name)
             if (psychName in CodenameToPsychChart.builtinNoteTypes) {
-                report.section("Note types", listOf("data/notes/$name.hx was skipped: Psych's built-in \"$psychName\" note type does the same."))
+                report.section("音符类型", listOf("data/notes/$name.hx was skipped: Psych's built-in \"$psychName\" note type does the same."))
                 return@forEach
             }
             convertScript(path, "custom_notetypes/$psychName.hx", CodenameScriptTarget(CodenameScope.NOTE_TYPE, name), CodenamePsychScriptContext(eventParamCounts = eventCounts))

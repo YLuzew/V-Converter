@@ -39,7 +39,7 @@ object Archives {
             }
         } catch (e: Exception) {
             session.deleteRecursively()
-            throw if (e is IOException) e else IOException(e.message ?: "Could not extract $name.", e)
+            throw if (e is IOException) e else IOException(e.message ?: "解不开 $name。", e)
         }
         return ExtractedArchive(name, kind, target)
     }

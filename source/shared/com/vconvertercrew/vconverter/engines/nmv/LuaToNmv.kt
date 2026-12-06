@@ -96,10 +96,10 @@ class LuaToNmv(skipLines: Set<Int> = emptySet()) : LuaTranspiler(skipLines) {
         val result = transpile(source) ?: return NmvScriptOut("", issues.toList(), emptyList())
         val methods = globalMethods().toSet()
         methods.filter { it in PsychApi.callbacks && it !in bridges && it !in direct && it !in internal }.forEach {
-            issue(0, "Psych callback '$it' has no NightmareVision event, so it never runs.")
+            issue(0, "Psych 的回调 '$it' 在 NightmareVision 里没有对应事件，不会执行。")
         }
         PsychApi.unsupportedCallbacks.filter { it in methods && it !in direct }.forEach {
-            issue(0, "Psych callback '$it' has no NightmareVision event, so it never runs.")
+            issue(0, "Psych 的回调 '$it' 在 NightmareVision 里没有对应事件，不会执行。")
         }
         val adapters = StringBuilder()
         val resolved = NmvPsychApi.resolve(used.toSet())
@@ -279,7 +279,7 @@ class LuaToNmv(skipLines: Set<Int> = emptySet()) : LuaTranspiler(skipLines) {
             "defaultGirlfriendX" -> "game.gfPosition.x"
             "defaultGirlfriendY" -> "game.gfPosition.y"
             else -> {
-                issue(line, "Unknown variable '$name' (not defined in this script) became null.")
+                issue(line, "未知变量 '$name'（这个脚本里没定义）已置空。")
                 "null"
             }
         }

@@ -7,7 +7,7 @@ import androidx.compose.runtime.setValue
 
 enum class VTouchMode(val label: String, val layout: Int) {
     HITBOX("Hitbox", 0),
-    PAD("Virtual Pad", 1),
+    PAD("虚拟按键", 1),
     OFF("Off", 2);
 
     fun next(): VTouchMode = entries[(ordinal + 1) % entries.size]

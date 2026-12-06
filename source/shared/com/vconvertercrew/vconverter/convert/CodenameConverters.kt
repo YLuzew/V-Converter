@@ -118,8 +118,8 @@ class CodenameChartsConverter : CodenameEngineConverter() {
             outputs += out(file.path, file.content)
         }
         if (altKind) CodenameEvents.altNoteKindFile().let { outputs += out(it.path, it.content) }
-        report.section("音频", listOf("Copy song/Inst.ogg to songs/<song>/Inst.ogg and song/Voices.ogg to songs/<song>/Voices.ogg (the whole-mod tab does this for you)."))
-        require(outputs.isNotEmpty()) { "Nothing to convert: add a Codename chart (songs/<song>/charts/<difficulty>.json)." }
+        report.section("音频", listOf("把 song/Inst.ogg 复制到 songs/<song>/Inst.ogg，song/Voices.ogg 复制到 songs/<song>/Voices.ogg（整个模组那一页会自动做）。"))
+        require(outputs.isNotEmpty()) { "没有可转换的内容：加一个 Codename 谱面（songs/<song>/charts/<difficulty>.json）。" }
         return ConvertedOutput(outputs, report.build())
     }
 }

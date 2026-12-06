@@ -9,7 +9,7 @@ import com.vconvertercrew.vconverter.json.JSONObject
 
 enum class MenuProp(val label: String) {
     NONE("无"),
-    BASE("Base game"),
+    BASE("游戏本体"),
     CUSTOM("自定义")
 }
 
@@ -42,9 +42,9 @@ object LevelGenerator {
 
     fun generate(spec: LevelSpec): Generated {
         val id = Ids.of(spec.id)
-        require(id.isNotEmpty()) { "Enter a level id." }
+        require(id.isNotEmpty()) { "填写关卡 id。" }
         val songs = spec.songs.map(Ids::of).filter { it.isNotEmpty() }.distinct()
-        require(songs.isNotEmpty()) { "List at least one song id." }
+        require(songs.isNotEmpty()) { "至少列一个歌曲 id。" }
         val files = mutableListOf<GenFile>()
         val report = ReportBuilder()
         val props = JSONArray()
@@ -73,7 +73,7 @@ object LevelGenerator {
                     )
                     prop.image?.let { files += GenFile("images/$asset.png", bytes = it.bytes) }
                     prop.xml?.let { files += GenFile("images/$asset.xml", bytes = it.bytes) }
-                    if (prop.image == null) report.section("Menu prop to add", listOf("images/$asset.png", "images/$asset.xml"))
+                    if (prop.image == null) report.section("要添加的菜单道具", listOf("images/$asset.png", "images/$asset.xml"))
                 }
             }
         }
@@ -89,11 +89,11 @@ object LevelGenerator {
         if (!spec.visible) root.put("visible", false)
         files.add(0, GenFile("data/levels/$id.json", root.toString(2)))
         spec.title?.let {
-            require(it.extension == "png") { "The title image must be a .png file." }
+            require(it.extension == "png") { "标题图必须是 .png 文件。" }
             files += GenFile("images/$titleAsset.png", bytes = it.bytes)
         }
-        if (props.length() < 3) report.warn("Fewer than 3 menu props: check their offsets in the story menu.")
-        if (spec.title == null) report.section("Title image to add", listOf("images/$titleAsset.png"))
+        if (props.length() < 3) report.warn("菜单道具少于 3 个：到故事菜单里核对它们的偏移。")
+        if (spec.title == null) report.section("要添加的标题图", listOf("images/$titleAsset.png"))
         report.stat("歌曲", songs.size)
         report.stat("Files", files.size)
         report.section("歌曲", songs.map { "data/songs/$it/$it-metadata.json" })

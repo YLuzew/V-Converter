@@ -14,8 +14,8 @@ data class HaxeLuaScript(
 ) {
     fun notes(): List<String> = buildList {
         add(
-            if (fallbacks == 0) "Converted to Psych Lua."
-            else "Converted to Psych Lua; $fallbacks statement(s) had no Lua equivalent and run as Haxe inside runHaxeCode()."
+            if (fallbacks == 0) "已转成 Psych Lua。"
+            else "已转成 Psych Lua；有 $fallbacks 条语句没有对应的 Lua 写法，改在 runHaxeCode() 里当 Haxe 跑。"
         )
         issues.forEach { add(if (it.line > 0) "Line ${it.line}: ${it.message}" else it.message) }
     }

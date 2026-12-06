@@ -307,7 +307,7 @@ class CodenameToPsychScript(
                 path in droppedImports || path in presetClasses -> Unit
                 importMap.containsKey(path) -> imports += importMap.getValue(path)
                 path.startsWith("funkin.backend.scripting") -> Unit
-                path.startsWith("funkin.") -> issue(seg.line, "Import '$path' is Codename-only and was dropped.")
+                path.startsWith("funkin.") -> issue(seg.line, "import '$path' 是 Codename 专有的，已丢弃。")
                 path.endsWith(".*") -> issue(seg.line, "Wildcard import '$path' is not supported by Psych's HScript and was dropped.")
                 path.isNotEmpty() -> imports += path
             }
@@ -951,7 +951,7 @@ class CodenameToPsychScript(
                                 "bpm" -> "PlayState.SONG.bpm"
                                 "needsVoices" -> "PlayState.SONG.needsVoices"
                                 else -> {
-                                    issue(t.line, "SONG.meta.$sub has no Psych equivalent.")
+                                    issue(t.line, "SONG.meta.$sub 在 Psych 里没有对应物。")
                                     "null"
                                 }
                             })
@@ -966,7 +966,7 @@ class CodenameToPsychScript(
                             i = n2 + 1
                         }
                         member == "strumLines" || member == "noteTypes" || member == "events" -> {
-                            issue(t.line, "SONG.$member is part of Codename's chart format; Psych charts use sections (PlayState.SONG.notes).")
+                            issue(t.line, "SONG.$member 是 Codename 谱面格式的一部分；Psych 谱面用的是小节（PlayState.SONG.notes）。")
                             sb.append("PlayState.SONG.").append(if (member == "events") "events" else "notes")
                             i = n2 + 1
                         }
@@ -1020,7 +1020,7 @@ class CodenameToPsychScript(
                 }
                 t.text == "CoolUtil" -> {
                     imports += "backend.CoolUtil"
-                    if (member != null && member !in setOf("coolTextFile", "floorDecimal", "dominantColor", "browserLoad", "openFolder", "boundTo", "listFromString", "colorFromString", "showPopUp")) issue(t.line, "CoolUtil.$member is Codename-only.")
+                    if (member != null && member !in setOf("coolTextFile", "floorDecimal", "dominantColor", "browserLoad", "openFolder", "boundTo", "listFromString", "colorFromString", "showPopUp")) issue(t.line, "CoolUtil.$member 是 Codename 专有的。")
                     sb.append(t.text)
                     i++
                 }
@@ -1109,7 +1109,7 @@ class CodenameToPsychScript(
     }
 
     private fun gameMember(member: String, line: Int, prefixed: Boolean): String {
-        unsupportedMembers[member]?.let { issue(line, "PlayState.$member has no Psych equivalent: $it") }
+        unsupportedMembers[member]?.let { issue(line, "PlayState.$member 在 Psych 里没有对应物：$it") }
         return when {
             member in compatMembers -> {
                 helpers += "compat"

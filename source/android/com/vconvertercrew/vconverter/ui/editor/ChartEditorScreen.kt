@@ -264,9 +264,9 @@ fun ChartEditorScreen(viewModel: ChartEditorViewModel, modFolderName: String?, o
             )
         ),
         ChartMenus.edit(editor),
-        EditorMenu("音频", ChartMenus.playback(editor) + listOf(EditorMenuItem.Separator, EditorMenuItem.Action("Audio Files…") { windows.show("audio") })),
+        EditorMenu("音频", ChartMenus.playback(editor) + listOf(EditorMenuItem.Separator, EditorMenuItem.Action("音频文件…") { windows.show("audio") })),
         ChartMenus.view(editor),
-        EditorMenu("测试", listOf(EditorMenuItem.Action("PlayTest This Chart", enabled = launcher != null) { launcher?.chart(editor.document, viewModel.audio) })),
+        EditorMenu("测试", listOf(EditorMenuItem.Action("试玩这个谱面", enabled = launcher != null) { launcher?.chart(editor.document, viewModel.audio) })),
         EditorMenu(
             "帮助",
             listOf(

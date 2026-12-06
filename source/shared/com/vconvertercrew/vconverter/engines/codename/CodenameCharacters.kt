@@ -138,7 +138,7 @@ object CodenamePsychCharacter {
                     animations += psychAnim(anim, dx, dy, gameOver.scale)
                 }
                 gameOver.images.forEach { if (it !in images) images += it }
-                notes.section("Game over", listOf("Animations of \"${gameOver.id}\" (${gameOver.animations.joinToString { it.name }}) were merged in; V-Slice plays the death animations on the player character itself."))
+                notes.section("游戏结束", listOf("Animations of \"${gameOver.id}\" (${gameOver.animations.joinToString { it.name }}) were merged in; V-Slice plays the death animations on the player character itself."))
             }
         }
 

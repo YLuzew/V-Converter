@@ -93,7 +93,7 @@ object PsychToCodenameCharacter {
         report.stat("动画", character.animations.size)
         report.stat("阵营", if (player) "player" else if (slot == CharacterSlot.GIRLFRIEND) "girlfriend" else "opponent")
         val notes = mutableListOf<String>()
-        notes += "Offsets were divided by the scale ($scale): Codename scales animation offsets with the sprite, Psych does not."
+        notes += "偏移已除以缩放（$scale）：Codename 的动画偏移会跟着贴图缩放，Psych 不会。"
         if (player) notes += "isPlayer=\"true\"：Codename 把它当对手用时会把人物镜像（并交换 singLEFT/singRIGHT）。"
         if (character.vocalsFile.isNotBlank()) notes += "Vocals file \"${character.vocalsFile}\" becomes the strumline vocals suffix in the converted charts."
         if (animate) {
@@ -171,7 +171,7 @@ object PsychToCodenameStage {
         if (pixel) notes += "像素背景：本体的像素扩展（data/scripts/pixel.hx）会给它像素音符和像素 UI。"
         if (stage.hideGirlfriend) notes += "hide_girlfriend 在背景脚本里变成了 gf.visible = false。"
         if (stage.cameraSpeed != 1.0) notes += "camera_speed 在背景脚本里变成了 FlxG.camera.followLerp。"
-        if (lowOnly > 0 || highOnly > 0) notes += "Quality filters became <low-memory> ($lowOnly) and <high-memory> ($highOnly) groups."
+        if (lowOnly > 0 || highOnly > 0) notes += "画质过滤变成了 <low-memory>（$lowOnly）和 <high-memory>（$highOnly）两组。"
         if (otherFilters > 0) report.warn("$otherFilters object(s) only show in story mode or freeplay; Codename stages cannot filter by mode, so they always show.")
         if (stage.preload.isNotEmpty()) notes += "预加载列表去掉了（Codename 自己会缓存背景精灵）。"
         notes += luaNotes
@@ -281,13 +281,13 @@ object PsychToCodenameWeek {
         xml.close("week")
         val copies = listOf(PsychCopy("images/storymenu/$id.png", "images/menus/storymenu/weeks/$id.png"))
         report.stat("歌曲", week.songs.size)
-        val notes = mutableListOf("Week image: images/storymenu/$id.png → images/menus/storymenu/weeks/$id.png")
+        val notes = mutableListOf("周目图：images/storymenu/$id.png → images/menus/storymenu/weeks/$id.png")
         if (week.weekBackground.isNotBlank()) notes += "The story menu background \"${week.weekBackground}\" has no Codename equivalent."
         if (!week.startUnlocked || week.hiddenUntilUnlocked || week.weekBefore.isNotBlank()) report.warn("周目锁定（weekBefore/startUnlocked）在 Codename 里没有对应物；这个周目始终解锁。")
         if (week.hideFreeplay) notes += "从自由游玩隐藏：它的歌曲没有写进 data/config/freeplaySonglist.txt。"
         report.section("音符", notes)
         val files = if (week.hideStoryMode) emptyList() else listOf(PsychFile("data/weeks/weeks/$id.xml", xml.toString()))
-        if (week.hideStoryMode) report.section("Story mode", listOf("从故事模式隐藏了，所以没写周目 XML；它的歌曲留在自由游玩里。"))
+        if (week.hideStoryMode) report.section("故事模式", listOf("从故事模式隐藏了，所以没写周目 XML；它的歌曲留在自由游玩里。"))
         return CodenamePsychResult(id, files, report.build(), copies)
     }
 
